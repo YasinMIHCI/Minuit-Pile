@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/materials/paper.tres" id="1_paper"]
+[ext_resource type="Material" path="res://world/materials/brass.tres" id="2_brass"]
+[ext_resource type="Script" path="res://systems/interaction/interactable.gd" id="3_interactable"]
+[ext_resource type="Script" path="res://systems/interaction/examinable.gd" id="4_examinable"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_card"]
+material = ExtResource("1_paper")
+size = Vector3(0.16, 0.004, 0.11)
+
+[sub_resource type="BoxMesh" id="BoxMesh_border"]
+material = ExtResource("2_brass")
+size = Vector3(0.168, 0.002, 0.118)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interaction"]
+size = Vector3(0.34, 0.14, 0.28)
+
+[node name="InvitationCard" type="Node3D"]
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Border" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.001, 0)
+mesh = SubResource("BoxMesh_border")
+
+[node name="Card" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.003, 0)
+mesh = SubResource("BoxMesh_card")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("3_interactable")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+position = Vector3(0, 0.05, 0)
+shape = SubResource("BoxShape3D_interaction")
+
+[node name="Examinable" type="Node" parent="Interactable" node_paths=PackedStringArray("visual")]
+script = ExtResource("4_examinable")
+title_key = "OBJ_INVITATION_TITLE"
+description_key = "OBJ_INVITATION_DESC"
+visual = NodePath("../../Visual")
+examine_rotation_degrees = Vector3(90, 0, 0)
+memory_id = &"test_invitation"

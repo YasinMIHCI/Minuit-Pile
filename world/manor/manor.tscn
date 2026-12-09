@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/rooms/hall.tscn" id="1_hall"]
+[ext_resource type="PackedScene" path="res://world/rooms/salon.tscn" id="2_salon"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="4_pause"]
+[ext_resource type="Material" path="res://world/materials/grass.tres" id="5_grass"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
+sky_top_color = Color(0.36, 0.52, 0.75, 1)
+sky_horizon_color = Color(0.72, 0.78, 0.85, 1)
+ground_bottom_color = Color(0.2, 0.18, 0.15, 1)
+ground_horizon_color = Color(0.6, 0.6, 0.55, 1)
+
+[sub_resource type="Sky" id="Sky_day"]
+sky_material = SubResource("ProceduralSkyMaterial_day")
+
+[sub_resource type="Environment" id="Environment_manor"]
+background_mode = 2
+sky = SubResource("Sky_day")
+ambient_light_source = 3
+ambient_light_energy = 0.55
+tonemap_mode = 2
+ssao_enabled = true
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = ExtResource("5_grass")
+size = Vector2(200, 200)
+
+[node name="Manor" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_manor")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+position = Vector3(0, 20, 0)
+rotation_degrees = Vector3(-35, 35, 0)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.3
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Hall" parent="." instance=ExtResource("1_hall")]
+
+[node name="Salon" parent="." instance=ExtResource("2_salon")]
+position = Vector3(11.4, 0, 0)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector3(0, 0, 3.6)
+
+[node name="PauseMenu" parent="." instance=ExtResource("4_pause")]

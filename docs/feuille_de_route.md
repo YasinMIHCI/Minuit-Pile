@@ -1,0 +1,107 @@
+# Feuille de route
+
+Chaque étape est prévue pour **un prompt**, parfois deux. Pour lancer la suivante, il suffit d'écrire « étape 1.3 » ou simplement « continue ».
+
+À chaque étape, Claude :
+1. réalise l'étape et la teste ;
+2. explique **comment vérifier dans Godot** ;
+3. coche la case ci-dessous et met à jour `CLAUDE.md` ;
+4. propose un commit Git, c'est-à-dire un point de sauvegarde sur lequel on peut revenir.
+
+S'il faut trancher une question de design en chemin, Claude pose la question avant d'avancer.
+
+**Étape en cours : 2.1**
+
+---
+
+## Phase 0 : Mise en place
+- [x] **0.1 Créer le projet Godot.**
+  - Projet Forward+ avec l'arborescence de l'architecture (§2).
+  - Dépôt Git avec Git LFS, `.gitignore` et `.gitattributes`.
+  - *Vérifier* : le projet s'ouvre dans Godot.
+- [x] **0.2 Installer les extensions** Dialogue Manager et GUT.
+  - *Vérifier* : un premier test automatique passe.
+
+## Phase 1 : Le cœur — se promener, voir le temps passer, recommencer
+- [x] **1.1 Contrôleur 1re personne** (marcher, regarder, s'accroupir) et maquette en blocs du hall et du salon.
+  - *Vérifier* : on se promène dans les deux pièces.
+- [x] **1.2 Interaction.** Viser un objet, voir « E : Examiner », l'examiner en le tournant en main.
+- [x] **1.3 Horloge**, montre à gousset (une touche pour la sortir) et grande horloge du hall qui sonne les heures.
+  - *Vérifier* : 1 h de jeu dure 2 min.
+- [x] **1.4 Attendre.** S'asseoir dans un fauteuil et choisir l'heure jusqu'à laquelle attendre.
+- [x] **1.5 La boucle.**
+  - Fin de boucle avec une raison (minuit, remontoir manuel), courte séquence, retour à 9h00.
+  - `Memory` survit à la boucle, `WorldState` repart de zéro, sauvegarde sur le disque.
+  - *Vérifier* : un souvenir de test survit à la boucle, et un objet déplacé revient à sa place.
+- [x] **1.6 Console et affichage de debug** (sauter dans le temps, accélérer).
+
+**Jalon A : une boucle vide mais jouable.** Atteint le 2026-12-09.
+
+## Phase 2 : Un monde qui vit sans toi
+- [ ] **2.1 Spots et emplois du temps.** Un personnage provisoire (une capsule) va de pièce en pièce selon son programme.
+- [ ] **2.2 Simulation hors de vue**, attente et saut dans le temps cohérents.
+  - *Vérifier* : on saute à 15h et le personnage est au bon endroit.
+- [ ] **2.3 Événements du monde, drapeaux et variantes.** Premier exemple : le verre renversé qui change un emploi du temps.
+- [ ] **2.4 Interruptions.** Le joueur retient un personnage, et chaque événement est reporté ou annulé selon sa règle.
+- [ ] **2.5 Tests automatiques.** Une journée complète simulée en quelques secondes.
+- [ ] **2.6 Outil de chronologie (diagramme de Gantt)** dans l'éditeur.
+
+**Jalon B : trois personnages provisoires vivent leur journée de 9h à minuit.**
+
+## Phase 3 : Enquêter
+- [ ] **3.1 Dialogues à choix** (Dialogue Manager) avec une interface aux couleurs des années 30.
+- [ ] **3.2 Conversations écoutables** : son 3D, sous-titres, arrivée en cours de conversation, écoute derrière une porte.
+- [ ] **3.3 Souvenirs** : définitions, apprentissage, note manuscrite à l'écran.
+- [ ] **3.4 Carnet du détective** (Personnes / Lieux et heures / Mystères), rempli automatiquement.
+- [ ] **3.5 Souvenirs comme sujets de dialogue** (« Parler de… »).
+- [ ] **3.6 Actions qui changent la journée** (prendre, voler, renverser, verrouiller, enfermer) et petite poche d'objets.
+- [ ] **3.7 Zones privées, couverture grillée (fin de boucle) et passages secrets**, en version simple.
+- [ ] **3.8 Traductions FR/EN** branchées, avec choix de la langue dans les options.
+
+**Jalon C : tous les systèmes du jeu existent.**
+
+## Phase 4 : Identité visuelle
+- [ ] **4.1 Shader de contours encrés et cel-shading**, testés sur la maquette en blocs.
+- [ ] **4.2 Premier asset complet.** Un meuble et un personnage générés par IA, nettoyés dans Blender, intégrés dans Godot avec le style. Rédaction de `docs/pipeline_assets.md`.
+- [ ] **4.3 Interface Art déco** : polices, carnet, montre.
+
+**Jalon D : le style visuel est validé.**
+
+## Phase 5 : Écrire le mystère
+Cette phase peut se faire **à tout moment, en parallèle des phases 1 à 4**. Elle doit être finie avant la phase 6.
+- [ ] **5.1 Le cœur du mystère** : qui tue, pourquoi, comment, l'annonce de minuit, le personnage qui se souvient, les fins. Claude propose, tu choisis.
+- [ ] **5.2 Bible des personnages** : les 10 principaux et les figurants.
+- [ ] **5.3 Chronologie complète** : tableau de 9h à minuit pour tous les personnages.
+- [ ] **5.4 Graphe des indices** : chaque information cruciale doit être accessible par plusieurs chemins.
+
+## Phase 6 : Tranche verticale (un petit morceau du jeu, fini)
+Le contenu :
+- le rez-de-chaussée seulement ;
+- de 18h à minuit ;
+- 5 ou 6 personnages ;
+- une chaîne d'indices complète qui permet d'empêcher le meurtre ;
+- l'agent infiltré et l'intro en taxi.
+
+Les étapes :
+- [ ] **6.1 Maquette en blocs du rez-de-chaussée complet**, sur un plan validé ensemble.
+- [ ] **6.2 Personnages de la tranche** : emplois du temps, conversations, dialogues.
+- [ ] **6.3 Intro en taxi** (première boucle uniquement).
+- [ ] **6.4 Séquence de minuit** (panique) et effet visuel de la montre.
+- [ ] **6.5 Première rencontre avec l'agent infiltré.**
+- [ ] **6.6 Playtest** avec 2 ou 3 personnes qui ne connaissent pas l'histoire, puis corrections.
+
+**Jalon E : la tranche verticale est amusante.** On décide alors de lancer la production complète, ou de corriger d'abord le cœur du jeu.
+
+## Phase 7 : Production complète
+- Le manoir entier : 2 étages, la cave, 2 passages secrets.
+- 10 personnages principaux et 20 figurants.
+- La journée complète de 9h à minuit, toutes les fins.
+- Les assets définitifs, l'audio et la musique.
+- Menus, options, accessibilité, traduction anglaise complète.
+
+*Cette phase sera découpée en étapes détaillées à la fin de la phase 6.*
+
+## Phase 8 : Finition et sortie
+- Optimisation et tests avec plus de joueurs.
+- Export Windows.
+- Page Steam, avec la déclaration d'usage d'IA générative.
