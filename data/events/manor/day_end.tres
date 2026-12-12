@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="1_event"]
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="2_effect"]
+[ext_resource type="Script" path="res://systems/events/end_loop_effect.gd" id="3_end_loop"]
+
+[sub_resource type="Resource" id="Effect_end"]
+script = ExtResource("3_end_loop")
+reason = 0
+
+[resource]
+script = ExtResource("1_event")
+event_id = &"day_end"
+trigger_minute = 915
+max_delay_minutes = 0
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_end")])

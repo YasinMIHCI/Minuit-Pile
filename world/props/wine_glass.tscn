@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/materials/glass.tres" id="1_glass"]
+[ext_resource type="Material" path="res://world/materials/wine.tres" id="2_wine"]
+[ext_resource type="Script" path="res://systems/interaction/interactable.gd" id="3_interactable"]
+[ext_resource type="Script" path="res://systems/interaction/flag_action.gd" id="4_flag_action"]
+[ext_resource type="Script" path="res://systems/flags/flag_visibility.gd" id="5_flag_visibility"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bowl"]
+material = ExtResource("1_glass")
+top_radius = 0.04
+bottom_radius = 0.022
+height = 0.075
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wine"]
+material = ExtResource("2_wine")
+top_radius = 0.032
+bottom_radius = 0.022
+height = 0.035
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stem"]
+material = ExtResource("1_glass")
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_foot"]
+material = ExtResource("1_glass")
+top_radius = 0.03
+bottom_radius = 0.032
+height = 0.006
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_puddle"]
+material = ExtResource("2_wine")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.003
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interaction"]
+size = Vector3(0.26, 0.26, 0.26)
+
+[node name="WineGlass" type="Node3D"]
+
+[node name="Upright" type="Node3D" parent="."]
+
+[node name="Foot" type="MeshInstance3D" parent="Upright"]
+position = Vector3(0, 0.003, 0)
+mesh = SubResource("CylinderMesh_foot")
+
+[node name="Stem" type="MeshInstance3D" parent="Upright"]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("CylinderMesh_stem")
+
+[node name="Bowl" type="MeshInstance3D" parent="Upright"]
+position = Vector3(0, 0.112, 0)
+mesh = SubResource("CylinderMesh_bowl")
+
+[node name="Wine" type="MeshInstance3D" parent="Upright"]
+position = Vector3(0, 0.095, 0)
+mesh = SubResource("CylinderMesh_wine")
+
+[node name="ShowWhenUpright" type="Node" parent="Upright"]
+script = ExtResource("5_flag_visibility")
+flag = &"salon_glass_spilled"
+visible_when_set = false
+
+[node name="Spilled" type="Node3D" parent="."]
+visible = false
+
+[node name="Glass" type="Node3D" parent="Spilled"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.05, 0.03, 0)
+
+[node name="Foot" type="MeshInstance3D" parent="Spilled/Glass"]
+position = Vector3(0, 0.003, 0)
+mesh = SubResource("CylinderMesh_foot")
+
+[node name="Stem" type="MeshInstance3D" parent="Spilled/Glass"]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("CylinderMesh_stem")
+
+[node name="Bowl" type="MeshInstance3D" parent="Spilled/Glass"]
+position = Vector3(0, 0.112, 0)
+mesh = SubResource("CylinderMesh_bowl")
+
+[node name="Puddle" type="MeshInstance3D" parent="Spilled"]
+position = Vector3(-0.04, 0.002, 0.02)
+mesh = SubResource("CylinderMesh_puddle")
+
+[node name="ShowWhenSpilled" type="Node" parent="Spilled"]
+script = ExtResource("5_flag_visibility")
+flag = &"salon_glass_spilled"
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("3_interactable")
+action_key = "ACTION_SPILL"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+position = Vector3(0, 0.1, 0)
+shape = SubResource("BoxShape3D_interaction")
+
+[node name="FlagAction" type="Node" parent="Interactable"]
+script = ExtResource("4_flag_action")
+flag = &"salon_glass_spilled"

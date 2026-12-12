@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://55voees6xr54"
+path="res://.godot/imported/guest_general.dialogue-429a4bad9456e0c80f32e49614e8b8d1.tres"
+
+[deps]
+
+source_file="res://characters/guest_general/guest_general.dialogue"
+dest_files=["res://.godot/imported/guest_general.dialogue-429a4bad9456e0c80f32e49614e8b8d1.tres"]
+
+[params]
+
+defaults=true

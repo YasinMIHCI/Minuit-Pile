@@ -1,0 +1,26 @@
+~ start
+
+test_host: Ah, le détective ! Faites comme chez vous. [ID:HOST_GREETING]
+- Parler de l'annonce de minuit [ID:HOST_ASK_ANNOUNCEMENT]
+	test_host: Patience, patience. Vous saurez tout à minuit, comme les autres. [ID:HOST_ANNOUNCEMENT]
+	=> start
+- Lui demander s'il craint quelque chose [ID:HOST_ASK_FEAR]
+	test_host: Moi ? Dans ma propre maison ? Quelle drôle d'idée. [ID:HOST_FEAR]
+	=> start
+- Parler de… [#topics] [ID:HOST_ASK_TOPICS]
+	=> start
+- Prendre congé [ID:HOST_ASK_LEAVE]
+	test_host: Profitez de la journée. [ID:HOST_LEAVE]
+=> END
+
+~ topic_host_letter
+test_host: Où avez-vous trouvé ça ? … Ce n'est rien, une mauvaise plaisanterie. N'en parlez à personne. [ID:HOST_TOPIC_LETTER]
+=> start
+
+~ topic_secret_passage_hall
+test_host: Vous êtes bien renseigné. Ce passage date de mon grand-père. Gardez-le pour vous. [ID:HOST_TOPIC_PASSAGE]
+=> start
+
+~ topic_key_on_mantel
+test_host: Ma clé ? Elle est là où elle doit être. Enfin… je crois. [ID:HOST_TOPIC_KEY]
+=> start

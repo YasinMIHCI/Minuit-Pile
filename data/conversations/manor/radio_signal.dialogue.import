@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://tkfotc58j56k"
+path="res://.godot/imported/radio_signal.dialogue-f27c044eb72f3a33fe20112021644db7.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/radio_signal.dialogue"
+dest_files=["res://.godot/imported/radio_signal.dialogue-f27c044eb72f3a33fe20112021644db7.tres"]
+
+[params]
+
+defaults=true

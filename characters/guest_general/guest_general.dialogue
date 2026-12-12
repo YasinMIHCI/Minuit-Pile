@@ -1,0 +1,21 @@
+~ start
+guest_general: Brécourt, général, en retraite. Vous avez fait la guerre, jeune homme ? [ID:GENERAL_GREETING]
+- Parler de la radio [ID:GENERAL_ASK_RADIO]
+	guest_general: La radio ! De mon temps, on se parlait au clairon. Enfin, Vasseur sait ce qu'il fait. [ID:GENERAL_RADIO]
+	=> start
+- Parler de la France [ID:GENERAL_ASK_FRANCE]
+	guest_general: Elle a besoin d'ordre, monsieur. D'ordre, et d'hommes ponctuels. [ID:GENERAL_FRANCE]
+	=> start
+- Parler de… [#topics] [ID:GENERAL_ASK_TOPICS]
+	=> start
+- Prendre congé [ID:GENERAL_ASK_LEAVE]
+	guest_general: Rompez. [ID:GENERAL_LEAVE]
+=> END
+
+~ topic_horlogers_exist
+guest_general: Les Horlogers ? Un cercle de gens sérieux, monsieur. Des gens qui savent l'heure qu'il est. [ID:GENERAL_TOPIC_HORLOGERS]
+=> start
+
+~ topic_shot_from_gallery
+guest_general: Un coup de feu ? À minuit ? Ici ? Allons donc. Vous avez trop bu. [ID:GENERAL_TOPIC_SHOT]
+=> start

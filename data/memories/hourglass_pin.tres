@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+memory_id = &"hourglass_pin"
+title_key = "MEM_HOURGLASS_PIN_TITLE"
+text_key = "MEM_HOURGLASS_PIN_TEXT"
+category = 2
+characters = Array[StringName]([&"photographer"])
+room = "chambre_noire"
+minute = -1
+resolves = Array[StringName]([])

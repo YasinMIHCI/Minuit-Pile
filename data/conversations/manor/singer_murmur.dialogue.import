@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dq8ac7nvyd6h0"
+path="res://.godot/imported/singer_murmur.dialogue-f719a22b1415fa536bfd7a810965e95e.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/singer_murmur.dialogue"
+dest_files=["res://.godot/imported/singer_murmur.dialogue-f719a22b1415fa536bfd7a810965e95e.tres"]
+
+[params]
+
+defaults=true

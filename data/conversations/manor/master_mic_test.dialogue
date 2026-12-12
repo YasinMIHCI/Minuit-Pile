@@ -1,0 +1,6 @@
+~ start
+technician: Un, deux. Un, deux. Monsieur Vasseur, si vous voulez bien essayer ? [ID:CONV_MIC_01]
+master: Mesdames, messieurs… Ce soir, à minuit, je vous dirai la vérité. Et je [b]nommerai chacun d'eux[/b]. [#memory=master_mic_test] [ID:CONV_MIC_02]
+technician: Parfait, le son est bon. On passe en direct à [b]minuit pile[/b], monsieur. [#memory=midnight_broadcast] [ID:CONV_MIC_03]
+master: À minuit pile, Marcel. Pas une seconde de plus. [ID:CONV_MIC_04]
+=> END

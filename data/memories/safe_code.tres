@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+memory_id = &"safe_code"
+title_key = "MEM_SAFE_CODE_TITLE"
+text_key = "MEM_SAFE_CODE_TEXT"
+category = 1
+characters = Array[StringName]([&"master"])
+room = "bibliotheque"
+minute = -1
+resolves = Array[StringName]([])

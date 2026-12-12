@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+memory_id = &"italian_words_fountain"
+title_key = "MEM_ITALIAN_WORDS_FOUNTAIN_TITLE"
+text_key = "MEM_ITALIAN_WORDS_FOUNTAIN_TEXT"
+category = 1
+characters = Array[StringName]([&"singer", &"saxophonist"])
+room = "jardin"
+minute = 570
+resolves = Array[StringName]([])

@@ -1,0 +1,30 @@
+~ start
+
+test_butler: Monsieur désire ? [ID:BUTLER_GREETING]
+- Parler de la pluie et du beau temps [ID:BUTLER_ASK_WEATHER]
+	test_butler: Un temps idéal pour une réception, monsieur. Madame sera ravie. [ID:BUTLER_WEATHER]
+	=> start
+- Lui demander ce qu'il fait [ID:BUTLER_ASK_JOB]
+	do learn("tea_at_1030")
+	test_butler: Je veille à ce que tout soit parfait, monsieur. Le thé sera servi au salon à [b]dix heures et demie[/b] précises. [ID:BUTLER_JOB]
+	=> start
+- Lui signaler le verre renversé [if flag("salon_glass_spilled") /] [ID:BUTLER_ASK_GLASS]
+	test_butler: Un verre renversé au salon ? Je m'en occupe immédiatement, monsieur. [ID:BUTLER_GLASS]
+	=> start
+- Parler de… [#topics] [ID:BUTLER_ASK_TOPICS]
+	=> start
+- Prendre congé [ID:BUTLER_ASK_LEAVE]
+	test_butler: Monsieur. [ID:BUTLER_LEAVE]
+=> END
+
+~ topic_test_invitation
+test_butler: Monsieur a dessiné ces cartons lui-même. Il tient beaucoup à cette soirée. [ID:BUTLER_TOPIC_INVITATION]
+=> start
+
+~ topic_key_on_mantel
+test_butler: La clé du bureau ? Monsieur n'aime pas qu'on entre chez lui sans y être invité. [ID:BUTLER_TOPIC_KEY]
+=> start
+
+~ topic_secret_passage_hall
+test_butler: Je… je vous en prie, monsieur. N'en parlez à personne. [ID:BUTLER_TOPIC_PASSAGE]
+=> start

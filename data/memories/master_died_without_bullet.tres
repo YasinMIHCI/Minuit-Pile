@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+memory_id = &"master_died_without_bullet"
+title_key = "MEM_MASTER_DIED_WITHOUT_BULLET_TITLE"
+text_key = "MEM_MASTER_DIED_WITHOUT_BULLET_TEXT"
+category = 1
+characters = Array[StringName]([&"master"])
+room = "salle_de_bal"
+minute = 903
+resolves = Array[StringName]([])

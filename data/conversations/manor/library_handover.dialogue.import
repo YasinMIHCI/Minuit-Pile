@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dmij4kau3y4hf"
+path="res://.godot/imported/library_handover.dialogue-9b77a3d9020384fd9bf38f43e499ae28.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/library_handover.dialogue"
+dest_files=["res://.godot/imported/library_handover.dialogue-9b77a3d9020384fd9bf38f43e499ae28.tres"]
+
+[params]
+
+defaults=true

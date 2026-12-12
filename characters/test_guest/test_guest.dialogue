@@ -1,0 +1,35 @@
+~ start
+
+test_guest: Oh, bonjour ! Vous êtes aussi invité ? [ID:GUEST_GREETING]
+- Parler de la réception [ID:GUEST_ASK_PARTY]
+	do learn("mystery_midnight_announcement")
+	test_guest: On dit que notre hôte a une [b]grande annonce[/b] à faire à minuit. Tout le monde ne parle que de ça. [ID:GUEST_PARTY]
+	=> start
+- Parler du maître de maison [ID:GUEST_ASK_HOST]
+	do learn("study_meeting")
+	do learn("mystery_study_secret")
+	test_guest: Entre nous, je l'ai entendu donner rendez-vous au majordome à [b]deux heures[/b], dans son bureau. Que de mystères ! [ID:GUEST_HOST]
+	=> start
+- Parler de sa robe [if not flag("test_guest_dress_stained") /] [ID:GUEST_ASK_DRESS]
+	test_guest: Ne me bousculez pas, surtout. Cette robe vient de Paris. [ID:GUEST_DRESS]
+	=> start
+- Lui présenter vos excuses pour la robe [if flag("test_guest_dress_stained") /] [ID:GUEST_ASK_SORRY]
+	test_guest: Ma robe est ruinée ! Laissez-moi passer, je dois monter me changer. [ID:GUEST_SORRY]
+	=> start
+- Parler de… [#topics] [ID:GUEST_ASK_TOPICS]
+	=> start
+- Prendre congé [ID:GUEST_ASK_LEAVE]
+	test_guest: À tout à l'heure ! [ID:GUEST_LEAVE]
+=> END
+
+~ topic_test_invitation
+test_guest: « De neuf heures à minuit. » Une si longue fête… J'espère que l'orchestre tiendra. [ID:GUEST_TOPIC_INVITATION]
+=> start
+
+~ topic_tea_at_1030
+test_guest: Le thé de dix heures et demie ? Je ne le manquerais pour rien au monde. [ID:GUEST_TOPIC_TEA]
+=> start
+
+~ topic_host_letter
+test_guest: Une lettre de menace ? Mon Dieu… Qui pourrait lui en vouloir à ce point ? [ID:GUEST_TOPIC_LETTER]
+=> start

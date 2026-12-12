@@ -1,54 +1,222 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://world/rooms/hall.tscn" id="1_hall"]
-[ext_resource type="PackedScene" path="res://world/rooms/salon.tscn" id="2_salon"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
-[ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="4_pause"]
-[ext_resource type="Material" path="res://world/materials/grass.tres" id="5_grass"]
+[ext_resource type="Script" path="res://systems/loop/day_settings.gd" id="1_r"]
+[ext_resource type="PackedScene" path="res://world/manor/building.tscn" id="2_r"]
+[ext_resource type="NavigationMesh" path="res://world/manor/navigation_mesh.res" id="3_r"]
+[ext_resource type="Script" path="res://systems/navigation/manor_navigation.gd" id="4_r"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="5_r"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="6_r"]
+[ext_resource type="PackedScene" path="res://npc/npc.tscn" id="7_r"]
+[ext_resource type="Script" path="res://systems/events/event_director.gd" id="8_r"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="9_r"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation_director.gd" id="10_r"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="11_r"]
+[ext_resource type="Script" path="res://systems/story/photographer_mind.gd" id="12_r"]
+[ext_resource type="Script" path="res://systems/story/midnight_sequence.gd" id="13_r"]
+[ext_resource type="Script" path="res://systems/story/taxi_intro.gd" id="14_r"]
+[ext_resource type="Resource" path="res://data/dialogues/taxi.dialogue" id="15_r"]
+[ext_resource type="Script" path="res://systems/story/approach_talk.gd" id="16_r"]
+[ext_resource type="Script" path="res://systems/story/room_witness.gd" id="17_r"]
+[ext_resource type="Script" path="res://systems/dialogue/voice_source.gd" id="18_r"]
+[ext_resource type="Resource" path="res://characters/master/master.tres" id="19_r"]
+[ext_resource type="Resource" path="res://characters/photographer/photographer.tres" id="20_r"]
+[ext_resource type="Resource" path="res://characters/singer/singer.tres" id="21_r"]
+[ext_resource type="Resource" path="res://characters/butler/butler.tres" id="22_r"]
+[ext_resource type="Resource" path="res://characters/journalist/journalist.tres" id="23_r"]
+[ext_resource type="Resource" path="res://characters/technician/technician.tres" id="24_r"]
+[ext_resource type="Resource" path="res://characters/saxophonist/saxophonist.tres" id="25_r"]
+[ext_resource type="Resource" path="res://characters/guest_marquise/guest_marquise.tres" id="26_r"]
+[ext_resource type="Resource" path="res://characters/guest_general/guest_general.tres" id="27_r"]
+[ext_resource type="Resource" path="res://data/events/manor/mic_test.tres" id="28_r"]
+[ext_resource type="Resource" path="res://data/events/manor/fountain_talk.tres" id="29_r"]
+[ext_resource type="Resource" path="res://data/events/manor/photographer_phone.tres" id="30_r"]
+[ext_resource type="Resource" path="res://data/events/manor/library_handover.tres" id="31_r"]
+[ext_resource type="Resource" path="res://data/events/manor/dossier_hidden.tres" id="32_r"]
+[ext_resource type="Resource" path="res://data/events/manor/journalist_lure.tres" id="33_r"]
+[ext_resource type="Resource" path="res://data/events/manor/journalist_killed.tres" id="34_r"]
+[ext_resource type="Resource" path="res://data/events/manor/photographer_takes_revolver.tres" id="35_r"]
+[ext_resource type="Resource" path="res://data/events/manor/master_takes_speech.tres" id="36_r"]
+[ext_resource type="Resource" path="res://data/events/manor/singer_takes_revolver.tres" id="37_r"]
+[ext_resource type="Resource" path="res://data/events/manor/singer_finds_nothing.tres" id="38_r"]
+[ext_resource type="Resource" path="res://data/events/manor/singer_finds_nothing_2.tres" id="39_r"]
+[ext_resource type="Resource" path="res://data/events/manor/ring_needle.tres" id="40_r"]
+[ext_resource type="Resource" path="res://data/events/manor/midnight_shot.tres" id="41_r"]
+[ext_resource type="Resource" path="res://data/events/manor/master_speech.tres" id="42_r"]
+[ext_resource type="Resource" path="res://data/events/manor/backup_disc.tres" id="43_r"]
+[ext_resource type="Resource" path="res://data/events/manor/poison_collapse.tres" id="44_r"]
+[ext_resource type="Resource" path="res://data/events/manor/slice_end.tres" id="45_r"]
+[ext_resource type="Resource" path="res://data/events/manor/day_end.tres" id="46_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/master_mic_test.tres" id="47_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/fountain_talk.tres" id="48_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/photographer_phone.tres" id="49_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/library_handover.tres" id="50_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/journalist_lure.tres" id="51_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/master_mutter.tres" id="52_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/ring_complaint.tres" id="53_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/singer_murmur.tres" id="54_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/singer_nothing.tres" id="55_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/master_speech.tres" id="56_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/radio_signal.tres" id="57_r"]
+[ext_resource type="Resource" path="res://data/events/manor/photographer_phone_again.tres" id="58_r"]
+[ext_resource type="Resource" path="res://data/events/manor/photographer_burns_papers.tres" id="59_r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/photographer_phone_again.tres" id="60_r"]
+[ext_resource type="Script" path="res://systems/memory/deduction.gd" id="61_r"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
-sky_top_color = Color(0.36, 0.52, 0.75, 1)
-sky_horizon_color = Color(0.72, 0.78, 0.85, 1)
-ground_bottom_color = Color(0.2, 0.18, 0.15, 1)
-ground_horizon_color = Color(0.6, 0.6, 0.55, 1)
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
+sky_top_color = Color(0.015, 0.022, 0.06, 1)
+sky_horizon_color = Color(0.07, 0.09, 0.16, 1)
+sky_curve = 0.12
+sky_energy_multiplier = 0.8
+ground_bottom_color = Color(0.01, 0.01, 0.02, 1)
+ground_horizon_color = Color(0.05, 0.06, 0.1, 1)
+sun_angle_max = 4.0
+sun_curve = 0.6
 
-[sub_resource type="Sky" id="Sky_day"]
-sky_material = SubResource("ProceduralSkyMaterial_day")
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = SubResource("ProceduralSkyMaterial_night")
 
-[sub_resource type="Environment" id="Environment_manor"]
+[sub_resource type="Environment" id="Environment_night"]
 background_mode = 2
-sky = SubResource("Sky_day")
-ambient_light_source = 3
-ambient_light_energy = 0.55
+sky = SubResource("Sky_night")
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.38, 0.55, 1)
+ambient_light_energy = 0.32
 tonemap_mode = 2
+tonemap_white = 6.0
 ssao_enabled = true
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-material = ExtResource("5_grass")
-size = Vector2(200, 200)
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.05, 0.07, 0.12, 1)
+fog_density = 0.004
+fog_sky_affect = 0.3
 
 [node name="Manor" type="Node3D"]
 
+[node name="DaySettings" type="Node" parent="."]
+script = ExtResource("1_r")
+start_minute = 540
+starting_memories = Array[StringName]([&"ring_from_photographer"])
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_manor")
+environment = SubResource("Environment_night")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-position = Vector3(0, 20, 0)
-rotation_degrees = Vector3(-35, 35, 0)
-light_color = Color(1, 0.95, 0.85, 1)
-light_energy = 1.3
+[node name="Moon" type="DirectionalLight3D" parent="."]
+position = Vector3(0, 30, 0)
+rotation_degrees = Vector3(-48, -140, 0)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 0.45
 shadow_enabled = true
+directional_shadow_max_distance = 70.0
 
-[node name="Ground" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.25, 0)
-mesh = SubResource("PlaneMesh_ground")
+[node name="Building" parent="." instance=ExtResource("2_r")]
 
-[node name="Hall" parent="." instance=ExtResource("1_hall")]
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("3_r")
+script = ExtResource("4_r")
 
-[node name="Salon" parent="." instance=ExtResource("2_salon")]
-position = Vector3(11.4, 0, 0)
+[node name="Characters" type="Node3D" parent="."]
 
-[node name="Player" parent="." instance=ExtResource("3_player")]
-position = Vector3(0, 0, 3.6)
+[node name="Master" parent="Characters" instance=ExtResource("7_r")]
+character = ExtResource("19_r")
 
-[node name="PauseMenu" parent="." instance=ExtResource("4_pause")]
+[node name="Photographer" parent="Characters" instance=ExtResource("7_r")]
+character = ExtResource("20_r")
+
+[node name="Singer" parent="Characters" instance=ExtResource("7_r")]
+character = ExtResource("21_r")
+
+[node name="Butler" parent="Characters" instance=ExtResource("7_r")]
+character = ExtResource("22_r")
+
+[node name="Journalist" parent="Characters" instance=ExtResource("7_r")]
+character = ExtResource("23_r")
+
+[node name="Technician" parent="Characters" instance=ExtResource("7_r")]
+character = ExtResource("24_r")
+
+[node name="Saxophonist" parent="Characters" instance=ExtResource("7_r")]
+character = ExtResource("25_r")
+
+[node name="GuestMarquise" parent="Characters" instance=ExtResource("7_r")]
+character = ExtResource("26_r")
+
+[node name="GuestGeneral" parent="Characters" instance=ExtResource("7_r")]
+character = ExtResource("27_r")
+
+[node name="EventDirector" type="Node" parent="."]
+script = ExtResource("8_r")
+events = Array[ExtResource("9_r")]([ExtResource("28_r"), ExtResource("29_r"), ExtResource("30_r"), ExtResource("58_r"), ExtResource("59_r"), ExtResource("31_r"), ExtResource("32_r"), ExtResource("33_r"), ExtResource("34_r"), ExtResource("35_r"), ExtResource("36_r"), ExtResource("37_r"), ExtResource("38_r"), ExtResource("39_r"), ExtResource("40_r"), ExtResource("41_r"), ExtResource("42_r"), ExtResource("43_r"), ExtResource("44_r"), ExtResource("45_r"), ExtResource("46_r")])
+
+[node name="ConversationDirector" type="Node" parent="."]
+script = ExtResource("10_r")
+conversations = Array[ExtResource("11_r")]([ExtResource("47_r"), ExtResource("48_r"), ExtResource("49_r"), ExtResource("60_r"), ExtResource("50_r"), ExtResource("51_r"), ExtResource("52_r"), ExtResource("53_r"), ExtResource("54_r"), ExtResource("55_r"), ExtResource("56_r"), ExtResource("57_r")])
+
+[node name="Story" type="Node" parent="."]
+
+[node name="PhotographerMind" type="Node" parent="Story"]
+script = ExtResource("12_r")
+
+[node name="MidnightSequence" type="Node" parent="Story"]
+script = ExtResource("13_r")
+shot_memories = Array[StringName]([&"shot_from_gallery", &"mystery_who_shoots"])
+collapse_memories = Array[StringName]([&"master_died_without_bullet", &"mystery_why_collapse"])
+
+[node name="RadioVoice" type="Node3D" parent="Story"]
+position = Vector3(4, 2.2, -14)
+script = ExtResource("18_r")
+voice_id = &"radio"
+
+[node name="TaxiIntro" type="Node3D" parent="Story"]
+script = ExtResource("14_r")
+dialogue = ExtResource("15_r")
+
+[node name="PhotographerBriefing" type="Node" parent="Story"]
+script = ExtResource("16_r")
+character_id = &"photographer"
+cue = "briefing"
+radius = 6.0
+from_minute = 540
+to_minute = 600
+done_flag = &"photographer.greeted"
+
+
+[node name="SimoneBody" type="Node" parent="Story"]
+script = ExtResource("17_r")
+room = "chambre_noire"
+flag = &"journalist_dead"
+memory_id = &"journalist_found_dead"
+
+[node name="HatboxSeen" type="Node" parent="Story"]
+script = ExtResource("17_r")
+room = "hall"
+flag = &"event.dossier_hidden.done"
+memory_id = &"dossier_in_hatbox"
+max_delay_minutes = 3
+
+[node name="SimoneBodyAgain" type="Node" parent="Story"]
+script = ExtResource("17_r")
+room = "chambre_noire"
+flag = &"journalist_dead"
+memory_id = &"photographer_knew_dossier"
+required_memory = &"told_photographer_dossier"
+forbidden_flags = Array[StringName]([&"photographer.told_dossier"])
+
+[node name="VictorBurning" type="Node" parent="Story"]
+script = ExtResource("17_r")
+room = "cuisine"
+flag = &"event.photographer_burns_papers.done"
+memory_id = &"photographer_burning"
+max_delay_minutes = 6
+
+[node name="VictorRemembers" type="Node" parent="Story"]
+script = ExtResource("61_r")
+clue_memories = Array[StringName]([&"photographer_slip", &"photographer_phone_lucia", &"photographer_knew_dossier", &"photographer_burning"])
+memory_id = &"photographer_remembers"
+mystery_memory_id = &"mystery_victor_knows"
+
+[node name="Player" parent="." instance=ExtResource("5_r")]
+position = Vector3(0, -0.6, 41.5)
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_r")]

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b2on1li4tii7h"
+
+[deps]
+
+files=["res://data/translations/dialogue.fr.translation", "res://data/translations/dialogue.en.translation"]
+
+source_file="res://data/translations/dialogue.csv"
+dest_files=["res://data/translations/dialogue.fr.translation", "res://data/translations/dialogue.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

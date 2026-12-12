@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://biamyj28x6swq"
+path="res://.godot/imported/master_mutter.dialogue-6b19dffc296b85c44bcd2c0ccf590a43.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/master_mutter.dialogue"
+dest_files=["res://.godot/imported/master_mutter.dialogue-6b19dffc296b85c44bcd2c0ccf590a43.tres"]
+
+[params]
+
+defaults=true

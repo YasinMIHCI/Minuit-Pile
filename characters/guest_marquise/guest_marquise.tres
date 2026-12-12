@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://npc/character_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="2_schedule"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_entry"]
+[ext_resource type="Resource" path="res://characters/guest_marquise/guest_marquise.dialogue" id="4_dialogue"]
+
+[sub_resource type="Resource" id="Entry_00"]
+script = ExtResource("3_entry")
+start_minute = 540
+spot_id = &"salon.fauteuil_1"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Entry_01"]
+script = ExtResource("3_entry")
+start_minute = 622
+spot_id = &"salon.invites"
+activity = &"chat"
+
+[sub_resource type="Resource" id="Entry_02"]
+script = ExtResource("3_entry")
+start_minute = 652
+spot_id = &"salle_a_manger.table_2"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Entry_03"]
+script = ExtResource("3_entry")
+start_minute = 712
+spot_id = &"salon.fauteuil_1"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Entry_04"]
+script = ExtResource("3_entry")
+start_minute = 776
+spot_id = &"salle_de_bal.piste_3"
+activity = &"dance"
+
+[sub_resource type="Resource" id="Entry_05"]
+script = ExtResource("3_entry")
+start_minute = 840
+spot_id = &"salle_de_bal.buffet"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Entry_06"]
+script = ExtResource("3_entry")
+start_minute = 884
+spot_id = &"salle_de_bal.assistance_2"
+activity = &"listen"
+
+[sub_resource type="Resource" id="Entry_07"]
+script = ExtResource("3_entry")
+start_minute = 900
+spot_id = &"hall.centre"
+activity = &"panic"
+required_flags = Array[StringName]([&"master_shot"])
+
+[sub_resource type="Resource" id="Schedule_day"]
+script = ExtResource("2_schedule")
+entries = Array[ExtResource("3_entry")]([SubResource("Entry_00"), SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_06"), SubResource("Entry_07")])
+
+[resource]
+script = ExtResource("1_def")
+character_id = &"guest_marquise"
+name_key = "NPC_GUEST_MARQUISE"
+body_color = Color(0.46, 0.25, 0.5, 1)
+schedule = SubResource("Schedule_day")
+dialogue = ExtResource("4_dialogue")
+intro_memory = &"person_guest_marquise"
+voice_pitch = 1.4

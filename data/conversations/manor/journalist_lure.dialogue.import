@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://tyts76iuv571"
+path="res://.godot/imported/journalist_lure.dialogue-dbb4aa03bb0e5a4efe94a3b9e17735d4.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/journalist_lure.dialogue"
+dest_files=["res://.godot/imported/journalist_lure.dialogue-dbb4aa03bb0e5a4efe94a3b9e17735d4.tres"]
+
+[params]
+
+defaults=true

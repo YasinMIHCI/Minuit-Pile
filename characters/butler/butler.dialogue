@@ -1,0 +1,40 @@
+~ start
+butler: Monsieur désire ? [ID:BASTIDE_GREETING]
+- Lui demander comment se passe la soirée [ID:BASTIDE_ASK_PARTY]
+	do learn("midnight_broadcast")
+	butler: Comme monsieur l'a voulu. Le discours à minuit, dans la salle de bal. Tout le monde y sera à minuit moins dix. [ID:BASTIDE_PARTY]
+	=> start
+- Lui demander les clés de la maison [ID:BASTIDE_ASK_KEYS]
+	do learn("keys_board")
+	butler: Elles sont au tableau de l'office, monsieur, et elles y restent. [ID:BASTIDE_KEYS]
+	=> start
+- Parler de… [#topics] [ID:BASTIDE_ASK_TOPICS]
+	=> start
+- Prendre congé [ID:BASTIDE_ASK_LEAVE]
+	butler: Monsieur. [ID:BASTIDE_LEAVE]
+=> END
+
+~ topic_agenda_june_12
+butler: Le douze juin… Monsieur ne l'oublie jamais. C'était le jour de ses noces avec madame Marguerite, paix à son âme. [ID:BASTIDE_TOPIC_AGENDA]
+do learn("married_june_12")
+=> start
+
+~ topic_person_master
+butler: Monsieur est d'humeur grave, ce soir. Il a passé l'après-midi à écrire, dans la bibliothèque. [ID:BASTIDE_TOPIC_MASTER]
+=> start
+
+~ topic_ring_pricked
+butler: Je lui ai proposé de la teinture d'iode. Monsieur a refusé. Monsieur refuse toujours. [ID:BASTIDE_TOPIC_PRICKED]
+=> start
+
+~ topic_safe_code
+butler: Le secrétaire de monsieur ? Je n'y touche jamais, monsieur. Et vous non plus, j'espère. [ID:BASTIDE_TOPIC_SAFE]
+=> start
+
+~ topic_person_singer
+butler: Mademoiselle Belle a demandé qu'on ne la dérange pas dans sa loge. La seconde clé est au tableau de l'office. [ID:BASTIDE_TOPIC_SINGER]
+=> start
+
+~ topic_journalist_found_dead
+butler: Mademoiselle Arnaud ? Dans la chambre noire ? Mon Dieu… Je… je préviens monsieur. [ID:BASTIDE_TOPIC_DEAD]
+=> start

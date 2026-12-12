@@ -1,0 +1,593 @@
+class_name BlockProps
+extends RefCounted
+## Les meubles et objets « en blocs » de la maquette (étape 6.1) : des boîtes, des cylindres et
+## des sphères, avec une collision simple. Ils seront remplacés par de vrais modèles plus tard,
+## sans toucher au plan (même nom, même place).
+## Chaque meuble regarde vers -Z (son devant) ; l'origine est au sol, au centre.
+
+
+## Fabrique un meuble. Renvoie null si le type est inconnu.
+static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Node3D:
+	match type:
+		"table":
+			return _table(builder, params)
+		"chair":
+			return _chair(builder, params)
+		"bookcase":
+			return _bookcase(builder, params)
+		"bar":
+			return _bar(builder, params)
+		"piano":
+			return _piano(builder)
+		"billiard":
+			return _billiard(builder)
+		"lectern":
+			return _lectern(builder)
+		"radio_desk":
+			return _radio_desk(builder)
+		"fireplace":
+			return _fireplace(builder, params)
+		"plant":
+			return _plant(builder, params)
+		"bench":
+			return _bench(builder, params)
+		"fountain":
+			return _fountain(builder)
+		"gazebo":
+			return _gazebo(builder)
+		"car":
+			return _car(builder, params)
+		"van":
+			return _van(builder)
+		"pole":
+			return _pole(builder)
+		"coat_rack":
+			return _coat_rack(builder)
+		"phone_table":
+			return _phone_table(builder)
+		"workbench":
+			return _workbench(builder, params)
+		"stove":
+			return _stove(builder)
+		"counter":
+			return _counter(builder, params)
+		"hedge":
+			return _hedge(builder, params)
+		"tree":
+			return _tree(builder, params)
+		"pillar":
+			return _pillar(builder, params)
+		"gate":
+			return _gate(builder)
+		"lamp_post":
+			return _lamp_post(builder)
+		"rug":
+			return _rug(builder, params)
+		"sideboard":
+			return _sideboard(builder, params)
+		"cabinet":
+			return _cabinet(builder, params)
+		"dressing_table":
+			return _dressing_table(builder)
+		"tanks":
+			return _tanks(builder)
+		"crate":
+			return _crate(builder, params)
+		"screen":
+			return _screen(builder)
+		"music_stand":
+			return _music_stand(builder)
+		"drum":
+			return _drum(builder)
+		"wall_block":
+			return _wall_block(builder, params)
+	return null
+
+
+# --- Outils --------------------------------------------------------------------------
+
+static func _body() -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	return body
+
+
+static func _visual(body: Node3D) -> Node3D:
+	var visual := Node3D.new()
+	visual.name = &"Visual"
+	body.add_child(visual)
+	return visual
+
+
+static func _size(params: Dictionary, default: Vector3) -> Vector3:
+	var value: Variant = params.get("size", null)
+	if value is Array and (value as Array).size() == 3:
+		var a: Array = value
+		return Vector3(float(a[0]), float(a[1]), float(a[2]))
+	return default
+
+
+static func _mat(params: Dictionary, default: String) -> String:
+	return String(params.get("mat", default))
+
+
+# --- Meubles d'intérieur ----------------------------------------------------------
+
+static func _table(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(1.6, 0.76, 0.9))
+	var body := _body()
+	var v := _visual(body)
+	var top_material := "cloth_white" if bool(params.get("cloth", false)) else _mat(params, "wood_dark")
+	b.add_box(v, "Top", Vector3(0, size.y - 0.03, 0), Vector3(size.x, 0.06, size.z), top_material)
+	if bool(params.get("cloth", false)):
+		b.add_box(v, "ClothDrop", Vector3(0, size.y - 0.2, 0), Vector3(size.x + 0.04, 0.3, size.z + 0.04), "cloth_white")
+	var inset := Vector2(size.x * 0.5 - 0.08, size.z * 0.5 - 0.08)
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		b.add_box(v, "Leg", Vector3(inset.x * corner.x, (size.y - 0.06) * 0.5, inset.y * corner.y), Vector3(0.07, size.y - 0.06, 0.07), "wood_dark")
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _chair(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	var fabric := _mat(params, "velvet_red")
+	b.add_box(v, "Seat", Vector3(0, 0.45, 0), Vector3(0.46, 0.08, 0.46), fabric)
+	b.add_box(v, "Back", Vector3(0, 0.78, 0.21), Vector3(0.46, 0.6, 0.06), "wood_dark")
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		b.add_box(v, "Leg", Vector3(0.19 * corner.x, 0.21, 0.19 * corner.y), Vector3(0.05, 0.42, 0.05), "wood_dark")
+	b.add_collision(body, "Body", Vector3(0, 0.5, 0), Vector3(0.48, 1.0, 0.48))
+	return body
+
+
+static func _bookcase(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(2.0, 2.4, 0.42))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Back", Vector3(0, size.y * 0.5, size.z * 0.5 - 0.03), Vector3(size.x, size.y, 0.06), "wood_dark")
+	for side: float in [-1.0, 1.0]:
+		b.add_box(v, "Side", Vector3(side * (size.x * 0.5 - 0.03), size.y * 0.5, 0), Vector3(0.06, size.y, size.z), "wood_dark")
+	var shelves := maxi(3, int(size.y / 0.45))
+	var book_colors: Array[String] = ["velvet_red", "wall_smoke", "wall_library", "car_cream", "slate"]
+	for i: int in shelves + 1:
+		var y := 0.05 + (size.y - 0.1) * float(i) / float(shelves)
+		b.add_box(v, "Shelf", Vector3(0, y, 0), Vector3(size.x - 0.06, 0.04, size.z), "wood_dark")
+		if i < shelves:
+			# Une rangée de livres (une boîte par couleur, pour faire varier).
+			var count := maxi(2, int((size.x - 0.2) / 0.45))
+			for k: int in count:
+				var width := (size.x - 0.2) / float(count)
+				var x := -size.x * 0.5 + 0.1 + width * (k + 0.5)
+				var height := 0.26 + 0.06 * float((i + k) % 3)
+				b.add_box(v, "Books", Vector3(x, y + 0.02 + height * 0.5, 0.02), Vector3(width - 0.02, height, size.z - 0.12), book_colors[(i * 3 + k) % book_colors.size()])
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _bar(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(2.4, 1.1, 0.6))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Counter", Vector3(0, size.y * 0.5, 0), Vector3(size.x, size.y, size.z), "wood_dark")
+	b.add_box(v, "Top", Vector3(0, size.y + 0.02, 0), Vector3(size.x + 0.1, 0.04, size.z + 0.1), "marble")
+	b.add_box(v, "Rail", Vector3(0, 0.25, -size.z * 0.5 - 0.08), Vector3(size.x, 0.04, 0.04), "brass")
+	for i: int in 5:
+		var x := -size.x * 0.4 + size.x * 0.2 * i
+		b.add_cylinder(v, "Bottle", Vector3(x, size.y + 0.17, 0.1), 0.035, 0.04, 0.26, "wine" if i % 2 == 0 else "glass", 8)
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _piano(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Case", Vector3(0, 0.85, 0.15), Vector3(1.5, 0.35, 1.9), "car_black")
+	b.add_box(v, "Lid", Vector3(0.35, 1.4, 0.25), Vector3(0.05, 0.9, 1.6), "car_black", null, Basis(Vector3.FORWARD, deg_to_rad(-25)))
+	b.add_box(v, "Keys", Vector3(0, 0.86, -0.85), Vector3(1.3, 0.05, 0.2), "cloth_white")
+	for corner: Vector2 in [Vector2(-0.6, -0.7), Vector2(0.6, -0.7), Vector2(0, 0.9)]:
+		b.add_box(v, "Leg", Vector3(corner.x, 0.34, corner.y), Vector3(0.09, 0.68, 0.09), "car_black")
+	b.add_box(v, "Bench", Vector3(0, 0.25, -1.35), Vector3(0.9, 0.5, 0.38), "car_black")
+	b.add_collision(body, "Body", Vector3(0, 0.55, 0.05), Vector3(1.5, 1.1, 2.1))
+	return body
+
+
+static func _billiard(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Frame", Vector3(0, 0.7, 0), Vector3(2.7, 0.16, 1.55), "wood_dark")
+	b.add_box(v, "Felt", Vector3(0, 0.785, 0), Vector3(2.45, 0.02, 1.3), "felt")
+	b.add_box(v, "Base", Vector3(0, 0.32, 0), Vector3(2.2, 0.62, 1.05), "wood_dark")
+	for i: int in 4:
+		b.add_sphere(v, "Ball", Vector3(-0.5 + 0.18 * i, 0.83, 0.1 * (i % 2)), 0.03, "cloth_white" if i == 0 else "velvet_red")
+	b.add_collision(body, "Body", Vector3(0, 0.4, 0), Vector3(2.7, 0.8, 1.55))
+	return body
+
+
+static func _lectern(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Stand", Vector3(0, 0.55, 0), Vector3(0.55, 1.1, 0.4), "wood_dark")
+	b.add_box(v, "Desk", Vector3(0, 1.15, -0.05), Vector3(0.65, 0.05, 0.5), "wood_dark", null, Basis(Vector3.RIGHT, deg_to_rad(-15)))
+	b.add_cylinder(v, "MicStand", Vector3(0, 1.35, -0.35), 0.012, 0.012, 0.5, "iron", 6)
+	b.add_cylinder(v, "Microphone", Vector3(0, 1.62, -0.35), 0.05, 0.05, 0.12, "brass", 10)
+	b.add_collision(body, "Body", Vector3(0, 0.6, 0), Vector3(0.6, 1.2, 0.45))
+	return body
+
+
+static func _radio_desk(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Top", Vector3(0, 0.78, 0), Vector3(1.8, 0.05, 0.75), "wood_dark")
+	b.add_box(v, "Base", Vector3(0, 0.38, 0), Vector3(1.7, 0.76, 0.6), "wood_dark")
+	b.add_box(v, "Amplifier", Vector3(-0.45, 1.0, 0.1), Vector3(0.6, 0.4, 0.4), "slate")
+	for i: int in 4:
+		b.add_cylinder(v, "Dial", Vector3(-0.62 + i * 0.12, 1.05, -0.11), 0.03, 0.03, 0.02, "brass", 8).rotation_degrees = Vector3(90, 0, 0)
+	b.add_box(v, "Turntable", Vector3(0.4, 0.86, 0), Vector3(0.5, 0.12, 0.45), "wood_dark")
+	b.add_cylinder(v, "Record", Vector3(0.4, 0.93, 0), 0.17, 0.17, 0.01, "car_black", 16)
+	b.add_cylinder(v, "Cable", Vector3(0.85, 0.4, 0.3), 0.02, 0.02, 0.8, "iron", 6)
+	b.add_collision(body, "Body", Vector3(0, 0.6, 0), Vector3(1.8, 1.2, 0.75))
+	return body
+
+
+static func _fireplace(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var width := float(params.get("width", 1.9))
+	var body := _body()
+	var v := _visual(body)
+	var stone := _mat(params, "marble")
+	for side: float in [-1.0, 1.0]:
+		b.add_box(v, "Jamb", Vector3(side * (width * 0.5 - 0.15), 0.6, 0), Vector3(0.3, 1.2, 0.5), stone)
+	b.add_box(v, "Mantel", Vector3(0, 1.3, -0.04), Vector3(width + 0.2, 0.12, 0.6), stone)
+	b.add_box(v, "Lintel", Vector3(0, 1.1, 0), Vector3(width, 0.2, 0.5), stone)
+	b.add_box(v, "Hearth", Vector3(0, 0.5, 0.1), Vector3(width - 0.6, 1.0, 0.3), "soot")
+	b.add_box(v, "Embers", Vector3(0, 0.12, -0.02), Vector3(width - 0.8, 0.12, 0.25), "lamp_glow")
+	b.add_box(v, "Mirror", Vector3(0, 2.2, 0.2), Vector3(width * 0.7, 1.2, 0.05), "window_night")
+	b.add_box(v, "MirrorFrame", Vector3(0, 2.2, 0.23), Vector3(width * 0.7 + 0.12, 1.32, 0.03), "gold")
+	b.add_collision(body, "Body", Vector3(0, 0.7, 0), Vector3(width, 1.4, 0.55))
+	return body
+
+
+static func _plant(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var scale := float(params.get("scale", 1.0))
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Pot", Vector3(0, 0.25 * scale, 0), 0.22 * scale, 0.16 * scale, 0.5 * scale, _mat(params, "ceramic_blue"), 10)
+	b.add_sphere(v, "Leaves", Vector3(0, 0.85 * scale, 0), 0.42 * scale, "leaf")
+	b.add_sphere(v, "Leaves", Vector3(0.15 * scale, 1.15 * scale, 0.05 * scale), 0.28 * scale, "leaf")
+	b.add_collision(body, "Body", Vector3(0, 0.5 * scale, 0), Vector3(0.5, 1.0, 0.5) * scale)
+	return body
+
+
+static func _bench(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var length := float(params.get("length", 1.6))
+	var body := _body()
+	var v := _visual(body)
+	var material_name := _mat(params, "wood_dark")
+	b.add_box(v, "Seat", Vector3(0, 0.45, 0), Vector3(length, 0.06, 0.45), material_name)
+	b.add_box(v, "Back", Vector3(0, 0.75, 0.2), Vector3(length, 0.45, 0.05), material_name)
+	for side: float in [-1.0, 1.0]:
+		b.add_box(v, "Foot", Vector3(side * (length * 0.5 - 0.1), 0.22, 0), Vector3(0.06, 0.44, 0.42), "iron")
+	b.add_collision(body, "Body", Vector3(0, 0.5, 0), Vector3(length, 1.0, 0.5))
+	return body
+
+
+static func _sideboard(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(1.9, 0.92, 0.5))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Body", Vector3(0, size.y * 0.5 + 0.05, 0), Vector3(size.x, size.y - 0.1, size.z), _mat(params, "wood_dark"))
+	b.add_box(v, "Top", Vector3(0, size.y, 0), Vector3(size.x + 0.04, 0.04, size.z + 0.04), "marble")
+	for i: int in 3:
+		b.add_sphere(v, "Knob", Vector3(-size.x * 0.3 + size.x * 0.3 * i, size.y * 0.55, -size.z * 0.5 - 0.01), 0.025, "brass")
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _cabinet(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(1.0, 1.0, 0.45))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Body", Vector3(0, size.y * 0.5, 0), size, _mat(params, "wood_dark"))
+	b.add_box(v, "Front", Vector3(0, size.y * 0.5, -size.z * 0.5 - 0.005), Vector3(size.x - 0.1, size.y - 0.12, 0.01), "wall_library")
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _dressing_table(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Table", Vector3(0, 0.38, 0), Vector3(1.4, 0.76, 0.5), "wood_dark")
+	b.add_box(v, "Mirror", Vector3(0, 1.45, 0.22), Vector3(1.0, 1.2, 0.04), "window_night")
+	b.add_box(v, "Frame", Vector3(0, 1.45, 0.24), Vector3(1.12, 1.32, 0.02), "gold")
+	for i: int in 6:
+		var x := -0.5 + 0.2 * i
+		b.add_sphere(v, "Bulb", Vector3(x, 2.15, 0.2), 0.045, "lamp_glow")
+	b.add_collision(body, "Body", Vector3(0, 0.5, 0), Vector3(1.4, 1.0, 0.5))
+	return body
+
+
+static func _workbench(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(2.0, 0.9, 0.7))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Top", Vector3(0, size.y - 0.03, 0), Vector3(size.x, 0.06, size.z), "wood_dark")
+	b.add_box(v, "Shelf", Vector3(0, 0.25, 0), Vector3(size.x - 0.1, 0.04, size.z - 0.1), "wood_dark")
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		b.add_box(v, "Leg", Vector3((size.x * 0.5 - 0.06) * corner.x, size.y * 0.5, (size.z * 0.5 - 0.06) * corner.y), Vector3(0.07, size.y, 0.07), "wood_dark")
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _tanks(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Counter", Vector3(0, 0.45, 0), Vector3(2.0, 0.9, 0.6), "tile")
+	for i: int in 3:
+		b.add_box(v, "Tank", Vector3(-0.6 + 0.6 * i, 0.98, 0), Vector3(0.45, 0.14, 0.4), "slate")
+		b.add_box(v, "Liquid", Vector3(-0.6 + 0.6 * i, 1.04, 0), Vector3(0.4, 0.02, 0.35), "water")
+	b.add_box(v, "Line", Vector3(0, 1.9, 0.1), Vector3(2.0, 0.01, 0.01), "iron")
+	for i: int in 4:
+		b.add_box(v, "Print", Vector3(-0.7 + 0.45 * i, 1.75, 0.1), Vector3(0.24, 0.3, 0.005), "paper")
+	b.add_collision(body, "Body", Vector3(0, 0.5, 0), Vector3(2.0, 1.0, 0.6))
+	return body
+
+
+static func _stove(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Range", Vector3(0, 0.45, 0), Vector3(1.8, 0.9, 0.8), "iron")
+	b.add_box(v, "Top", Vector3(0, 0.92, 0), Vector3(1.85, 0.04, 0.85), "brass")
+	b.add_box(v, "Hood", Vector3(0, 2.2, 0.1), Vector3(1.9, 0.6, 0.9), "plaster")
+	b.add_cylinder(v, "Pot", Vector3(-0.4, 1.05, 0), 0.18, 0.16, 0.22, "brass", 10)
+	b.add_collision(body, "Body", Vector3(0, 0.45, 0), Vector3(1.8, 0.9, 0.8))
+	return body
+
+
+static func _counter(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(2.4, 0.9, 0.65))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Body", Vector3(0, size.y * 0.5, 0), size, _mat(params, "wood_dark"))
+	b.add_box(v, "Top", Vector3(0, size.y + 0.02, 0), Vector3(size.x + 0.04, 0.04, size.z + 0.04), "marble")
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _crate(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(0.8, 0.6, 0.6))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Crate", Vector3(0, size.y * 0.5, 0), size, _mat(params, "wood_dark"))
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _screen(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	for i: int in 3:
+		var angle := deg_to_rad(-25.0 + 25.0 * i)
+		b.add_box(v, "Panel", Vector3(-0.55 + 0.55 * i, 0.9, 0.08 * absf(i - 1)), Vector3(0.55, 1.8, 0.03), "wall_loge", null, Basis(Vector3.UP, angle))
+	b.add_collision(body, "Body", Vector3(0, 0.9, 0), Vector3(1.7, 1.8, 0.3))
+	return body
+
+
+static func _music_stand(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Rod", Vector3(0, 0.55, 0), 0.012, 0.012, 1.1, "iron", 6)
+	b.add_box(v, "Desk", Vector3(0, 1.12, -0.03), Vector3(0.45, 0.32, 0.02), "iron", null, Basis(Vector3.RIGHT, deg_to_rad(-20)))
+	b.add_collision(body, "Body", Vector3(0, 0.6, 0), Vector3(0.4, 1.2, 0.4))
+	return body
+
+
+static func _drum(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Bass", Vector3(0, 0.3, 0), 0.3, 0.3, 0.4, "cloth_white", 14).rotation_degrees = Vector3(90, 0, 0)
+	b.add_cylinder(v, "Snare", Vector3(0.45, 0.6, -0.2), 0.18, 0.18, 0.14, "brass", 12)
+	b.add_cylinder(v, "Cymbal", Vector3(-0.4, 1.0, 0), 0.22, 0.22, 0.01, "brass", 14)
+	b.add_collision(body, "Body", Vector3(0, 0.4, 0), Vector3(1.1, 0.8, 0.7))
+	return body
+
+
+static func _rug(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(3.0, 0.01, 2.0))
+	var node := Node3D.new()
+	b.add_box(node, "Rug", Vector3(0, 0.006, 0), Vector3(size.x, 0.012, size.z), _mat(params, "rug"))
+	return node
+
+
+static func _wall_block(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(1.0, 1.0, 1.0))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Block", Vector3(0, size.y * 0.5, 0), size, _mat(params, "facade"))
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _coat_rack(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Pole", Vector3(0, 0.9, 0), 0.025, 0.025, 1.8, "wood_dark", 6)
+	b.add_cylinder(v, "Foot", Vector3(0, 0.03, 0), 0.25, 0.25, 0.06, "wood_dark", 8)
+	b.add_box(v, "Coat", Vector3(0.12, 1.3, 0), Vector3(0.12, 0.8, 0.45), "slate")
+	b.add_box(v, "Coat", Vector3(-0.12, 1.25, 0.05), Vector3(0.12, 0.9, 0.42), "car_cream")
+	b.add_cylinder(v, "Hat", Vector3(0, 1.85, 0), 0.16, 0.16, 0.12, "car_black", 10)
+	b.add_collision(body, "Body", Vector3(0, 0.9, 0), Vector3(0.5, 1.8, 0.5))
+	return body
+
+
+static func _phone_table(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Top", Vector3(0, 0.8, 0), Vector3(0.6, 0.04, 0.45), "wood_dark")
+	b.add_box(v, "Body", Vector3(0, 0.4, 0), Vector3(0.5, 0.78, 0.38), "wood_dark")
+	b.add_box(v, "Phone", Vector3(0, 0.88, 0), Vector3(0.18, 0.12, 0.16), "car_black")
+	b.add_box(v, "Handset", Vector3(0, 0.98, 0), Vector3(0.24, 0.05, 0.06), "car_black")
+	b.add_collision(body, "Body", Vector3(0, 0.45, 0), Vector3(0.6, 0.9, 0.45))
+	return body
+
+
+# --- Extérieur ------------------------------------------------------------------------
+
+static func _fountain(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Basin", Vector3(0, 0.3, 0), 3.0, 3.1, 0.6, "stone", 24)
+	b.add_cylinder(v, "Water", Vector3(0, 0.55, 0), 2.75, 2.75, 0.04, "water", 24)
+	b.add_cylinder(v, "Column", Vector3(0, 1.1, 0), 0.25, 0.35, 1.4, "stone", 10)
+	b.add_cylinder(v, "Bowl", Vector3(0, 1.85, 0), 0.9, 0.3, 0.3, "stone", 14)
+	b.add_sphere(v, "Top", Vector3(0, 2.2, 0), 0.2, "stone")
+	var collision := CollisionShape3D.new()
+	collision.name = &"BodyCol"
+	collision.shape = CylinderShape3D.new()
+	(collision.shape as CylinderShape3D).radius = 3.1
+	(collision.shape as CylinderShape3D).height = 0.7
+	collision.position = Vector3(0, 0.35, 0)
+	body.add_child(collision)
+	return body
+
+
+static func _gazebo(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Floor", Vector3(0, 0.2, 0), 3.6, 3.7, 0.4, "stone", 8)
+	for i: int in 8:
+		var angle := TAU * i / 8.0
+		var point := Vector3(cos(angle) * 3.3, 1.75, sin(angle) * 3.3)
+		b.add_cylinder(v, "Pillar", point, 0.09, 0.11, 2.7, "cloth_white", 8)
+	b.add_cylinder(v, "Roof", Vector3(0, 3.6, 0), 0.2, 4.1, 1.2, "slate", 8)
+	b.add_sphere(v, "Finial", Vector3(0, 4.3, 0), 0.18, "gold")
+	var collision := CollisionShape3D.new()
+	collision.name = &"FloorCol"
+	collision.shape = CylinderShape3D.new()
+	(collision.shape as CylinderShape3D).radius = 3.7
+	(collision.shape as CylinderShape3D).height = 0.4
+	collision.position = Vector3(0, 0.2, 0)
+	body.add_child(collision)
+	# Une marche pour monter (la zone de marche passe ainsi d'elle-même).
+	b.add_box(v, "Step", Vector3(0, 0.1, -3.9), Vector3(1.6, 0.2, 0.5), "stone", body)
+	return body
+
+
+static func _car(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	var paint := _mat(params, "car_black")
+	var trim := String(params.get("trim", "car_cream"))
+	b.add_box(v, "Chassis", Vector3(0, 0.62, 0), Vector3(1.75, 0.55, 4.4), paint)
+	b.add_box(v, "Cabin", Vector3(0, 1.2, 0.45), Vector3(1.6, 0.65, 2.0), trim if bool(params.get("two_tone", true)) else paint)
+	b.add_box(v, "Windscreen", Vector3(0, 1.22, -0.58), Vector3(1.5, 0.5, 0.05), "window_night")
+	for side: float in [-1.0, 1.0]:
+		b.add_box(v, "SideWindow", Vector3(side * 0.81, 1.25, 0.5), Vector3(0.02, 0.42, 1.6), "window_night")
+	b.add_box(v, "Hood", Vector3(0, 0.95, -1.45), Vector3(1.2, 0.2, 1.5), paint)
+	b.add_box(v, "Grille", Vector3(0, 0.75, -2.22), Vector3(0.9, 0.5, 0.05), "brass")
+	for side: float in [-1.0, 1.0]:
+		b.add_sphere(v, "Headlight", Vector3(side * 0.55, 0.95, -2.2), 0.13, "lamp_glow")
+		for end: float in [-1.0, 1.0]:
+			var wheel := b.add_cylinder(v, "Wheel", Vector3(side * 0.85, 0.38, end * 1.45), 0.38, 0.38, 0.22, "car_black", 14)
+			wheel.rotation_degrees = Vector3(0, 0, 90)
+		b.add_box(v, "Fender", Vector3(side * 0.82, 0.68, 0), Vector3(0.2, 0.1, 4.0), paint)
+	b.add_collision(body, "Body", Vector3(0, 0.8, 0), Vector3(1.9, 1.6, 4.6))
+	return body
+
+
+static func _van(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Box", Vector3(0, 1.4, 0.6), Vector3(2.0, 2.0, 3.6), "car_cream")
+	b.add_box(v, "Cab", Vector3(0, 1.1, -1.75), Vector3(1.9, 1.4, 1.3), "wall_smoke")
+	b.add_box(v, "Windscreen", Vector3(0, 1.45, -2.41), Vector3(1.7, 0.55, 0.04), "window_night")
+	b.add_box(v, "Sign", Vector3(1.01, 1.7, 0.6), Vector3(0.02, 0.6, 2.4), "velvet_red")
+	b.add_cylinder(v, "Antenna", Vector3(0.6, 3.0, 1.5), 0.02, 0.02, 1.6, "iron", 6)
+	for side: float in [-1.0, 1.0]:
+		for end: float in [-1.0, 1.0]:
+			var wheel := b.add_cylinder(v, "Wheel", Vector3(side * 0.95, 0.4, end * 1.6 + 0.2), 0.4, 0.4, 0.25, "car_black", 14)
+			wheel.rotation_degrees = Vector3(0, 0, 90)
+	b.add_collision(body, "Body", Vector3(0, 1.2, 0), Vector3(2.1, 2.4, 5.0))
+	return body
+
+
+static func _pole(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Pole", Vector3(0, 3.5, 0), 0.11, 0.14, 7.0, "trunk", 8)
+	b.add_box(v, "Cross", Vector3(0, 6.6, 0), Vector3(1.4, 0.1, 0.1), "trunk")
+	for i: int in 3:
+		b.add_sphere(v, "Insulator", Vector3(-0.5 + 0.5 * i, 6.72, 0), 0.06, "cloth_white")
+	b.add_box(v, "Junction", Vector3(0, 1.3, -0.15), Vector3(0.3, 0.4, 0.15), "slate")
+	b.add_collision(body, "Body", Vector3(0, 3.5, 0), Vector3(0.3, 7.0, 0.3))
+	return body
+
+
+static func _hedge(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(4.0, 2.4, 1.0))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Hedge", Vector3(0, size.y * 0.5, 0), size, "hedge")
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+static func _tree(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var height := float(params.get("height", 7.0))
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Trunk", Vector3(0, height * 0.3, 0), 0.18, 0.28, height * 0.6, "trunk", 8)
+	b.add_sphere(v, "Crown", Vector3(0, height * 0.7, 0), height * 0.28, "leaf")
+	b.add_sphere(v, "Crown", Vector3(height * 0.1, height * 0.85, height * 0.05), height * 0.2, "hedge")
+	var collision := CollisionShape3D.new()
+	collision.name = &"TrunkCol"
+	collision.shape = CylinderShape3D.new()
+	(collision.shape as CylinderShape3D).radius = 0.3
+	(collision.shape as CylinderShape3D).height = height * 0.6
+	collision.position = Vector3(0, height * 0.3, 0)
+	body.add_child(collision)
+	return body
+
+
+static func _pillar(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var height := float(params.get("height", 2.8))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Pillar", Vector3(0, height * 0.5, 0), Vector3(0.7, height, 0.7), "stone")
+	b.add_box(v, "Cap", Vector3(0, height + 0.06, 0), Vector3(0.85, 0.12, 0.85), "stone")
+	b.add_sphere(v, "Ball", Vector3(0, height + 0.35, 0), 0.25, "stone")
+	b.add_collision(body, "Body", Vector3(0, height * 0.5, 0), Vector3(0.7, height, 0.7))
+	return body
+
+
+static func _gate(b: ManorBuilder) -> Node3D:
+	# La grille, grande ouverte : deux battants rabattus de chaque côté.
+	var node := Node3D.new()
+	for side: float in [-1.0, 1.0]:
+		var leaf := Node3D.new()
+		leaf.name = &"LeafLeft" if side < 0.0 else &"LeafRight"
+		leaf.position = Vector3(side * 2.4, 0, 0)
+		leaf.rotation_degrees.y = 80.0 * side
+		node.add_child(leaf)
+		for i: int in 9:
+			b.add_box(leaf, "Bar", Vector3(-side * (0.12 + 0.25 * i), 1.3, 0), Vector3(0.03, 2.6, 0.03), "iron")
+		b.add_box(leaf, "Top", Vector3(-side * 1.1, 2.55, 0), Vector3(2.3, 0.05, 0.04), "iron")
+		b.add_box(leaf, "Middle", Vector3(-side * 1.1, 1.0, 0), Vector3(2.3, 0.05, 0.04), "iron")
+	return node
+
+
+static func _lamp_post(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Post", Vector3(0, 1.4, 0), 0.05, 0.08, 2.8, "iron", 8)
+	b.add_box(v, "Lantern", Vector3(0, 3.0, 0), Vector3(0.3, 0.4, 0.3), "lamp_glow")
+	b.add_cylinder(v, "Cap", Vector3(0, 3.27, 0), 0.02, 0.24, 0.16, "iron", 4)
+	var light := OmniLight3D.new()
+	light.name = &"Light"
+	light.position = Vector3(0, 2.9, 0)
+	light.light_color = ManorBuilder.LAMP_COLOR
+	light.light_energy = 0.7
+	light.omni_range = 6.0
+	light.omni_attenuation = 1.0
+	body.add_child(light)
+	b.add_collision(body, "Body", Vector3(0, 1.4, 0), Vector3(0.25, 2.8, 0.25))
+	return body

@@ -2,15 +2,10 @@
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://player/pocket_watch.gd" id="2_watch"]
+[ext_resource type="PackedScene" path="res://ui/memory_note/memory_note.tscn" id="3_note"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_prompt"]
 font_size = 28
-outline_size = 8
-outline_color = Color(0, 0, 0, 0.85)
-
-[sub_resource type="LabelSettings" id="LabelSettings_toast"]
-font_size = 26
-font_color = Color(1, 0.93, 0.75, 1)
 outline_size = 8
 outline_color = Color(0, 0, 0, 0.85)
 
@@ -44,25 +39,12 @@ anchor_bottom = 0.5
 offset_left = -500.0
 offset_top = 40.0
 offset_right = 500.0
-offset_bottom = 90.0
+offset_bottom = 150.0
 grow_horizontal = 2
 grow_vertical = 2
 auto_translate_mode = 2
 label_settings = SubResource("LabelSettings_prompt")
 horizontal_alignment = 1
-
-[node name="MemoryToast" type="Label" parent="."]
-unique_name_in_owner = true
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 60.0
-offset_top = -120.0
-offset_right = 700.0
-offset_bottom = -70.0
-grow_vertical = 0
-auto_translate_mode = 2
-label_settings = SubResource("LabelSettings_toast")
 
 [node name="PocketWatch" type="Control" parent="."]
 unique_name_in_owner = true
@@ -73,3 +55,41 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_watch")
+
+[node name="MemoryNote" parent="." instance=ExtResource("3_note")]
+unique_name_in_owner = true
+
+[node name="Message" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -600.0
+offset_top = -330.0
+offset_right = 600.0
+offset_bottom = -270.0
+grow_horizontal = 2
+grow_vertical = 0
+auto_translate_mode = 2
+label_settings = SubResource("LabelSettings_prompt")
+horizontal_alignment = 1
+
+[node name="Pocket" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -110.0
+offset_right = 400.0
+offset_bottom = -48.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="PocketLabel" type="Label" parent="Pocket"]
+unique_name_in_owner = true
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 22

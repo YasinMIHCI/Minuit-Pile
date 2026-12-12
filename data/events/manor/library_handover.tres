@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="1_event"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_participant"]
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="4_set_flag"]
+[ext_resource type="Script" path="res://systems/events/end_loop_effect.gd" id="5_end_loop"]
+[ext_resource type="Script" path="res://systems/events/ending_effect.gd" id="6_ending"]
+
+[sub_resource type="Resource" id="Participant_0"]
+script = ExtResource("2_participant")
+character_id = &"master"
+spot_query = "bibliotheque"
+if_absent = 0
+
+[sub_resource type="Resource" id="Participant_1"]
+script = ExtResource("2_participant")
+character_id = &"journalist"
+spot_query = "bibliotheque"
+if_absent = 0
+
+[resource]
+script = ExtResource("1_event")
+event_id = &"library_handover"
+trigger_minute = 724
+participants = Array[ExtResource("2_participant")]([SubResource("Participant_0"), SubResource("Participant_1")])
+max_delay_minutes = 12

@@ -2,11 +2,14 @@ class_name MemoryStore
 extends Node
 ## Les souvenirs du joueur (singleton « Memory »).
 ## C'est la seule chose qui survit à la boucle, avec les réglages et le compteur de boucles.
-## Pour l'instant un souvenir est un simple identifiant. Les définitions complètes
-## (titre, texte, catégorie) arriveront à l'étape 3.3.
+## Un souvenir est un identifiant ; son titre, son texte et sa catégorie sont dans sa fiche
+## (MemoryDef, dossier data/memories, voir MemoryLibrary).
 
 ## Émis quand un nouveau souvenir est appris (jamais pour un souvenir déjà connu).
 signal memory_learned(memory_id: StringName)
+
+## Prévient (dans la console) quand on apprend un souvenir qui n'a pas de fiche.
+var warn_unknown: bool = true
 
 ## Souvenirs connus, dans l'ordre où ils ont été appris.
 var _known: Dictionary[StringName, bool] = {}
@@ -16,6 +19,8 @@ var _known: Dictionary[StringName, bool] = {}
 func learn(memory_id: StringName) -> bool:
 	if memory_id == &"" or _known.has(memory_id):
 		return false
+	if warn_unknown and not MemoryLibrary.has_def(memory_id):
+		push_warning("Souvenir sans fiche dans data/memories : %s" % memory_id)
 	_known[memory_id] = true
 	memory_learned.emit(memory_id)
 	return true

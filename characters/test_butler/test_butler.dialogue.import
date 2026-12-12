@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://1hwpgubkvhq8"
+path="res://.godot/imported/test_butler.dialogue-a496b243ed69a316a71a15ed5c454895.tres"
+
+[deps]
+
+source_file="res://characters/test_butler/test_butler.dialogue"
+dest_files=["res://.godot/imported/test_butler.dialogue-a496b243ed69a316a71a15ed5c454895.tres"]
+
+[params]
+
+defaults=true

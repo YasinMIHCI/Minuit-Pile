@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/examine_view.gd" id="1_examine"]
+[ext_resource type="Script" path="res://shaders/ink_outline.gd" id="9_ink"]
 
 [sub_resource type="Environment" id="Environment_examine"]
 background_mode = 0
@@ -60,6 +61,9 @@ position = Vector3(0, 0, 2.2)
 environment = SubResource("Environment_examine")
 current = true
 fov = 35.0
+
+[node name="InkOutline" type="MeshInstance3D" parent="ViewportContainer/SubViewport/ExamineCamera"]
+script = ExtResource("9_ink")
 
 [node name="KeyLight" type="DirectionalLight3D" parent="ViewportContainer/SubViewport"]
 rotation_degrees = Vector3(-40, 30, 0)

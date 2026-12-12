@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dbgvm64btaff8"
+path="res://.godot/imported/ring_complaint.dialogue-c25c2872b9e57e692db20329b2eb099a.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/ring_complaint.dialogue"
+dest_files=["res://.godot/imported/ring_complaint.dialogue-c25c2872b9e57e692db20329b2eb099a.tres"]
+
+[params]
+
+defaults=true

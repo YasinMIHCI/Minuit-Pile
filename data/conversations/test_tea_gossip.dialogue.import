@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://difr1nyaef3bc"
+path="res://.godot/imported/test_tea_gossip.dialogue-9018699ded3b035b5990162fe703d827.tres"
+
+[deps]
+
+source_file="res://data/conversations/test_tea_gossip.dialogue"
+dest_files=["res://.godot/imported/test_tea_gossip.dialogue-9018699ded3b035b5990162fe703d827.tres"]
+
+[params]
+
+defaults=true

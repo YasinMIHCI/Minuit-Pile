@@ -1,0 +1,26 @@
+~ start
+guest_marquise: Encore un visage que je ne connais pas. Édouard invite vraiment n'importe qui, maintenant. [ID:MARQUISE_GREETING]
+- Parler de la soirée [ID:MARQUISE_ASK_PARTY]
+	guest_marquise: Soixante ans, une radio, un discours… Édouard a toujours aimé qu'on l'écoute. [ID:MARQUISE_PARTY]
+	=> start
+- Parler de la chanteuse [ID:MARQUISE_ASK_SINGER]
+	guest_marquise: On la dit ancienne maîtresse d'Édouard. Je n'en crois rien. Elle le regarde comme on regarde un serpent. [ID:MARQUISE_SINGER]
+	=> start
+- Parler de… [#topics] [ID:MARQUISE_ASK_TOPICS]
+	=> start
+- Prendre congé [ID:MARQUISE_ASK_LEAVE]
+	guest_marquise: C'est cela. [ID:MARQUISE_LEAVE]
+=> END
+
+~ topic_agenda_june_12
+guest_marquise: Le douze juin ? Mais c'est l'anniversaire de mariage d'Édouard et de cette pauvre Marguerite ! Il fleurit sa tombe chaque année. [ID:MARQUISE_TOPIC_AGENDA]
+do learn("married_june_12")
+=> start
+
+~ topic_person_master
+guest_marquise: Il a changé, cet automne. Depuis cet attentat, à Paris. Il ne rit plus. [ID:MARQUISE_TOPIC_MASTER]
+=> start
+
+~ topic_person_journalist
+guest_marquise: La petite Arnaud ? Les « pages mondaines »… Elle ne m'a pas posé une seule question sur ma robe. [ID:MARQUISE_TOPIC_JOURNALIST]
+=> start

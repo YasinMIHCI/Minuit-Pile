@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Conversation" format=3]
+
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="1_conversation"]
+[ext_resource type="Resource" path="res://data/conversations/manor/radio_signal.dialogue" id="2_dialogue"]
+
+[resource]
+script = ExtResource("1_conversation")
+conversation_id = &"radio_signal"
+start_flag = &"event.backup_disc.done"
+dialogue = ExtResource("2_dialogue")

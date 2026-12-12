@@ -6,6 +6,7 @@ var _memory: MemoryStore
 
 func before_each() -> void:
 	_memory = MemoryStore.new()
+	_memory.warn_unknown = false
 	autofree(_memory)
 	watch_signals(_memory)
 

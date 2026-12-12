@@ -1,0 +1,9 @@
+~ start
+
+test_guest: Votre thé est parfait, comme toujours. Monsieur ne nous rejoint pas ? [ID:CONV_TEA_GOSSIP_01]
+test_butler: Monsieur travaille, madame. Il passe ses journées enfermé dans son bureau. [ID:CONV_TEA_GOSSIP_02]
+test_guest: Enfermé ? Vous n'avez jamais eu envie d'y jeter un œil ? [ID:CONV_TEA_GOSSIP_03]
+test_butler: Je n'oserais pas. Même si monsieur laisse la clé sur le [b]manteau de la cheminée[/b]… [#memory=key_on_mantel] [ID:CONV_TEA_GOSSIP_04]
+test_guest: Quelle confiance ! Moi, je cacherais mes secrets un peu mieux. [ID:CONV_TEA_GOSSIP_05]
+test_butler: Madame reprendra-t-elle un peu de thé ? [ID:CONV_TEA_GOSSIP_06]
+=> END

@@ -9,6 +9,8 @@ const SAVE_VERSION: int = 1
 const DEFAULT_PATH: String = "user://save.json"
 
 var save_path: String = DEFAULT_PATH
+## Les fins déjà vues (pour le menu des fins). Survivent à la boucle, comme les souvenirs.
+var endings_seen: Array[String] = []
 
 
 func _ready() -> void:
@@ -37,6 +39,7 @@ func delete_save() -> void:
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	Memory.forget_all()
+	endings_seen.clear()
 	Loop.loop_number = 1
 
 
@@ -47,6 +50,7 @@ func build_data(memory: MemoryStore, loop: LoopManager, settings: GameSettings) 
 		"loop_number": loop.loop_number,
 		"memories": memory.to_save_data(),
 		"settings": settings.to_dict(),
+		"endings_seen": endings_seen.duplicate(),
 	}
 
 
@@ -61,6 +65,12 @@ func apply_data(data: Dictionary, memory: MemoryStore, loop: LoopManager, settin
 	var saved_settings: Variant = data.get("settings", {})
 	if saved_settings is Dictionary:
 		settings.from_dict(saved_settings as Dictionary)
+	endings_seen.clear()
+	var saved_endings: Variant = data.get("endings_seen", [])
+	if saved_endings is Array:
+		for entry: Variant in saved_endings as Array:
+			if entry is String and not endings_seen.has(entry as String):
+				endings_seen.append(entry as String)
 
 
 static func write_file(path: String, data: Dictionary) -> bool:
@@ -82,6 +92,13 @@ static func read_file(path: String) -> Dictionary:
 		return json.data as Dictionary
 	push_warning("Sauvegarde illisible, ignorée : %s" % path)
 	return {}
+
+
+## Note une fin vue, et sauvegarde.
+func record_ending(ending_id: StringName) -> void:
+	if not endings_seen.has(String(ending_id)):
+		endings_seen.append(String(ending_id))
+	save_game()
 
 
 func _on_memory_learned(_memory_id: StringName) -> void:

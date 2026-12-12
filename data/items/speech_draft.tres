@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+item_id = &"speech_draft"
+name_key = "ITEM_SPEECH_DRAFT"
+owner_id = &"master"

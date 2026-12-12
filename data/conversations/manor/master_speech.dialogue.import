@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cn411ceay1kfv"
+path="res://.godot/imported/master_speech.dialogue-5be4eff886602b41f026f8f2d539ae72.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/master_speech.dialogue"
+dest_files=["res://.godot/imported/master_speech.dialogue-5be4eff886602b41f026f8f2d539ae72.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dsidmjpk0nltu"
+path="res://.godot/imported/fountain_talk.dialogue-60e105fd97990312f1aa5cd0aaf64f96.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/fountain_talk.dialogue"
+dest_files=["res://.godot/imported/fountain_talk.dialogue-60e105fd97990312f1aa5cd0aaf64f96.tres"]
+
+[params]
+
+defaults=true

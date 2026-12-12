@@ -43,13 +43,14 @@ Légende utilisée dans ce document :
 
 ### 2.2 Le mécanisme de la boucle : la montre de l'Agence [Décidé : option A]
 - Le détective porte une **montre à gousset prototype** fournie par son agence.
-- Elle est liée à une **balise** portée par la cible. [Proposition] : une épingle de cravate ou une chevalière offerte au maître de maison.
+- Elle est liée à une **balise** portée par la cible : **une chevalière** offerte au maître « par le ministère », que le détective lui a remise la veille au soir [Décidé avec le mystère, voir `docs/mystere.md` §4].
 - La montre renvoie la conscience de celui qui la porte à l'instant où elle a été armée : **9h00 précises, au passage de la grille du manoir**.
+- **L'Agence le sait, mais elle ne l'a dit à personne** : ni au détective, ni à son collègue (elle se méfiait d'une fuite chez elle). Détails dans `docs/mystere.md` §4.3.
 
 **Quand la montre se déclenche [Décidé]**
 1. **Le cœur de la cible s'arrête.**
 2. **Le cœur du détective s'arrête** : il meurt, comme dans Outer Wilds.
-3. **Le détective appuie lui-même sur le remontoir.** C'est le « protocole de repli » de l'Agence : si la mission est compromise, on recommence.
+3. **Le détective appuie lui-même sur le remontoir.** C'est le « protocole de repli » : l'Agence lui a seulement dit « si tout est perdu, presse le remontoir à fond ». Il croyait envoyer un signal de détresse ; en fait, on recommence.
 
 **Le protocole de repli se déclenche dès que la mission échoue [Décidé]**
 - Le détective est **démasqué** : sa couverture est grillée.
@@ -60,37 +61,48 @@ Légende utilisée dans ce document :
 
 Ce que ces règles donnent au gameplay :
 - Si rien ne change, la boucle se termine à minuit. Elle peut aussi se terminer **plus tôt** : la cible meurt avant, le détective meurt, ou il est démasqué.
-- **Si quelqu'un d'autre meurt, la montre ne réagit pas.** La journée continue, avec ce mort en plus. Ça répond en partie à la question 5 : une autre victime est possible sans casser la logique.
-- **Si la cible survit à minuit, la montre s'arrête et la boucle est brisée.** C'est la base des fins.
-- **La découverte se fait par étapes.** On trouve d'abord une montre étrange dans sa poche, dont l'aiguille saute. Puis l'agent infiltré en explique peu à peu l'existence.
+- **Si quelqu'un d'autre meurt, la montre ne réagit pas.** La journée continue, avec ce mort en plus.
+- **Les autres victimes [Décidé]** : il peut y en avoir beaucoup, mais chacune ne meurt que dans des conditions très précises (souvent une chaîne de 2 ou 3 changements dans la même journée). Faire mourir une personne est difficile ; les faire toutes mourir dans la même boucle l'est encore plus.
+- **Si la cible est vivante à minuit et quart (la fin de l'émission de radio), la montre s'arrête et la boucle est brisée.** C'est la base des fins.
+- **La découverte se fait par étapes.** On trouve d'abord une montre étrange dans sa poche, dont l'aiguille saute. L'agent infiltré n'en explique que l'usage officiel (une montre de liaison, reliée à la balise). Ce qu'elle fait vraiment, personne ne le dit : on le découvre en revivant la soirée.
 
-### 2.3 Pourquoi le meurtre a lieu à minuit [Proposition]
-- La fête célèbre l'**anniversaire du maître de maison**, qui a promis une **« annonce importante » à minuit**.
-- À minuit, tout le monde est réuni pour son discours et la **grande horloge du hall sonne les douze coups**. Le bruit couvre le coup de feu.
-- Ce que contient l'annonce est l'un des grands mystères du jeu, et probablement le mobile.
+### 2.3 Pourquoi le meurtre a lieu à minuit [Décidé]
+- La fête célèbre les **soixante ans du maître de maison**, qui a promis une **« annonce importante » à minuit**, diffusée en direct à la radio.
+- Cette annonce est le cœur du mystère : **toute la solution est dans `docs/mystere.md`** (qui tue, pourquoi, comment, ce que contient l'annonce).
 
-### 2.4 Le personnage qui se souvient [À développer]
-Idée retenue (question 2), avec deux pistes à creuser :
-- **Piste 1 : une seconde montre.** L'Agence a fabriqué deux prototypes et le second a disparu. Quelqu'un à la fête le porte, lié à une autre personne. Lui aussi revit la journée et s'adapte d'une boucle à l'autre.
-- **Piste 2 : un lien avec les autres victimes.** Si ce personnage tente de changer les choses de son côté, cela pourrait expliquer pourquoi, dans certaines boucles, quelqu'un d'autre meurt (question 5).
+### 2.4 Le personnage qui se souvient [Décidé : un ennemi]
+**Le photographe**, collègue du détective, porte une seconde montre (la « montre témoin », « la jumelle de la tienne »). Il revit la journée lui aussi, mais **il le cache** : il joue le collègue qui découvre tout avec toi et te manipule pour avoir ta montre. On le démasque à ses erreurs d'une boucle à l'autre (il n'est pas au même endroit à la même heure, il finit tes phrases, il sait ce que tu ne lui as pas encore dit). Ce qu'il sait, il l'a vu ou on le lui a dit. Détails dans `docs/mystere.md` §5.
 
-### 2.5 Les fins [À développer]
-Plusieurs fins sont prévues. Pistes :
-- La cible meurt : la boucle continue (ce n'est pas une fin).
-- La cible est sauvée mais le coupable reste inconnu : fin incomplète.
-- La cible est sauvée et le coupable démasqué : la bonne fin.
-- Une fin cachée liée au personnage qui se souvient.
+### 2.5 Les fins
+**[Décidé] Les fins voulues** (le détail dépend de la piste d'intrigue choisie) :
+Le détail de chaque fin est dans `docs/mystere.md` §11.
+- le maître meurt ;
+- le maître survit et on arrête le meurtrier ;
+- le maître survit et on tue le tueur ;
+- le détective meurt ;
+- le détective s'enfuit ;
+- on fait mourir beaucoup de gens ;
+- on s'allie au méchant en échange d'argent ;
+- d'autres à trouver (propositions dans `docs/pistes_intrigue.md`).
+
+La mort de la cible *avec la balise sur elle* n'est pas une fin : la boucle recommence.
+
+**[Décidé] Règles qui rendent ces fins possibles** (précisées dans `docs/mystere.md` §4.1) :
+- La montre suit la balise, pas la personne : si on retire la balise au maître, sa mort ne relance plus la boucle.
+- La journée devient définitive si, à minuit et quart, le porteur de la balise est vivant, ou si le lien est rompu avant (balise retirée ou détruite, montre cassée ou donnée, détective parti du domaine).
+- Une fin n'efface rien : après l'épilogue, on peut « revenir à la dernière boucle », souvenirs compris.
+- Fin secrète du taxi (première boucle) : le détective ne descend jamais du taxi.
 
 ### 2.6 Époque et contexte
 - **[Décidé] Les années 30.**
-- **[Proposition] Un pays européen fictif inspiré de la France des années 30** : crise économique, scandales financiers, ligues politiques, grèves, tensions internationales. Un pays fictif donne une totale liberté sans erreur historique.
+- **[Décidé] La France réelle.** Les personnages, la famille et les sociétés secrètes sont inventés ; les faits réels (crise, scandales, ligues, grèves, menace de guerre) servent de toile de fond. **Le jeu se passe le samedi 13 novembre 1937** (complot inspiré de la Cagoule réelle). Il faudra vérifier les détails historiques qu'on cite.
 - Le contexte politique arrive par **la radio des salons, les journaux qui traînent, les télégrammes, le téléphone et les conversations des invités**.
 
 ---
 
 ## 3. La boucle de jeu
 
-### 3.1 Déroulé d'une journée [Proposition]
+### 3.1 Déroulé d'une journée [Proposition, détaillée dans `docs/chronologie.md`]
 | Heure | Moment | Exemples |
 |---|---|---|
 | 9h – 12h | Arrivées et installation | Accueil dans le hall, petit-déjeuner, les invités découvrent leurs chambres |
@@ -123,7 +135,7 @@ Plusieurs fins sont prévues. Pistes :
 ### 4.1 Se déplacer et interagir
 - Vue à la 1re personne : marcher, courir un peu, s'accroupir.
 - On vise un objet et on appuie sur une touche : examiner (tourner l'objet en main), prendre, utiliser.
-- **[Proposition] Une petite poche physique** pour quelques objets ramassés (clé, lettre, verre). Elle se vide à chaque boucle. À ne pas confondre avec l'inventaire de souvenirs.
+- **[Décidé] Une petite poche physique de 5 objets** (clé, lettre, verre…), nombre qui peut encore changer. Elle se vide à chaque boucle. À ne pas confondre avec l'inventaire de souvenirs.
 
 ### 4.2 Écouter [Décidé]
 - Les conversations entre personnages se déroulent selon leur emploi du temps, **que le joueur soit là ou non**.
@@ -161,30 +173,33 @@ Aucun marqueur à l'écran : on les trouve grâce à ce qu'on a appris.
 
 ## 5. Le monde
 
-### 5.1 Le manoir [Décidé : 2 étages, une cave, 2 passages secrets]
+### 5.1 Le manoir [Décidé : rez-de-chaussée + 1 étage, tous deux vastes ; une cave ; 2 passages secrets]
+C'est réaliste : beaucoup de châteaux et de manoirs français ont un rez-de-chaussée et un seul grand étage, avec le toit au-dessus.
+
 [Proposition] Répartition des pièces :
-- **Rez-de-chaussée** : hall d'entrée avec la grande horloge, grand salon et salle de bal, salle à manger, bibliothèque, fumoir et billard, cuisines et office, serre.
-- **1er étage** : chambres des invités, appartements et bureau du maître, salles de bains.
-- **2e étage** : chambres du personnel, débarras, grenier.
+- **Rez-de-chaussée** : hall d'entrée avec la grande horloge, grand salon et salle de bal, salle à manger, bibliothèque, fumoir et billard, serre, et une **aile de service** (cuisines, office, chambres du personnel).
+- **1er étage** : chambres des invités, appartements et bureau du maître, salles de bains, débarras.
+- **Sous le toit** : un petit grenier d'une ou deux pièces, seulement s'il sert l'histoire (une cachette, un indice). Ce n'est pas un étage complet.
 - **Cave** : cave à vin, chaufferie, réserves.
 - **Passages secrets (idées)** : bibliothèque ↔ bureau du maître, cave ↔ office.
 
 ### 5.2 Les personnages [Décidé : environ 10 principaux et 20 figurants]
-[Proposition] Première distribution, à retravailler (étape 5.2 de la feuille de route) :
+La bible complète est dans `docs/personnages.md` (apparence, secrets, voix) ; leurs journées dans `docs/chronologie.md`. Résumé :
 
-| # | Rôle | Tension possible |
+| # | Personnage | Rôle |
 |---|---|---|
-| 1 | **Le maître de maison** (la cible) | Industriel influent, il fête son anniversaire et promet une annonce à minuit |
-| 2 | Son épouse | Un mariage de façade ? |
-| 3 | L'héritier (fils ou neveu) | Criblé de dettes de jeu |
-| 4 | Le député | Courtise le maître pour financer son parti |
-| 5 | Le banquier | Associé inquiet, au bord du scandale |
-| 6 | La journaliste | Venue sous un faux prétexte, elle enquête sur un scandale |
-| 7 | La chanteuse de l'orchestre | Une ancienne liaison du maître ? |
-| 8 | Le diplomate étranger | Négociations discrètes (armes ? traité ?) |
-| 9 | Le majordome | Connaît tous les secrets de la maison |
-| 10 | **L'agent infiltré** | Collègue du détective, déguisé en photographe de la soirée |
+| 1 | **Édouard Vasseur** | Le maître de maison (la cible), roi de la TSF, 60 ans |
+| 2 | Hélène Vasseur | Son épouse |
+| 3 | Julien Vasseur | L'héritier |
+| 4 | Gaston Mérindol | Le député, chef des Horlogers sur place |
+| 5 | Albert Tessier | Le banquier, trésorier des Horlogers |
+| 6 | Le comte Massimo Ricardi | Le diplomate italien, fournisseur d'armes |
+| 7 | Simone Arnal | La journaliste, sous un faux nom |
+| 8 | Lucia Bellandi, « Lucie Belle » | La chanteuse de l'orchestre |
+| 9 | Honoré Bastide | Le majordome |
+| 10 | **Victor Lanier** | Le photographe : l'agent infiltré, la taupe, l'ennemi qui se souvient |
 
+Le détective s'appelle **Henri Lacombe**. Le manoir s'appelle **les Aubiers**, près de Senlis.
 Les figurants sont des serveurs, des musiciens et des invités secondaires. Le chauffeur de taxi n'apparaît que dans l'intro.
 
 ---
@@ -206,14 +221,15 @@ Les figurants sont des serveurs, des musiciens et des invités secondaires. Le c
 ---
 
 ## 8. Questions ouvertes
-1. « 2 étages » : rez-de-chaussée + 2 étages, ou rez-de-chaussée + 1 étage ?
-2. Pays fictif ou France réelle ?
-3. Le cœur du mystère : qui tue, pourquoi, comment, et ce que contient l'annonce de minuit. **À écrire avant la production du contenu (étape 5.1).**
-4. Le personnage qui se souvient (seconde montre ?).
-5. Les autres victimes possibles et leurs conditions.
-6. La liste des fins.
-7. La taille de la poche physique.
-8. Le titre définitif.
+Réponses de l'utilisateur du 2026-12-10, reportées dans les sections concernées.
+1. ~~Nombre d'étages~~ : rez-de-chaussée + 1 étage, vastes (§5.1).
+2. ~~Pays fictif ou France réelle~~ : France réelle (§2.6).
+3. ~~Le cœur du mystère~~ : piste A « Le Signal » + le poison de la piste B, écrit dans `docs/mystere.md`.
+4. ~~Le personnage qui se souvient~~ : oui, un ennemi, le photographe (§2.4).
+5. ~~Les autres victimes~~ : beaucoup possibles, conditions très précises (§2.2). La liste exacte vient avec la piste.
+6. ~~La liste des fins~~ : liste voulue en §2.5, le détail vient avec la piste.
+7. ~~La taille de la poche~~ : 5 objets, peut changer (§4.1).
+8. **Le titre définitif** : pas encore.
 
 ## 9. Journal des décisions
 | Date | Décision |
@@ -221,4 +237,13 @@ Les figurants sont des serveurs, des musiciens et des invités secondaires. Le c
 | 2026-12-09 | Boucle expliquée par la montre de l'Agence (option A). Vue 1re personne. Années 30. FR + EN. Carnet rempli automatiquement. Seule la connaissance survit. Le taxi n'apparaît qu'à la 1re boucle. Style polar illustré à contours noirs. |
 | 2026-12-09 | La boucle se termine aussi si le détective meurt ou est démasqué (protocole de repli : le remontoir de la montre). D'autres échecs de mission pourront s'ajouter. |
 | 2026-12-09 | Le PC fixe devient le poste principal. Passage de Godot 4.6.2 à **Godot 4.7.2**, la version installée dessus (le projet était encore vide, donc sans risque). |
+| 2026-12-09 | Phase 2, choix **provisoires, à valider** : trois personnages de test en capsules de couleur (le majordome, l'invitée, le maître de maison = la cible), avec un petit dialogue chacun. Ils marchent à 2,6 m par minute de jeu (environ 1,3 m/s). Pendant une conversation, le temps continue et le personnage est retenu ; relâché, il se dépêche (x1,5) pour rattraper son programme. Simulation « complète » à moins de 14 m du joueur, « abstraite » au-delà et pendant l'attente. Événements de test : la grande horloge remontée à 10h00 (annulé si le majordome n'est pas là), le thé à 10h30 (reporté jusqu'à 20 min, puis annulé : l'invitée va se plaindre), le verre renversé (« E : Renverser le verre ») qui tache la robe de l'invitée si elle est à la fenêtre du salon (elle monte se changer). Le meurtre de minuit est maintenant un événement du monde. |
 | 2026-12-09 | Phase 1, choix **provisoires, à valider** : touches ZQSD + souris, Maj pour courir, Ctrl ou C pour s'accroupir, E pour agir, T pour sortir la montre, **R maintenu 2 s (montre sortie) = remontoir manuel**. Pas d'horloge à l'écran : on lit l'heure sur la montre. La grande horloge du hall sonne les heures (un seul coup pendant une attente). Attente par pas de 30 min, temps x30. À minuit, fin de boucle « cible morte » codée en dur (deviendra un événement du monde en phase 2). Un carton d'invitation sur le guéridon du salon sert de souvenir de test. |
+| 2026-12-10 | Phase 3. **Validé par l'utilisateur** : le carnet met le jeu en pause ; une réplique entendue étouffée derrière une porte apprend son souvenir, **sauf si on n'a pas accès à la pièce** (porte verrouillée et pas la clé en poche : on entend des voix sans saisir les mots importants) ; les domestiques et les maîtres ouvrent les portes même verrouillées (ils ont les clés, à revoir peut-être plus tard). Choix **provisoires, à valider** : touche Tab pour le carnet, F pour verrouiller ou déverrouiller, poche de 3 objets ; prendre un objet qui appartient à quelqu'un sous les yeux d'un personnage = vol = couverture grillée (fin de boucle) ; fouiller sous les yeux de quelqu'un = couverture grillée ; zone privée (bureau du maître) : un domestique ou le propriétaire qui te voit 0,75 s te raccompagne au salon et tu perds 10 minutes, sans fin de boucle ; verrouiller une pièce occupée y enferme les personnages ; les passages secrets n'apparaissent qu'une fois qu'on en connaît l'existence. |
+| 2026-12-10 | Phase 4, choix **provisoires, à valider** : cel-shading à 3 tons (ombre bleutée, demi-teinte, lumière crème) aux bords nets ; petit reflet net seulement sur le laiton, le verre, le marbre et le vernis ; trait d'encre de 2 pixels sur les silhouettes et les arêtes vives, qui s'efface au loin ; hachures dans les ombres prêtes mais **désactivées** (à essayer : `style hatch on`) ; moulures murales dans le hall (elles cachent aussi le panneau secret) ; premier meuble « maison » : un fauteuil club Art déco en velours rouge, bois sombre et liseré de laiton. Interface : Limelight pour les grands titres, Josefin Sans pour les noms, EB Garamond pour le texte, Caveat pour l'écriture du détective ; montre en or à lunette à gradins, cadran en soleil, chiffres 12-3-9 et petite trotteuse (elle tourne une fois par minute de jeu). |
+| 2026-12-10 | **Réponses aux questions ouvertes.** Manoir : rez-de-chaussée + 1 étage, vastes (le personnel loge dans l'aile de service, petit grenier seulement s'il sert l'histoire). France réelle, avec personnages et sociétés secrètes inventés. Beaucoup d'autres victimes possibles, chacune dans des conditions très précises. Fins voulues : le maître meurt, on arrête le meurtrier, on tue le tueur, on meurt, on s'enfuit, on fait mourir beaucoup de gens, on s'allie au méchant pour de l'argent. Poche de 5 objets. Trois pistes d'intrigue proposées dans `docs/pistes_intrigue.md`. |
+| 2026-12-11 | **Étape 5.1 : le cœur du mystère.** Choix de l'utilisateur : piste A « Le Signal » (complot des Horlogers, signal radio de minuit, 13 novembre 1937) avec le poison de la piste B en deuxième couche ; le personnage qui se souvient est un **ennemi** : le photographe (montre témoin), qui veut la montre du détective ; règles des fins validées (la montre suit la balise, une fin n'efface rien). Ajouts de Claude, **à valider** : la balise est une chevalière remise la veille par le détective, verrouillée sur le cœur de son porteur (l'arracher relance la boucle, seule la montre du détective la déverrouille) ; ce qu'on dit au photographe, il ne l'oublie jamais ; la journée finit à minuit et quart. Jalon D validé « pour l'instant », le style sera amélioré plus tard. Tout est dans `docs/mystere.md`. |
+| 2026-12-11 | **Phase 5 finie.** Bible des personnages (`docs/personnages.md`), chronologie complète de 9h à 0h15 avec événements, conversations et variantes (`docs/chronologie.md`), graphe des indices où chaque information cruciale a au moins deux chemins (`docs/indices.md`). Choix **provisoires, à valider** : tous les noms (Vasseur, Lanier, Lacombe, les Aubiers…), les horaires, les objets-indices, le code du coffre (1206), les trois étapes du photographe et ce qu'il fait de ce qu'on lui dit, l'ordre de choix des fins à 0h15, et le contenu proposé pour la tranche verticale (couches 1 et 2, la couche 3 seulement annoncée). |
+| 2026-12-11 | **Phase 6, étapes 6.1 à 6.4 (choix provisoires, à valider).** Tranche verticale : rez-de-chaussée, soirée de 18h00 à 0h15, 9 personnages (6 principaux + le saxophoniste, la marquise et le général), horaires resserrés par rapport à `docs/chronologie.md` pour tenir dans la soirée (le maître attend son discours près du piano de 23h22 à 23h45 au lieu du hall, pour que Lucia puisse reprendre son revolver sans témoin). Intro : carton-titre « Minuit Pile » avec le lieu et la date, Gégène parle du « beau monde » invité ; refuser deux fois de descendre puis « Ramenez-moi à Senlis » donne la fin « Le Taxi ». Minuit : le temps ralentit à partir de 23h59, l'image tremble au coup de feu (proche), la panique dure une dizaine de secondes avant le retour en arrière ; Victor ne panique pas (il photographie), le technicien reste à sa régie. La montre du retour en arrière est la même montre Art déco que celle du détective, dans un halo doré. Style : les flaques de lumière des lampes ont maintenant des bords adoucis ; la lune garde ses ombres nettes. |
+| 2026-12-12 | **Phase 6, étapes 6.5 et 6.6 (choix provisoires, à valider).** Première rencontre : en boucle 1, Victor attend au milieu de l'allée (il photographie les arrivées) et t'aborde quand tu passes à moins de 6 m ; il rappelle la mission (garder Vasseur en vie jusqu'à minuit et quart, la chevalière est la balise, n'y pas toucher) et le discours de minuit à la radio. Dès la boucle 2, il attend à la grille. L'étape « playtest » est coupée en deux : 6.6 (parties de test automatiques et corrections, faite par Claude) et 6.7 (playtest avec 2 ou 3 personnes, organisé par l'utilisateur, mode d'emploi dans `docs/tranche_verticale.md`). Phase 7 découpée en 19 étapes (manoir entier, toute la journée et tous les personnages, habillage, menus et langues), avec deux jalons : F (tout le jeu jouable en blocs, toutes les fins) et G (le jeu complet beau, réglable et traduit) : **proposition, à valider**. |
+| 2026-12-12 | **Victor, l'ennemi caché (refonte du photographe, `docs/mystere.md` v1.1).** **Décidé par l'utilisateur** : Victor ne doit pas être lisible ; il revit la soirée lui aussi mais le cache, nous manipule, rejoue ses boucles passées et fait des erreurs (à telle heure il est ailleurs pour préparer un coup) ; on peut lui redire ce qu'on lui a déjà dit, il fait semblant de ne pas savoir. **L'Agence savait** ce que font les montres mais ne l'a dit ni au détective ni à Victor. Victor **ne sait que ce qu'il a vu ou ce qu'on lui a dit**. Réplique discrète du briefing : « J'ai la jumelle de ta montre ». **Minuit et quart** : l'émission spéciale dure de minuit à 0h15, puis la station coupe l'antenne ; la réserve de marche des montres est armée à 9h00 à la grille et s'épuise à 0h15. Petites incohérences corrigées : le revolver est caché à 14h45, Paolo Bellandi est tué près de Paris le 9 juin, Simone se présente comme « Simone Arnaud, d'Élégances » (son vrai nom, Arnal, se découvre ; le maître l'appelle « mademoiselle Arnal », un indice), le maître est marié depuis vingt-six ans (pas trente). **Propositions de Claude, à valider** : la raison du secret de l'Agence (une fuite qu'elle soupçonnait, un prototype jamais essayé ; seul le chef du service savait ; le « protocole de repli » de la notice) ; dans la tranche, ses erreurs sont : terminer ta phrase quand tu lui redis une chose dite un autre soir (ou décrire la chute du maître avant minuit), au téléphone de 19h00 « L'Italienne, sur la galerie… Je m'en occupe » s'il a vu un coup de feu, tuer Simone alors que tu ne lui as rien dit ce soir-là, et brûler ses papiers (dont le croquis de l'aiguille) au fourneau de la cuisine vers 19h30 au lieu de photographier depuis la fenêtre du salon ; il en faut **deux différentes** pour apprendre « Victor se souvient », la première ouvre la question « Que sait Victor ? » ; il te demande ta montre dès la boucle 2 (« elle retarde ») ; la même soirée, il te fait remarquer que tu radotes. |

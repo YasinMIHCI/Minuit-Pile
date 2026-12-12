@@ -1,0 +1,13 @@
+~ start
+photographer: Allô ? Oui, c'est moi. [ID:CONV_PHONE_01]
+photographer: La chevalière est en place. [b]Rien ne bougera avant minuit[/b]. [#memory=photographer_phone] [ID:CONV_PHONE_02]
+photographer: Non, tout est calme. [b]À minuit pile[/b], alors. [ID:CONV_PHONE_03]
+=> END
+
+# Dès la boucle 2, s'il a vu le coup de feu de minuit : le même appel, avec une phrase de trop.
+~ again
+photographer: Allô ? Oui, c'est moi. [ID:CONV_PHONE_AGAIN_01]
+photographer: La chevalière est en place. [b]Rien ne bougera avant minuit[/b]. [#memory=photographer_phone] [ID:CONV_PHONE_AGAIN_02]
+photographer: Ah, et l'Italienne, sur la galerie… [b]Je m'en occupe[/b]. Ne me demandez pas comment je le sais. [#memory=photographer_phone_lucia] [ID:CONV_PHONE_AGAIN_03]
+photographer: Non, tout est calme. [b]À minuit pile[/b], alors. [ID:CONV_PHONE_AGAIN_04]
+=> END

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cbtjjhbqxdyfh"
+path="res://.godot/imported/singer.dialogue-5f075fb8a06c340bb86375d3e580d081.tres"
+
+[deps]
+
+source_file="res://characters/singer/singer.dialogue"
+dest_files=["res://.godot/imported/singer.dialogue-5f075fb8a06c340bb86375d3e580d081.tres"]
+
+[params]
+
+defaults=true

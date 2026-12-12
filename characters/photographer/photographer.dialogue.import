@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bi5r6o7suvs17"
+path="res://.godot/imported/photographer.dialogue-bdbfa2d5a89d56f7a19de6abf1a3ef6d.tres"
+
+[deps]
+
+source_file="res://characters/photographer/photographer.dialogue"
+dest_files=["res://.godot/imported/photographer.dialogue-bdbfa2d5a89d56f7a19de6abf1a3ef6d.tres"]
+
+[params]
+
+defaults=true

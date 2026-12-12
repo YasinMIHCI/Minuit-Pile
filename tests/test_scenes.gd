@@ -42,14 +42,16 @@ func test_main_scene_is_the_manor() -> void:
 
 
 func test_hall_and_salon_spots() -> void:
-	var hall := (load("res://world/rooms/hall.tscn") as PackedScene).instantiate() as Node3D
-	var salon := (load("res://world/rooms/salon.tscn") as PackedScene).instantiate() as Node3D
+	var hall := (load("res://world/test_manor/rooms/hall.tscn") as PackedScene).instantiate() as Node3D
+	var salon := (load("res://world/test_manor/rooms/salon.tscn") as PackedScene).instantiate() as Node3D
 	add_child_autofree(hall)
 	add_child_autofree(salon)
 	salon.position = Vector3(11.4, 0.0, 0.0)
 	await wait_process_frames(2)
 	var ids := Spot.get_all_ids(get_tree())
-	for expected: String in ["hall.entree", "hall.horloge", "salon.centre", "salon.fauteuil_1", "salon.fauteuil_2"]:
+	for expected: String in ["hall.entree", "hall.horloge", "hall.accueil", "hall.palier", "hall.console", "hall.salle_a_manger",
+			"hall.escalier", "hall.fenetre_gauche", "hall.fenetre_droite",
+			"salon.centre", "salon.fauteuil_1", "salon.fauteuil_2", "salon.fenetre", "salon.cheminee", "salon.canape"]:
 		assert_has(ids, expected)
 	# « salon » tout court trouve un spot du salon.
 	var room_spot := Spot.find_in_tree(get_tree(), "salon")
@@ -62,7 +64,7 @@ func test_hall_and_salon_spots() -> void:
 
 
 func test_salon_has_two_seats_and_the_invitation() -> void:
-	var salon := (load("res://world/rooms/salon.tscn") as PackedScene).instantiate() as Node3D
+	var salon := (load("res://world/test_manor/rooms/salon.tscn") as PackedScene).instantiate() as Node3D
 	add_child_autofree(salon)
 	var seats := salon.find_children("*", "Seat", true, false)
 	assert_eq(seats.size(), 2, "deux fauteuils où s'asseoir")
@@ -87,3 +89,13 @@ func _list_files(dir_path: String, extension: String) -> PackedStringArray:
 		if file_name.get_extension() == extension:
 			result.append(dir_path.path_join(file_name))
 	return result
+
+
+func test_manor_nodes_have_real_names() -> void:
+	# Deux enfants du même nom : Godot renomme le second « @Area3D@19 », et plus rien ne le
+	# retrouve par son nom (la commande « use », les parcours de test). Le plan doit l'éviter.
+	var text := FileAccess.get_file_as_string("res://world/manor/building.tscn")
+	var regex := RegEx.create_from_string("node name=\"(@[^\"]+)\"[^\\n]*parent=\"([^\"]+)\"")
+	for found: RegExMatch in regex.search_all(text):
+		fail_test("nœud sans vrai nom : %s/%s" % [found.get_string(2), found.get_string(1)])
+	assert_true(true)

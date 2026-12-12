@@ -21,17 +21,35 @@ const COMMAND_HELP: Dictionary[String, String] = {
 	"walk": "DBG_HELP_WALK",
 	"pos": "DBG_HELP_POS",
 	"interact": "DBG_HELP_INTERACT",
+	"alt": "DBG_HELP_ALT",
+	"talk": "DBG_HELP_TALK",
+	"say": "DBG_HELP_SAY",
 	"waituntil": "DBG_HELP_WAITUNTIL",
 	"learn": "DBG_HELP_LEARN",
 	"memories": "DBG_HELP_MEMORIES",
+	"pocket": "DBG_HELP_POCKET",
+	"notebook": "DBG_HELP_NOTEBOOK",
+	"watch": "DBG_HELP_WATCH",
 	"flag": "DBG_HELP_FLAG",
 	"flags": "DBG_HELP_FLAGS",
+	"npc": "DBG_HELP_NPC",
+	"hold": "DBG_HELP_HOLD",
+	"events": "DBG_HELP_EVENTS",
+	"conv": "DBG_HELP_CONV",
+	"navpath": "DBG_HELP_NAVPATH",
 	"rewind": "DBG_HELP_REWIND",
 	"save": "DBG_HELP_SAVE",
+	"lang": "DBG_HELP_LANG",
+	"style": "DBG_HELP_STYLE",
 	"state": "DBG_HELP_STATE",
 	"overlay": "DBG_HELP_OVERLAY",
 	"sleep": "DBG_HELP_SLEEP",
 	"capture": "DBG_HELP_CAPTURE",
+	"use": "DBG_HELP_USE",
+	"code": "DBG_HELP_CODE",
+	"read": "DBG_HELP_READ",
+	"intro": "DBG_HELP_INTRO",
+	"endings": "DBG_HELP_ENDINGS",
 	"quit": "DBG_HELP_QUIT",
 }
 
@@ -39,6 +57,8 @@ var console_open: bool = false
 var overlay_visible: bool = false
 ## Vrai si le jeu a été lancé avec --debug-run : on ne capture alors pas la souris.
 var scripted_run: bool = false
+## La sauvegarde des parties scriptées (--debug-run), séparée de la vraie partie.
+const DEBUG_SAVE_PATH: String = "user://debug_run_save.json"
 
 var _layer: CanvasLayer
 var _console: PanelContainer
@@ -60,7 +80,20 @@ func _ready() -> void:
 		return
 	_register_commands()
 	_build_ui()
+	# Dès maintenant (et pas en différé) : la scène du manoir le lit dans son _ready
+	# (l'intro en taxi ne se lance pas toute seule dans une partie scriptée).
+	scripted_run = not _get_startup_script().is_empty()
+	if scripted_run:
+		_use_debug_save()
 	_run_startup_script.call_deferred()
+
+
+## Une partie scriptée ne touche jamais la vraie sauvegarde : elle a la sienne, qui survit
+## d'un lancement à l'autre (on peut ainsi jouer la boucle 2 en relançant le même scénario).
+func _use_debug_save() -> void:
+	Save.save_path = DEBUG_SAVE_PATH
+	if not Save.load_game():
+		Save.delete_save()
 
 
 func _process(delta: float) -> void:
@@ -156,17 +189,35 @@ func _register_commands() -> void:
 		"walk": _cmd_walk,
 		"pos": _cmd_pos,
 		"interact": _cmd_interact,
+		"alt": _cmd_alt,
+		"talk": _cmd_talk,
+		"say": _cmd_say,
 		"waituntil": _cmd_waituntil,
 		"learn": _cmd_learn,
 		"memories": _cmd_memories,
+		"pocket": _cmd_pocket,
+		"notebook": _cmd_notebook,
+		"watch": _cmd_watch,
 		"flag": _cmd_flag,
 		"flags": _cmd_flags,
+		"npc": _cmd_npc,
+		"hold": _cmd_hold,
+		"events": _cmd_events,
+		"conv": _cmd_conv,
+		"navpath": _cmd_navpath,
 		"rewind": _cmd_rewind,
 		"save": _cmd_save,
+		"lang": _cmd_lang,
+		"style": _cmd_style,
 		"state": _cmd_state,
 		"overlay": _cmd_overlay,
 		"sleep": _cmd_sleep,
 		"capture": _cmd_capture,
+		"use": _cmd_use,
+		"code": _cmd_code,
+		"read": _cmd_read,
+		"intro": _cmd_intro,
+		"endings": _cmd_endings,
 		"quit": _cmd_quit,
 	}
 
@@ -186,6 +237,8 @@ func _cmd_time(args: PackedStringArray) -> void:
 		log_line(tr("DBG_BAD_TIME") % args[0])
 		return
 	Clock.set_minute(target)
+	# On laisse une image passer : les personnages se replacent après les événements rejoués.
+	await get_tree().process_frame
 	log_line(tr("DBG_TIME_SET") % GameClock.format_time(Clock.minute))
 
 
@@ -212,11 +265,92 @@ func _cmd_tp(args: PackedStringArray) -> void:
 		log_line(tr("DBG_TELEPORTED") % _format_vector(target))
 		return
 	var spot := Spot.find_in_tree(get_tree(), args[0])
-	if spot == null:
+	if spot != null:
+		player.teleport_to(spot.global_transform)
+		log_line(tr("DBG_TELEPORTED") % String(spot.spot_id))
+		return
+	# « tp test_butler » : face à un personnage, à 1,6 m de lui.
+	var npc: Npc = Npc.get_all(get_tree()).get(StringName(args[0]))
+	if npc == null:
 		log_line(tr("DBG_SPOT_NOT_FOUND") % args[0])
 		return
-	player.teleport_to(spot.global_transform)
-	log_line(tr("DBG_TELEPORTED") % String(spot.spot_id))
+	var target := _find_free_spot_near(npc)
+	var look := npc.global_position - target
+	look.y = 0.0
+	player.teleport_to(Transform3D(Basis.looking_at(look), target))
+	log_line(tr("DBG_TELEPORTED") % args[0])
+
+
+## Une place libre à 1,6 m d'un personnage, sur la zone de marche et sans mur entre les deux.
+## On essaie d'abord devant lui, puis tout autour.
+func _find_free_spot_near(npc: Npc) -> Vector3:
+	var world := npc.get_world_3d()
+	var space := world.direct_space_state
+	var front := -npc.global_basis.z
+	front.y = 0.0
+	front = front.normalized() if front.length() > 0.01 else Vector3.FORWARD
+	for step: int in 8:
+		var candidate := npc.global_position + front.rotated(Vector3.UP, step * TAU / 8.0) * 1.6
+		if NavPaths.is_ready(world):
+			var on_mesh := NavigationServer3D.map_get_closest_point(world.navigation_map, candidate)
+			if on_mesh.distance_to(candidate) > 0.25:
+				continue
+		var eye := Vector3.UP * 1.5
+		var query := PhysicsRayQueryParameters3D.create(npc.global_position + eye, candidate + eye, 1)
+		if space.intersect_ray(query).is_empty():
+			return candidate
+	return npc.global_position + front * 1.6
+
+
+func _cmd_npc(_args: PackedStringArray) -> void:
+	var npcs := Npc.get_all(get_tree())
+	if npcs.is_empty():
+		log_line(tr("DBG_NO_NPC"))
+	for npc_id: StringName in npcs:
+		log_line(_npc_line(npcs[npc_id]))
+
+
+func _cmd_hold(args: PackedStringArray) -> void:
+	if args.is_empty():
+		log_line(tr("DBG_BAD_ARGS") % "hold <test_butler> [minutes]")
+		return
+	var npc: Npc = Npc.get_all(get_tree()).get(StringName(args[0]))
+	if npc == null:
+		log_line(tr("DBG_NPC_NOT_FOUND") % args[0])
+		return
+	var minutes := 30
+	if args.size() > 1 and args[1].is_valid_int():
+		minutes = args[1].to_int()
+	npc.hold_for(minutes)
+	log_line(tr("DBG_HELD") % [args[0], minutes])
+
+
+func _cmd_events(_args: PackedStringArray) -> void:
+	var director := get_tree().get_first_node_in_group(&"event_director") as EventDirector
+	if director == null:
+		log_line(tr("DBG_NO_DIRECTOR"))
+		return
+	for event: WorldEvent in director.get_events():
+		log_line(_event_line(director, event))
+
+
+func _cmd_navpath(args: PackedStringArray) -> void:
+	if args.size() < 2:
+		log_line(tr("DBG_BAD_ARGS") % "navpath <hall.entree> <salon.fauteuil_2>")
+		return
+	var spots := Spot.get_all(get_tree())
+	var from: Spot = spots.get(StringName(args[0]))
+	var to: Spot = spots.get(StringName(args[1]))
+	if from == null or to == null:
+		log_line(tr("DBG_SPOT_NOT_FOUND") % (args[0] if from == null else args[1]))
+		return
+	var world := get_tree().root.get_world_3d()
+	if not NavPaths.is_ready(world):
+		log_line(tr("DBG_NAV_NOT_READY"))
+		return
+	var path := NavPaths.find_path(world, from.global_position, to.global_position)
+	var end_gap := to.global_position.distance_to(path[path.size() - 1]) if not path.is_empty() else -1.0
+	log_line(tr("DBG_NAVPATH") % [args[0], args[1], NavPaths.get_length(path), path.size(), end_gap])
 
 
 func _cmd_walk(args: PackedStringArray) -> void:
@@ -277,6 +411,101 @@ func _cmd_interact(_args: PackedStringArray) -> void:
 		log_line(tr("DBG_NOTHING_TO_INTERACT"))
 
 
+func _cmd_alt(_args: PackedStringArray) -> void:
+	var player := _get_player()
+	if player == null:
+		log_line(tr("DBG_NO_PLAYER"))
+		return
+	if not player.debug_alt_interact():
+		log_line(tr("DBG_NOTHING_TO_INTERACT"))
+
+
+## « notebook » ouvre ou ferme le carnet ; « notebook 2 » l'ouvre au 2e onglet.
+func _cmd_notebook(args: PackedStringArray) -> void:
+	var notebook := get_tree().get_first_node_in_group(Notebook.GROUP) as Notebook
+	if notebook == null:
+		log_line(tr("DBG_NO_PLAYER"))
+		return
+	if not args.is_empty() and args[0].is_valid_int():
+		notebook.open()
+		notebook.set_tab(clampi(args[0].to_int() - 1, 0, Notebook.TAB_KEYS.size() - 1))
+	elif notebook.is_open():
+		notebook.close()
+	else:
+		notebook.open()
+	if notebook.is_open():
+		log_line(notebook.get_page_text())
+
+
+## Sortir ou ranger la montre à gousset.
+func _cmd_watch(_args: PackedStringArray) -> void:
+	var watch := get_tree().root.find_child("PocketWatch", true, false) as PocketWatch
+	if watch == null:
+		log_line(tr("DBG_NO_PLAYER"))
+		return
+	watch.toggle()
+
+
+## L'état des conversations entre personnages.
+func _cmd_conv(_args: PackedStringArray) -> void:
+	var director := get_tree().get_first_node_in_group(ConversationDirector.GROUP) as ConversationDirector
+	if director == null or director.conversations.is_empty():
+		log_line(tr("DBG_NO_CONVERSATIONS"))
+		return
+	for conversation: Conversation in director.conversations:
+		log_line("%s : %s" % [conversation.conversation_id, director.describe(conversation)])
+
+
+func _cmd_talk(args: PackedStringArray) -> void:
+	var player := _get_player()
+	if player == null:
+		log_line(tr("DBG_NO_PLAYER"))
+		return
+	if args.is_empty():
+		log_line(tr("DBG_BAD_ARGS") % "talk <test_butler>")
+		return
+	var npc: Npc = Npc.get_all(get_tree()).get(StringName(args[0]))
+	if npc == null:
+		log_line(tr("DBG_NPC_NOT_FOUND") % args[0])
+		return
+	player.talk(npc)
+	await _log_dialogue(player.get_dialogue_balloon())
+
+
+## « say » : continue la conversation. « say 2 » : choisit la 2e réponse.
+func _cmd_say(args: PackedStringArray) -> void:
+	var player := _get_player()
+	var balloon := player.get_dialogue_balloon() if player != null else null
+	if balloon == null or not balloon.is_open():
+		log_line(tr("DBG_NO_DIALOGUE"))
+		return
+	var choice := args[0].to_int() - 1 if not args.is_empty() and args[0].is_valid_int() else -1
+	var before := balloon.get_current_line()
+	if balloon.is_typing():
+		balloon.advance()
+	balloon.advance(choice)
+	await _log_dialogue(balloon, before)
+
+
+## Attend que la ligne change puis l'écrit dans la console, avec les choix proposés.
+func _log_dialogue(balloon: DialogueBalloon, previous: DialogueLine = null) -> void:
+	for i: int in 30:
+		await get_tree().process_frame
+		var current := balloon.get_current_line()
+		if not balloon.is_open() or (current != null and current != previous):
+			break
+	if not balloon.is_open():
+		log_line(tr("DBG_DIALOGUE_ENDED"))
+		return
+	var line := balloon.get_current_line()
+	if line != null:
+		log_line("%s : %s" % [CharacterLibrary.get_display_name(StringName(line.character)), line.text])
+	var number := 1
+	for choice: String in balloon.get_choice_texts():
+		log_line("  %d. %s" % [number, choice])
+		number += 1
+
+
 func _cmd_learn(args: PackedStringArray) -> void:
 	if args.is_empty():
 		log_line(tr("DBG_BAD_ARGS") % "learn <id>")
@@ -285,6 +514,25 @@ func _cmd_learn(args: PackedStringArray) -> void:
 		log_line(tr("DBG_LEARNED") % args[0])
 	else:
 		log_line(tr("DBG_ALREADY_KNOWN") % args[0])
+
+
+## « pocket » montre la poche ; « pocket add <objet> » ou « pocket remove <objet> » la change.
+func _cmd_pocket(args: PackedStringArray) -> void:
+	if args.size() >= 2:
+		var item_id := StringName(args[1])
+		match args[0].to_lower():
+			"add":
+				if not Pocket.add_item(item_id):
+					log_line(tr("POCKET_FULL"))
+			"remove":
+				Pocket.remove_item(item_id)
+			_:
+				log_line(tr("DBG_BAD_ARGS") % "pocket [add|remove <id>]")
+				return
+	var names := PackedStringArray()
+	for id: StringName in Pocket.get_items():
+		names.append("%s (%s)" % [id, ItemLibrary.get_display_name(id)])
+	log_line(tr("DBG_POCKET") % [Pocket.get_items().size(), Pocket.CAPACITY, _join_or_none(names)])
 
 
 func _cmd_memories(_args: PackedStringArray) -> void:
@@ -320,10 +568,40 @@ func _cmd_rewind(_args: PackedStringArray) -> void:
 
 func _cmd_save(args: PackedStringArray) -> void:
 	if not args.is_empty() and args[0].to_lower() == "wipe":
-		Save.delete_save()
+		Loop.start_new_game()
+		# On laisse la nouvelle scène se construire avant la commande suivante.
+		for i: int in 5:
+			await get_tree().process_frame
 		log_line(tr("DBG_SAVE_WIPED"))
 	elif Save.save_game():
 		log_line(tr("DBG_SAVED"))
+
+
+func _cmd_style(args: PackedStringArray) -> void:
+	if args.size() < 2:
+		log_line(tr("DBG_BAD_ARGS") % "style outline|hatch on|off, style thickness <px>")
+		return
+	var tree := get_tree()
+	match args[0]:
+		"outline":
+			InkOutline.show_all(tree, args[1] == "on")
+		"hatch":
+			InkOutline.set_all(tree, &"hatching", args[1] == "on")
+		"thickness":
+			InkOutline.set_all(tree, &"thickness", args[1].to_float())
+		_:
+			log_line(tr("DBG_BAD_ARGS") % "style outline|hatch on|off, style thickness <px>")
+			return
+	log_line(tr("DBG_STYLE_SET") % [args[0], args[1]])
+
+
+func _cmd_lang(args: PackedStringArray) -> void:
+	if args.is_empty() or not GameSettings.SUPPORTED_LOCALES.has(args[0].to_lower()):
+		log_line(tr("DBG_BAD_ARGS") % "lang <%s>" % "|".join(GameSettings.SUPPORTED_LOCALES))
+		return
+	Settings.locale = args[0].to_lower()
+	Settings.apply()
+	log_line(tr("DBG_LANG_SET") % Settings.locale)
 
 
 func _cmd_state(_args: PackedStringArray) -> void:
@@ -372,6 +650,8 @@ func _build_state_lines() -> PackedStringArray:
 	var player := _get_player()
 	if player != null:
 		lines.append(tr("DBG_STATE_PLAYER") % [_format_vector(player.global_position), player.get_state_name()])
+	for npc: Npc in Npc.get_all(get_tree()).values():
+		lines.append(_npc_line(npc))
 	lines.append(_flags_line())
 	lines.append(_memories_line())
 	lines.append(tr("DBG_STATE_FPS") % Engine.get_frames_per_second())
@@ -382,7 +662,7 @@ func _flags_line() -> String:
 	var flags := WorldState.get_all()
 	var parts := PackedStringArray()
 	for flag: StringName in flags:
-		parts.append("%s=%s" % [flag, str(flags[flag])])
+		parts.append("%s=%s@%s" % [flag, str(flags[flag]), GameClock.format_time(WorldState.get_flag_minute(flag))])
 	return tr("DBG_FLAGS") % [flags.size(), _join_or_none(parts)]
 
 
@@ -393,7 +673,97 @@ func _memories_line() -> String:
 	return tr("DBG_MEMORIES") % [parts.size(), _join_or_none(parts)]
 
 
+func _npc_line(npc: Npc) -> String:
+	return tr("DBG_NPC_LINE") % [npc.get_character_id(), npc.get_state_name(), npc.get_activity(), npc.get_spot_id(), npc.get_mode_name(), _format_vector(npc.global_position)]
+
+
+func _event_line(director: EventDirector, event: WorldEvent) -> String:
+	var trigger := GameClock.format_time(event.trigger_minute) if event.trigger_minute >= 0 else String(event.trigger_flag)
+	var status := String(EventDirector.Status.find_key(director.get_status(event)))
+	for flag: StringName in [event.get_done_flag(), event.get_cancelled_flag()]:
+		if WorldState.has_flag(flag):
+			status += " @ " + GameClock.format_time(WorldState.get_flag_minute(flag))
+	return tr("DBG_EVENT_LINE") % [event.event_id, trigger, status]
+
+
 # --- Outils internes ---------------------------------------------------------
+
+## « use HallClock » : agit sur un objet nommé, sans avoir à le viser (parties de test).
+## « use Sketch alt » : sa deuxième action (touche F), par exemple prendre le document lu.
+func _cmd_use(args: PackedStringArray) -> void:
+	var player := _get_player()
+	if player == null or args.is_empty():
+		log_line(tr("DBG_BAD_ARGS") % "use <nom>")
+		return
+	var scene := get_tree().current_scene
+	var found := scene.find_children(args[0], "Interactable", true, false) if scene != null else []
+	if found.is_empty():
+		log_line(tr("DBG_NOTHING_TO_INTERACT"))
+		return
+	var interactable := found[0] as Interactable
+	if not interactable.is_available():
+		log_line(tr("DBG_NOT_AVAILABLE") % args[0])
+		return
+	if args.size() > 1 and args[1] == "alt":
+		if interactable.alt_action_key.is_empty():
+			log_line(tr("DBG_NOTHING_TO_INTERACT"))
+			return
+		interactable.alt_interact(player)
+	else:
+		interactable.interact(player)
+	await get_tree().process_frame
+	_log_open_view(player)
+
+
+## « code 1206 » : compose un code sur la serrure ouverte.
+func _cmd_code(args: PackedStringArray) -> void:
+	var player := _get_player()
+	var view := player.get_code_lock_view() if player != null else null
+	if view == null or not view.is_open or args.is_empty():
+		log_line(tr("DBG_NO_LOCK"))
+		return
+	log_line(tr("DBG_CODE_RESULT") % [args[0], tr("DBG_YES") if view.submit_code(args[0]) else tr("DBG_NO")])
+
+
+## « read » : écrit le document ouvert dans la console.
+func _cmd_read(_args: PackedStringArray) -> void:
+	var player := _get_player()
+	if player == null or not player.get_document_view().is_open:
+		log_line(tr("DBG_NO_DOCUMENT"))
+		return
+	_log_open_view(player)
+
+
+## « intro » : lance l'intro en taxi (elle ne se lance pas toute seule pendant une partie de test).
+func _cmd_intro(_args: PackedStringArray) -> void:
+	var intro := get_tree().get_first_node_in_group(TaxiIntro.GROUP) as TaxiIntro
+	if intro == null:
+		log_line(tr("DBG_NO_INTRO"))
+		return
+	intro.start()
+	var player := _get_player()
+	if player == null:
+		return
+	# On attend la fin du carton-titre : Gégène commence à parler.
+	var balloon := player.get_dialogue_balloon()
+	for i: int in 100:
+		if balloon.is_open() and balloon.get_current_line() != null:
+			break
+		await get_tree().create_timer(0.1).timeout
+	await _log_dialogue(balloon)
+
+
+func _cmd_endings(_args: PackedStringArray) -> void:
+	log_line(tr("DBG_ENDINGS") % _join_or_none(PackedStringArray(Save.endings_seen)))
+
+
+func _log_open_view(player: Player) -> void:
+	var document := player.get_document_view()
+	if document.is_open:
+		log_line("%s — %s" % [document.get_title(), document.get_text().replace("\n", " ")])
+	elif player.get_code_lock_view().is_open:
+		log_line(tr("DBG_LOCK_OPEN"))
+
 
 func _get_player() -> Player:
 	return get_tree().get_first_node_in_group(Player.GROUP) as Player
@@ -445,11 +815,17 @@ func _on_text_submitted(text: String) -> void:
 	execute(text)
 
 
-func _run_startup_script() -> void:
+## Les commandes passées en ligne de commande (--debug-run="…"), ou vide.
+func _get_startup_script() -> String:
 	var script_text := ""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with(RUN_ARG_PREFIX):
 			script_text = arg.substr(RUN_ARG_PREFIX.length())
+	return script_text
+
+
+func _run_startup_script() -> void:
+	var script_text := _get_startup_script()
 	if script_text.is_empty():
 		return
 	scripted_run = true

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+memory_id = &"mystery_midnight_announcement"
+title_key = "MEM_MYSTERY_MIDNIGHT_ANNOUNCEMENT_TITLE"
+text_key = "MEM_MYSTERY_MIDNIGHT_ANNOUNCEMENT_TEXT"
+category = 2
+characters = Array[StringName]([&"test_host"])
+room = ""
+minute = 900
+resolves = Array[StringName]([])

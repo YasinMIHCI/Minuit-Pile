@@ -3,7 +3,8 @@ extends Control
 ## La montre à gousset du détective, dessinée en 2D en bas à droite de l'écran.
 ## On la sort avec une touche pour lire l'heure (il n'y a pas d'horloge affichée à l'écran).
 ## En maintenant la touche du remontoir, le détective recommence la journée.
-## Le style Art déco définitif viendra à l'étape 4.3.
+## Style Art déco (étape 4.3) : lunette à gradins, cadran en soleil, chiffres d'affiche,
+## petite trotteuse qui montre les secondes du jeu.
 
 ## Durée d'appui sur le remontoir pour recommencer la journée, en secondes.
 const REWIND_HOLD_TIME: float = 2.0
@@ -12,10 +13,10 @@ const RADIUS: float = 125.0
 const CORNER_OFFSET: Vector2 = Vector2(210.0, 210.0)
 const SLIDE_TIME: float = 0.35
 
-const GOLD_DARK: Color = Color(0.45, 0.32, 0.12)
-const GOLD: Color = Color(0.83, 0.65, 0.3)
-const FACE: Color = Color(0.96, 0.93, 0.84)
-const INK: Color = Color(0.1, 0.08, 0.06)
+const GOLD_DARK: Color = DecoStyle.GOLD_DARK
+const GOLD: Color = DecoStyle.GOLD
+const FACE: Color = DecoStyle.CREAM
+const INK: Color = DecoStyle.INK
 const REWIND_COLOR: Color = Color(1.0, 0.88, 0.55)
 
 ## Vrai quand la montre est sortie.
@@ -92,48 +93,28 @@ func _animate_slide(target: float, hide_after: bool) -> void:
 func _draw() -> void:
 	var hidden_offset := Vector2(0.0, _slide * (RADIUS * 2.0 + CORNER_OFFSET.y + 80.0))
 	var center := size - CORNER_OFFSET + hidden_offset
+	WatchFace.draw_chain(self, center, RADIUS)
+	WatchFace.draw_crown(self, center, RADIUS)
+	WatchFace.draw_case(self, center, RADIUS)
+	WatchFace.draw_dial(self, center, RADIUS)
 
-	# Chaîne qui descend hors de l'écran.
-	draw_line(center + Vector2(0.0, -RADIUS - 50.0), center + Vector2(-60.0, -RADIUS - 140.0), GOLD_DARK, 4.0, true)
-
-	# Boîtier, couronne et anneau.
-	draw_circle(center + Vector2(0.0, -RADIUS - 44.0), 13.0, GOLD, false, 5.0, true)
-	draw_rect(Rect2(center + Vector2(-12.0, -RADIUS - 34.0), Vector2(24.0, 22.0)), GOLD)
-	draw_circle(center, RADIUS + 16.0, GOLD_DARK, true, -1.0, true)
-	draw_circle(center, RADIUS + 10.0, GOLD, true, -1.0, true)
-	draw_circle(center, RADIUS, FACE, true, -1.0, true)
-
-	# Graduations : 60 minutes, plus marquées toutes les 5.
-	for i: int in 60:
-		var angle := TAU * i / 60.0
-		var direction := Vector2(sin(angle), -cos(angle))
-		var is_hour := i % 5 == 0
-		var inner := RADIUS - (16.0 if is_hour else 7.0)
-		draw_line(center + direction * inner, center + direction * (RADIUS - 4.0), INK, 4.0 if is_hour else 1.5, true)
-
-	# Aiguilles.
+	# Aiguilles : petite trotteuse (secondes du jeu), heures, minutes.
 	var precise := Clock.get_precise_minute()
+	var seconds_angle := TAU * fposmod(precise, 1.0)
 	var minute_angle := TAU * fposmod(precise, 60.0) / 60.0
 	var hour_angle := TAU * fposmod(GameClock.START_HOUR + precise / 60.0, 12.0) / 12.0
-	_draw_hand(center, hour_angle, RADIUS * 0.52, 7.0)
-	_draw_hand(center, minute_angle, RADIUS * 0.8, 4.0)
-	draw_circle(center, 8.0, INK, true, -1.0, true)
+	WatchFace.draw_hands(self, center, RADIUS, hour_angle, minute_angle, seconds_angle)
 
 	# Progression du remontoir.
 	if _rewind_progress > 0.0:
-		draw_arc(center, RADIUS + 28.0, -PI / 2.0, -PI / 2.0 + TAU * _rewind_progress, 96, REWIND_COLOR, 7.0, true)
+		draw_arc(center, RADIUS + 30.0, -PI / 2.0, -PI / 2.0 + TAU * _rewind_progress, 96, REWIND_COLOR, 7.0, true)
 
 	# Indication sous la montre.
 	if is_out and rewind_enabled:
-		var font := get_theme_default_font()
-		var font_size := 20
+		var font := DecoStyle.title_font()
+		var font_size := 18
 		var text := tr("WATCH_REWIND_HINT") % InputLabels.get_action_label(&"rewind")
 		var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
-		var text_position := center + Vector2(-text_size.x * 0.5, RADIUS + 56.0)
+		var text_position := center + Vector2(-text_size.x * 0.5, RADIUS + 60.0)
 		draw_string_outline(font, text_position, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, 6, Color(0.0, 0.0, 0.0, 0.8))
-		draw_string(font, text_position, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, Color(1.0, 1.0, 1.0, 0.92))
-
-
-func _draw_hand(center: Vector2, angle: float, length: float, width: float) -> void:
-	var direction := Vector2(sin(angle), -cos(angle))
-	draw_line(center - direction * length * 0.15, center + direction * length, INK, width, true)
+		draw_string(font, text_position, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, DecoStyle.CREAM)

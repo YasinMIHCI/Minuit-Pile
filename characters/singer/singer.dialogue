@@ -1,0 +1,70 @@
+~ start
+if flag("singer_convinced")
+	singer: Je vous écoute, monsieur Lacombe. Je n'ai plus rien à cacher. [ID:LUCIA_GREETING_CONVINCED]
+elif knows("singer_true_identity")
+	singer: Vous me regardez comme si vous saviez quelque chose. [ID:LUCIA_GREETING_KNOWS]
+else
+	singer: Bonsoir. Vous venez pour un autographe ? [ID:LUCIA_GREETING]
+=> menu
+
+~ menu
+singer: Alors ? [ID:LUCIA_MENU]
+- Lui faire un compliment sur sa voix [ID:LUCIA_ASK_VOICE]
+	singer: Merci. Ce soir, je chante à partir de dix heures, dans la salle de bal. Venez m'écouter. [ID:LUCIA_VOICE]
+	=> menu
+- Lui demander d'où elle vient [ID:LUCIA_ASK_ORIGIN]
+	singer: De Marseille. Enfin… de plus loin. Comme beaucoup de gens, ces temps-ci. [ID:LUCIA_ORIGIN]
+	=> menu
+- L'appeler Lucia Bellandi [if knows("singer_true_identity") and not flag("singer_convinced") /] [ID:LUCIA_ASK_NAME]
+	=> name
+- Lui montrer le brouillon du discours [if has_item("speech_draft") and knows("singer_true_identity") and not flag("singer_convinced") /] [ID:LUCIA_ASK_DRAFT]
+	=> draft
+- Parler de… [#topics] [ID:LUCIA_ASK_TOPICS]
+	=> menu
+- Prendre congé [ID:LUCIA_ASK_LEAVE]
+	singer: Arrivederci. [ID:LUCIA_LEAVE]
+=> END
+
+~ name
+if alone()
+	singer: … Qui vous a donné ce nom ? [ID:LUCIA_NAME_01]
+	singer: Mon frère s'appelait Paolo. On l'a tué près de Paris, le 9 juin, parce qu'il écrivait contre les Horlogers. Et l'homme qui paie les Horlogers, c'est votre hôte. [ID:LUCIA_NAME_02]
+	singer: À minuit, son discours lancera leur coup d'État. Tout le monde le sait, chez nous. Je ne le laisserai pas parler. [ID:LUCIA_NAME_03]
+	do learn("singer_believes_signal")
+	do learn("horlogers_exist")
+	do learn("singer_plan")
+else
+	singer: Chut ! Pas ici. Pas devant eux. [ID:LUCIA_NAME_CROWD]
+=> menu
+
+~ draft
+if alone()
+	singer: Qu'est-ce que c'est ? … C'est son écriture. [ID:LUCIA_DRAFT_01]
+	singer: « Je dénoncerai ce soir ceux que j'ai financés. » Il va les nommer ? Lui ? [ID:LUCIA_DRAFT_02]
+	do learn("singer_believes_signal")
+	do learn("master_turned")
+	do set_flag("singer_convinced")
+	singer: Alors je me suis trompée de cible. Dio mio… Gardez-le en vie, monsieur Lacombe. Moi, je ne bougerai pas. [ID:LUCIA_DRAFT_03]
+else
+	singer: Pas ici. Montrez-moi ça quand nous serons seuls. [ID:LUCIA_DRAFT_CROWD]
+=> menu
+
+~ topic_italian_words_fountain
+singer: Vous comprenez l'italien ? … Non. Alors oubliez ce que vous avez entendu. [ID:LUCIA_TOPIC_ITALIAN]
+=> menu
+
+~ topic_singer_plan
+singer: Je ne vois pas de quoi vous parlez. Laissez-moi. [ID:LUCIA_TOPIC_PLAN]
+=> menu
+
+~ topic_revolver_in_clock
+singer: Un revolver ? Dans une horloge ? Vous lisez trop de romans, monsieur. [ID:LUCIA_TOPIC_REVOLVER]
+=> menu
+
+~ topic_person_master
+singer: Votre hôte ? Un homme charmant. Pour un monstre. [ID:LUCIA_TOPIC_MASTER]
+=> menu
+
+~ topic_master_turned
+singer: Il aurait changé de camp ? Les hommes comme lui ne changent pas. Prouvez-le-moi. [ID:LUCIA_TOPIC_TURNED]
+=> menu

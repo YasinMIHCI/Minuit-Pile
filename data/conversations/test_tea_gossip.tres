@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Conversation" format=3]
+
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="1_conversation"]
+[ext_resource type="Resource" path="res://data/conversations/test_tea_gossip.dialogue" id="2_dialogue"]
+
+[resource]
+script = ExtResource("1_conversation")
+conversation_id = &"test_tea_gossip"
+start_flag = &"event.test_tea_service.done"
+dialogue = ExtResource("2_dialogue")

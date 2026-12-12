@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dapbwrjga6ngm"
+path="res://.godot/imported/master_mic_test.dialogue-e22d7a85e3074b72732f10717c1072ec.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/master_mic_test.dialogue"
+dest_files=["res://.godot/imported/master_mic_test.dialogue-e22d7a85e3074b72732f10717c1072ec.tres"]
+
+[params]
+
+defaults=true

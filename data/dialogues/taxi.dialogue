@@ -1,0 +1,35 @@
+~ start
+taxi_driver: Les Aubiers, monsieur. Drôle d'endroit pour une fête, au milieu des bois. [ID:TAXI_01]
+taxi_driver: Vous êtes de la famille ? Non, je dis ça… Vous n'avez pas l'air d'un invité. [ID:TAXI_02]
+- Je suis invité, comme tout le monde. [ID:TAXI_ASK_GUEST]
+	taxi_driver: Si vous le dites. Moi, je ne pose pas de questions. [ID:TAXI_GUEST]
+	=> arrival
+- Je travaille. [ID:TAXI_ASK_WORK]
+	taxi_driver: Un samedi soir ? Pauvre de vous. [ID:TAXI_WORK]
+	=> arrival
+
+~ arrival
+taxi_driver: Y a du beau monde, ce soir : un général, une marquise, des musiciens de Paris… Tout le gratin, quoi. [ID:TAXI_03B]
+taxi_driver: Voilà la grille. Il paraît que le patron parle à la radio, ce soir, à minuit. Ma femme veut l'écouter. [ID:TAXI_03]
+taxi_driver: Ça fera douze francs. Vous descendez ? [ID:TAXI_04]
+- Descendre du taxi [ID:TAXI_ASK_OUT]
+	do set_flag("intro.wants_out")
+	taxi_driver: Bonne soirée, monsieur. Et gardez un œil sur l'heure ! [ID:TAXI_OUT]
+	=> END
+- Rester assis [ID:TAXI_ASK_STAY]
+	taxi_driver: Faudrait savoir… Je vous laisse réfléchir une minute. [ID:TAXI_STAY]
+	=> END
+
+~ again
+taxi_driver: Alors, monsieur ? On ne va pas y passer la nuit. [ID:TAXI_AGAIN]
+- Descendre du taxi [ID:TAXI_ASK_OUT_2]
+	do set_flag("intro.wants_out")
+	taxi_driver: Bonne soirée, monsieur. Et gardez un œil sur l'heure ! [ID:TAXI_OUT_2]
+	=> END
+- Rester assis [ID:TAXI_ASK_STAY_2]
+	taxi_driver: Comme vous voudrez. [ID:TAXI_STAY_2]
+	=> END
+- « Ramenez-moi à Senlis. » [ID:TAXI_ASK_BACK]
+	taxi_driver: À Senlis ? Ma foi, c'est vous qui payez. [ID:TAXI_BACK]
+	do ending("taxi")
+	=> END

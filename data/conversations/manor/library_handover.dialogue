@@ -1,0 +1,7 @@
+~ start
+master: Mademoiselle Arnal. Voici tout ce que j'ai. Les noms, les versements, les caisses d'armes. [ID:CONV_HANDOVER_01]
+journalist: Pourquoi moi, monsieur Vasseur ? [ID:CONV_HANDOVER_02]
+master: Parce que vous êtes la seule à avoir écrit sur les [b]Horlogers[/b] sans qu'on vous achète. Si je tombe, [b]publiez[/b]. [#memory=dossier_handover] [ID:CONV_HANDOVER_03]
+journalist: Et si vous ne tombez pas ? [ID:CONV_HANDOVER_04]
+master: Alors à minuit, je les [b]nommerai[/b] moi-même, en direct. [#memory=master_turned] [ID:CONV_HANDOVER_05]
+=> END

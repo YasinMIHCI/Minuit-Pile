@@ -4,5 +4,7 @@
 	"prefix": "test_",
 	"suffix": ".gd",
 	"log_level": 1,
-	"should_exit": true
+	"should_exit": true,
+	"pre_run_script": "res://tests/hooks/pre_run.gd",
+	"post_run_script": "res://tests/hooks/post_run.gd"
 }

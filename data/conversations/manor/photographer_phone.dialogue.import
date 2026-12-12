@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cgnoau0fa3v6i"
+path="res://.godot/imported/photographer_phone.dialogue-eaa3961667ba75199bda801e2afce2c8.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/photographer_phone.dialogue"
+dest_files=["res://.godot/imported/photographer_phone.dialogue-eaa3961667ba75199bda801e2afce2c8.tres"]
+
+[params]
+
+defaults=true

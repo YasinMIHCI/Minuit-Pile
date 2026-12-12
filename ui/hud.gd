@@ -1,27 +1,38 @@
 class_name Hud
 extends CanvasLayer
 ## L'interface en jeu : point de visée, invite d'action (« E : Examiner »),
-## montre à gousset et petite note quand on apprend un souvenir.
+## montre à gousset, note manuscrite quand on apprend un souvenir (MemoryNote),
+## court message au centre (« Ta poche est pleine ») et contenu de la poche.
 
-const TOAST_FADE_TIME: float = 0.3
-const TOAST_HOLD_TIME: float = 2.5
+const MESSAGE_FADE_TIME: float = 0.3
+const MESSAGE_HOLD_TIME: float = 2.5
 
 ## Vrai si la montre a été sortie automatiquement par une attente.
 var _watch_shown_by_wait: bool = false
-var _toast_tween: Tween
+var _message_tween: Tween
 
 @onready var _crosshair: Control = %Crosshair
 @onready var _prompt: Label = %Prompt
-@onready var _toast: Label = %MemoryToast
 @onready var _watch: PocketWatch = %PocketWatch
+@onready var _memory_note: MemoryNote = %MemoryNote
+@onready var _message: Label = %Message
+@onready var _pocket: PanelContainer = %Pocket
+@onready var _pocket_label: Label = %PocketLabel
 
 
 func _ready() -> void:
 	_prompt.text = ""
-	_toast.modulate.a = 0.0
-	Memory.memory_learned.connect(_on_memory_learned)
+	_message.text = ""
+	_message.modulate.a = 0.0
+	_pocket.add_theme_stylebox_override(&"panel", DecoStyle.paper_panel(14.0))
+	_pocket_label.add_theme_font_override(&"font", DecoStyle.hand_font())
+	_pocket_label.add_theme_color_override(&"font_color", DecoStyle.INK)
 	Clock.wait_started.connect(_on_wait_started)
 	Clock.wait_ended.connect(_on_wait_ended)
+	WorldState.flag_changed.connect(_on_flag_changed)
+	WorldState.flags_reset.connect(refresh_pocket)
+	Settings.changed.connect(refresh_pocket)
+	refresh_pocket()
 
 
 func set_prompt(text: String) -> void:
@@ -34,6 +45,40 @@ func get_prompt() -> String:
 
 func set_crosshair_visible(crosshair_visible: bool) -> void:
 	_crosshair.visible = crosshair_visible
+
+
+func get_memory_note() -> MemoryNote:
+	return _memory_note
+
+
+## Affiche un court message au milieu de l'écran, qui s'efface tout seul.
+func show_message(text: String) -> void:
+	_message.text = text
+	if _message_tween != null and _message_tween.is_valid():
+		_message_tween.kill()
+	_message_tween = create_tween()
+	_message_tween.tween_property(_message, ^"modulate:a", 1.0, MESSAGE_FADE_TIME)
+	_message_tween.tween_interval(MESSAGE_HOLD_TIME)
+	_message_tween.tween_property(_message, ^"modulate:a", 0.0, MESSAGE_FADE_TIME * 2.0)
+
+
+func get_message() -> String:
+	return _message.text if _message.modulate.a > 0.0 or (_message_tween != null and _message_tween.is_running()) else ""
+
+
+## Le texte affiché pour la poche (vide si elle est vide).
+func get_pocket_text() -> String:
+	return _pocket_label.text if _pocket.visible else ""
+
+
+## Met à jour l'étiquette de la poche (« Poche : Clé du bureau »).
+func refresh_pocket() -> void:
+	var names := PackedStringArray()
+	for item_id: StringName in Pocket.get_items():
+		names.append(ItemLibrary.get_display_name(item_id))
+	_pocket.visible = not names.is_empty()
+	_pocket_label.text = tr("POCKET_CONTENT") % [names.size(), Pocket.CAPACITY, " · ".join(names)]
+	_pocket.reset_size()
 
 
 func is_watch_out() -> bool:
@@ -54,15 +99,9 @@ func hide_watch() -> void:
 	_watch.hide_watch()
 
 
-func _on_memory_learned(_memory_id: StringName) -> void:
-	# Note provisoire : la note manuscrite viendra à l'étape 3.3.
-	_toast.text = tr("MEMORY_LEARNED")
-	if _toast_tween != null and _toast_tween.is_valid():
-		_toast_tween.kill()
-	_toast_tween = create_tween()
-	_toast_tween.tween_property(_toast, ^"modulate:a", 1.0, TOAST_FADE_TIME)
-	_toast_tween.tween_interval(TOAST_HOLD_TIME)
-	_toast_tween.tween_property(_toast, ^"modulate:a", 0.0, TOAST_FADE_TIME * 2.0)
+func _on_flag_changed(flag: StringName, _value: Variant) -> void:
+	if String(flag).begins_with(Pocket.FLAG_PREFIX):
+		refresh_pocket()
 
 
 func _on_wait_started(_target_minute: int) -> void:

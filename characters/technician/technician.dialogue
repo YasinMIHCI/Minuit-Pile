@@ -1,0 +1,30 @@
+~ start
+technician: Marcel, de Radio-Aubiers. Attention aux câbles, monsieur. [ID:MARCEL_GREETING]
+- Lui demander comment marche la radio [ID:MARCEL_ASK_RADIO]
+	do learn("midnight_broadcast")
+	technician: Le micro du patron part sur la ligne spéciale, jusqu'à l'émetteur. À minuit pile, toute la France l'entendra. [ID:MARCEL_RADIO]
+	=> start
+- Lui demander ce que contient sa mallette [ID:MARCEL_ASK_CASE]
+	technician: Des lampes de rechange, du fil. Rien qui vous intéresse. [ID:MARCEL_CASE]
+	=> start
+- Parler de… [#topics] [ID:MARCEL_ASK_TOPICS]
+	=> start
+- Prendre congé [ID:MARCEL_ASK_LEAVE]
+	technician: C'est ça. [ID:MARCEL_LEAVE]
+=> END
+
+~ topic_backup_disc_case
+technician: Vous avez fouillé ma mallette ? Un disque de secours, c'est la règle. Si le micro lâche, on passe le disque. Point. [ID:MARCEL_TOPIC_DISC]
+=> start
+
+~ topic_master_mic_test
+technician: « Nommer chacun d'eux »… Il a de drôles d'idées, le patron. Moi, je règle le son. [ID:MARCEL_TOPIC_MIC]
+=> start
+
+~ topic_backup_disc
+technician: J'ai fait mon travail, monsieur. Le micro a sauté, j'ai passé le disque. [ID:MARCEL_TOPIC_BACKUP]
+=> start
+
+~ topic_horlogers_exist
+technician: Connais pas. [ID:MARCEL_TOPIC_HORLOGERS]
+=> start

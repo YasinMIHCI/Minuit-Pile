@@ -1,0 +1,4 @@
+~ start
+radio: [b]Il est minuit pile, mes amis, et la France se lève ![/b] [#duration=0.5, #range=40, #memory=backup_disc] [ID:CONV_RADIO_01]
+master: Ce n'est pas… Ce n'est pas moi ! Coupez ! [#duration=0.4, #range=24] [ID:CONV_RADIO_02]
+=> END

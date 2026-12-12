@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bo38x3plqvfw0"
+path="res://.godot/imported/journalist.dialogue-58cddb403208d7d8890e384d1f556b8d.tres"
+
+[deps]
+
+source_file="res://characters/journalist/journalist.dialogue"
+dest_files=["res://.godot/imported/journalist.dialogue-58cddb403208d7d8890e384d1f556b8d.tres"]
+
+[params]
+
+defaults=true

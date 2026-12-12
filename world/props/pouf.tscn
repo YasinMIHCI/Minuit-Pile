@@ -24,7 +24,7 @@ height = 0.02
 
 [node name="Pouf" type="RigidBody3D"]
 collision_layer = 8
-collision_mask = 11
+collision_mask = 27
 mass = 5.0
 physics_material_override = SubResource("PhysicsMaterial_pouf")
 

@@ -1,5 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="1_4hlgk"]
 
 [resource]
-albedo_color = Color(0.16, 0.33, 0.55, 1)
-roughness = 0.25
+shader = ExtResource("1_4hlgk")
+shader_parameter/albedo = Color(0.16, 0.33, 0.55, 1)
+shader_parameter/gloss = 0.42

@@ -1,0 +1,46 @@
+~ start
+journalist: Simone Arnaud, pages mondaines d'Élégances. Et vous êtes ? … Lacombe. Je retiendrai. [ID:SIMONE_GREETING]
+- Lui demander pour qui elle écrit [ID:SIMONE_ASK_JOB]
+	journalist: Pour un journal que vos amis ne lisent pas. [ID:SIMONE_JOB]
+	=> start
+- Lui demander ce qu'elle pense du maître [ID:SIMONE_ASK_MASTER]
+	journalist: Un homme qui a beaucoup à se faire pardonner. Je me demande s'il en est capable. [ID:SIMONE_MASTER]
+	=> start
+- Parler de… [#topics] [ID:SIMONE_ASK_TOPICS]
+	=> start
+- Prendre congé [ID:SIMONE_ASK_LEAVE]
+	journalist: Bonne soirée, monsieur Lacombe. [ID:SIMONE_LEAVE]
+=> END
+
+~ topic_italian_words_fountain
+journalist: De l'italien ? Répétez-moi ça… « Primo colpo di mezzanotte », c'est « au premier coup de minuit ». « Orologio », l'horloge. « Galleria », la galerie. [ID:SIMONE_TOPIC_ITALIAN_01]
+journalist: Et Paolo… Votre chanteuse prépare quelque chose, monsieur Lacombe. Pour minuit. [ID:SIMONE_TOPIC_ITALIAN_02]
+do learn("singer_plan")
+=> start
+
+~ topic_person_singer
+journalist: Lucie Belle ? Je l'ai vue chanter à Turin, il y a trois ans. Elle s'appelait alors [b]Lucia Bellandi[/b]. Son frère Paolo a été assassiné près de Paris, le 9 juin. [ID:SIMONE_TOPIC_SINGER]
+do learn("singer_true_identity")
+=> start
+
+~ topic_horlogers_exist
+journalist: Vous connaissez ce nom ? Alors vous en savez trop, vous aussi. J'écris pour L'Éveil, monsieur Lacombe, et j'enquête sur eux. [ID:SIMONE_TOPIC_HORLOGERS]
+do learn("journalist_true_identity")
+=> start
+
+~ topic_journalist_true_identity
+journalist: Oui, j'écris pour L'Éveil. Et oui, j'enquête sur les Horlogers. Si vous êtes de leur côté, vous le cachez bien. [ID:SIMONE_TOPIC_IDENTITY]
+do learn("horlogers_exist")
+=> start
+
+~ topic_dossier_handover
+journalist: Vous étiez là ? Alors vous savez ce que j'ai. Si on me le prend, tout est perdu. [ID:SIMONE_TOPIC_DOSSIER]
+=> start
+
+~ topic_master_mic_test
+journalist: « Nommer chacun d'eux » ? Il va le faire, alors. En direct. Mon Dieu. [ID:SIMONE_TOPIC_MIC]
+=> start
+
+~ topic_backup_disc_case
+journalist: Un disque de secours pour un discours en direct ? Celui qui a fait graver ça n'a pas confiance dans ce que Vasseur va dire. [ID:SIMONE_TOPIC_DISC]
+=> start

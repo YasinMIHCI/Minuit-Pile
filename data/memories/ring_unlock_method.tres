@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+memory_id = &"ring_unlock_method"
+title_key = "MEM_RING_UNLOCK_METHOD_TITLE"
+text_key = "MEM_RING_UNLOCK_METHOD_TEXT"
+category = 2
+characters = Array[StringName]([&"master"])
+room = ""
+minute = -1
+resolves = Array[StringName]([])

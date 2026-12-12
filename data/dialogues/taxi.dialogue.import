@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bfookobew7iqb"
+path="res://.godot/imported/taxi.dialogue-74cf361ac99ed3d42bd2e26959c56c1d.tres"
+
+[deps]
+
+source_file="res://data/dialogues/taxi.dialogue"
+dest_files=["res://.godot/imported/taxi.dialogue-74cf361ac99ed3d42bd2e26959c56c1d.tres"]
+
+[params]
+
+defaults=true

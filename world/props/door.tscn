@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/interaction/door.gd" id="1_door"]
+[ext_resource type="Material" path="res://world/materials/door.tres" id="2_door"]
+[ext_resource type="Material" path="res://world/materials/brass.tres" id="3_brass"]
+[ext_resource type="Script" path="res://systems/interaction/interactable.gd" id="4_interactable"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel"]
+material = ExtResource("2_door")
+size = Vector3(1.44, 2.56, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_inset"]
+material = ExtResource("2_door")
+size = Vector3(0.5, 0.9, 0.08)
+
+[sub_resource type="SphereMesh" id="SphereMesh_knob"]
+material = ExtResource("3_brass")
+radius = 0.04
+height = 0.08
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_panel"]
+size = Vector3(1.44, 2.56, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interaction"]
+size = Vector3(1.4, 2.4, 0.5)
+
+[node name="Door" type="Node3D"]
+script = ExtResource("1_door")
+
+[node name="Hinge" type="Node3D" parent="."]
+position = Vector3(-0.72, 0, 0)
+
+[node name="Panel" type="AnimatableBody3D" parent="Hinge"]
+position = Vector3(0.72, 1.28, 0)
+collision_layer = 32
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Hinge/Panel"]
+mesh = SubResource("BoxMesh_panel")
+
+[node name="InsetTop" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0, 0.6, 0)
+mesh = SubResource("BoxMesh_inset")
+
+[node name="InsetBottom" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0, -0.6, 0)
+mesh = SubResource("BoxMesh_inset")
+
+[node name="KnobFront" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0.55, -0.2, 0.06)
+mesh = SubResource("SphereMesh_knob")
+
+[node name="KnobBack" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0.55, -0.2, -0.06)
+mesh = SubResource("SphereMesh_knob")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel"]
+shape = SubResource("BoxShape3D_panel")
+
+[node name="Interactable" type="Area3D" parent="Hinge/Panel"]
+script = ExtResource("4_interactable")
+action_key = "ACTION_OPEN"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel/Interactable"]
+shape = SubResource("BoxShape3D_interaction")

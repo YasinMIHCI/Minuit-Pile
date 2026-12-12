@@ -1,0 +1,22 @@
+~ start
+saxophonist: Toni, al sassofono. Vous aimez le jazz, signore ? [ID:TONI_GREETING]
+- Lui demander depuis quand il joue avec Lucie Belle [ID:TONI_ASK_LUCIA]
+	saxophonist: Depuis Turin. Elle chantait, je jouais. Puis il y a eu des ennuis, et nous sommes partis. [ID:TONI_LUCIA]
+	=> start
+- Parler de… [#topics] [ID:TONI_ASK_TOPICS]
+	=> start
+- Prendre congé [ID:TONI_ASK_LEAVE]
+	saxophonist: Ciao. [ID:TONI_LEAVE]
+=> END
+
+~ topic_italian_words_fountain
+saxophonist: Vous écoutiez ? C'était une prière, signore. Pour un ami mort. Rien d'autre. [ID:TONI_TOPIC_ITALIAN]
+=> start
+
+~ topic_singer_true_identity
+saxophonist: Paolo était mon ami. Lucia n'a plus que sa colère. Ne lui faites pas de mal. [ID:TONI_TOPIC_PAOLO]
+=> start
+
+~ topic_singer_plan
+saxophonist: Elle ne m'écoute plus. Si vous pouvez l'arrêter, arrêtez-la. Mais sans police, per favore. [ID:TONI_TOPIC_PLAN]
+=> start

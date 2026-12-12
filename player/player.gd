@@ -2,7 +2,7 @@ class_name Player
 extends CharacterBody3D
 ## Le détective, vu à la première personne.
 ## Il marche, court un peu, s'accroupit, regarde à la souris, et passe d'un mode à l'autre :
-## libre, en train d'examiner un objet, ou assis dans un fauteuil.
+## libre, en train d'examiner un objet, assis dans un fauteuil, ou en conversation.
 
 ## Émis à chaque changement de mode.
 signal state_changed(new_state: State)
@@ -11,6 +11,7 @@ enum State {
 	FREE,  ## Se promène.
 	EXAMINING,  ## Tourne un objet en main.
 	SEATED,  ## Assis : peut attendre.
+	TALKING,  ## En conversation : le personnage est retenu, le temps continue.
 }
 
 const GROUP: StringName = &"player"
@@ -45,14 +46,23 @@ var _is_crouching: bool = false
 var _current_height: float = 1.75
 var _pre_sit_transform: Transform3D = Transform3D.IDENTITY
 var _seat_tween: Tween
+var _talk_npc: Npc = null
+## Une scène scriptée tient le joueur (l'intro en taxi) : il ne bouge plus, sans collision.
+var frozen: bool = false
+## Secousse de la caméra en cours (un coup de feu tout près) : force restante, en mètres.
+var _shake: float = 0.0
 
 @onready var _head: Node3D = $Head
+@onready var _camera: Camera3D = $Head/Camera3D
 @onready var _interactor: Interactor = $Head/Camera3D/Interactor
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 @onready var _capsule: CapsuleShape3D = _collision.shape as CapsuleShape3D
 @onready var _hud: Hud = $Hud
 @onready var _examine_view: ExamineView = $ExamineView
 @onready var _wait_panel: WaitPanel = $WaitPanel
+@onready var _dialogue: DialogueBalloon = $DialogueBalloon
+@onready var _document_view: DocumentView = $DocumentView
+@onready var _code_lock_view: CodeLockView = $CodeLockView
 
 
 func _ready() -> void:
@@ -62,14 +72,19 @@ func _ready() -> void:
 	_apply_height(stand_height)
 	_interactor.target_changed.connect(_on_target_changed)
 	_examine_view.closed.connect(_on_examine_closed)
+	_document_view.closed.connect(_on_examine_closed)
+	_code_lock_view.closed.connect(_on_examine_closed)
 	_wait_panel.stand_up_requested.connect(stand_up)
+	_dialogue.finished.connect(_on_dialogue_finished)
 	Loop.loop_ending.connect(_on_loop_ending)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_shake(delta)
 	_update_mouse_mode()
 	_interactor.active = state == State.FREE and not Loop.is_ending
 	_hud.set_crosshair_visible(state == State.FREE)
+	_update_prompt()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -81,6 +96,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"interact"):
 		if state == State.FREE and _interactor.try_interact(self):
 			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"interact_alt"):
+		if state == State.FREE and _interactor.try_alt_interact(self):
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"toggle_watch"):
 		if state != State.EXAMINING:
 			_hud.toggle_watch()
@@ -88,7 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if state == State.SEATED:
+	if state == State.SEATED or frozen:
 		return
 	var can_move := state == State.FREE and not Loop.is_ending
 	_update_crouch(delta, can_move)
@@ -119,6 +137,33 @@ func examine(examinable: Examinable) -> void:
 	_hud.hide_watch()
 	_set_state(State.EXAMINING)
 	_examine_view.open(examinable.visual, examinable.title_key, examinable.description_key, examinable.examine_rotation_degrees)
+
+
+## Lit un document (appelé par Readable). Le temps continue pendant la lecture.
+func read(readable: Readable) -> void:
+	if state != State.FREE:
+		return
+	_hud.hide_watch()
+	_set_state(State.EXAMINING)
+	_document_view.open(readable.title_key, readable.text_key, readable.handwritten)
+	readable.learn_memories()
+
+
+## Compose le code d'une serrure (appelé par CodeLock).
+func enter_code(lock: CodeLock) -> void:
+	if state != State.FREE:
+		return
+	_hud.hide_watch()
+	_set_state(State.EXAMINING)
+	_code_lock_view.open(lock)
+
+
+func get_document_view() -> DocumentView:
+	return _document_view
+
+
+func get_code_lock_view() -> CodeLockView:
+	return _code_lock_view
 
 
 # --- S'asseoir ---------------------------------------------------------------
@@ -155,12 +200,64 @@ func stand_up() -> void:
 	_set_state(State.FREE)
 
 
+# --- Parler -------------------------------------------------------------------
+
+## Engage la conversation avec un personnage (appelé par Talkable). Il est retenu jusqu'à la fin.
+## cue : le repère du fichier .dialogue où commencer (vide = celui de sa fiche).
+func talk(npc: Npc, cue: String = "") -> void:
+	if state != State.FREE or npc.character == null or npc.character.dialogue == null:
+		return
+	_talk_npc = npc
+	_hud.hide_watch()
+	_set_state(State.TALKING)
+	npc.hold(self)
+	# La première rencontre ouvre sa fiche dans le carnet.
+	if npc.character.intro_memory != &"":
+		Memory.learn(npc.character.intro_memory)
+	var start_cue := cue if not cue.is_empty() else npc.character.dialogue_cue
+	_dialogue.open(npc.character.dialogue, start_cue, DialogueContext.new(npc.character.character_id))
+
+
+## Ouvre un dialogue sans personnage du manoir (le chauffeur de taxi, une voix à la radio).
+func start_dialogue(resource: DialogueResource, cue: String, context: DialogueContext) -> void:
+	if state != State.FREE:
+		return
+	_hud.hide_watch()
+	_set_state(State.TALKING)
+	_dialogue.open(resource, cue, context)
+
+
+## Secoue la caméra (un coup de feu, une chute) : strength en mètres, qui s'éteint en une demi-seconde
+## environ. Le regard du joueur ne bouge pas : seule l'image tremble.
+func shake_camera(strength: float) -> void:
+	_shake = maxf(_shake, strength)
+
+
+## Fige le joueur pour une scène scriptée (sans collision ni gravité), ou le libère.
+func set_frozen(value: bool) -> void:
+	frozen = value
+	_collision.disabled = value
+	velocity = Vector3.ZERO
+
+
+## Le personnage avec qui on parle, ou null.
+func get_talk_npc() -> Npc:
+	return _talk_npc
+
+
+## La bulle de conversation (pour la console et les tests).
+func get_dialogue_balloon() -> DialogueBalloon:
+	return _dialogue
+
+
 # --- Outils pour le debug ----------------------------------------------------
 
 ## Place le joueur sur un spot (position et direction du regard).
 func teleport_to(target: Transform3D) -> void:
 	if state == State.EXAMINING:
 		_examine_view.close()
+	if state == State.TALKING:
+		_dialogue.close()
 	if state == State.SEATED:
 		_kill_seat_tween()
 		_wait_panel.close()
@@ -173,6 +270,25 @@ func teleport_to(target: Transform3D) -> void:
 	velocity = Vector3.ZERO
 
 
+## Rend la caméra du joueur active (après une scène vue par une autre caméra).
+func make_camera_current() -> void:
+	_camera.make_current()
+
+
+## La position des yeux (la caméra) : c'est ce que les personnages voient.
+func get_eye_position() -> Vector3:
+	return _head.global_position
+
+
+## Affiche un court message au milieu de l'écran (« Ta poche est pleine »).
+func show_message(text: String) -> void:
+	_hud.show_message(text)
+
+
+func get_hud() -> Hud:
+	return _hud
+
+
 ## Oriente le regard : yaw = gauche/droite, pitch = haut/bas, en degrés.
 func set_look_degrees(yaw_degrees: float, pitch_degrees: float) -> void:
 	rotation.y = deg_to_rad(yaw_degrees)
@@ -180,11 +296,24 @@ func set_look_degrees(yaw_degrees: float, pitch_degrees: float) -> void:
 	_head.rotation.x = _pitch
 
 
-## Fait comme la touche E : agit sur l'objet visé, repose l'objet examiné, ou se lève.
-## Renvoie false s'il n'y avait rien à faire.
+## Fait comme la touche F : la deuxième action de l'objet visé. Renvoie false s'il n'y en a pas.
+func debug_alt_interact() -> bool:
+	if state != State.FREE:
+		return false
+	_interactor.active = not Loop.is_ending
+	_interactor.force_raycast_update()
+	_interactor.refresh_target()
+	return _interactor.try_alt_interact(self)
+
+
+## Fait comme la touche E : agit sur l'objet visé, repose l'objet examiné, se lève,
+## ou termine la conversation. Renvoie false s'il n'y avait rien à faire.
 func debug_interact() -> bool:
 	if state == State.EXAMINING:
-		_examine_view.close()
+		_close_views()
+		return true
+	if state == State.TALKING:
+		_dialogue.close()
 		return true
 	if state == State.SEATED:
 		stand_up()
@@ -209,6 +338,14 @@ func get_eye_height() -> float:
 
 
 # --- Interne -----------------------------------------------------------------
+
+func _update_shake(delta: float) -> void:
+	if _shake <= 0.0:
+		return
+	_shake = maxf(0.0, _shake - delta * 0.12 - _shake * delta * 4.0)
+	_camera.h_offset = randf_range(-_shake, _shake)
+	_camera.v_offset = randf_range(-_shake, _shake)
+
 
 func _set_state(new_state: State) -> void:
 	if new_state == state:
@@ -282,7 +419,8 @@ func _push_bodies(delta: float) -> void:
 
 func _update_mouse_mode() -> void:
 	var wanted := Input.MOUSE_MODE_VISIBLE
-	if state != State.SEATED and get_window().has_focus() and not Debug.scripted_run:
+	var looking := state == State.FREE or state == State.EXAMINING
+	if looking and get_window().has_focus() and not Debug.scripted_run:
 		wanted = Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode != wanted:
 		Input.mouse_mode = wanted
@@ -307,17 +445,47 @@ static func _closest_angle(current: float, target: float) -> float:
 	return current + wrapf(target - current, -PI, PI)
 
 
-func _on_target_changed(target: Interactable) -> void:
-	_hud.set_prompt(target.get_prompt_text() if target != null else "")
+func _on_target_changed(_target: Interactable) -> void:
+	_update_prompt()
+
+
+## L'invite d'action, recalculée à chaque image : une porte passe d'« Ouvrir » à « Fermer »...
+func _update_prompt() -> void:
+	var target := _interactor.target if _interactor.active else null
+	if target == null:
+		_hud.set_prompt("")
+		return
+	var text := target.get_prompt_text()
+	var alt := target.get_alt_prompt_text()
+	if not alt.is_empty():
+		text += "\n" + alt
+	_hud.set_prompt(text)
 
 
 func _on_examine_closed() -> void:
-	_set_state(State.FREE)
+	if not (_examine_view.is_open or _document_view.is_open or _code_lock_view.is_open):
+		_set_state(State.FREE)
+
+
+func _close_views() -> void:
+	_examine_view.close()
+	_document_view.close()
+	_code_lock_view.close()
+
+
+func _on_dialogue_finished() -> void:
+	if _talk_npc != null and is_instance_valid(_talk_npc):
+		_talk_npc.release()
+	_talk_npc = null
+	if state == State.TALKING:
+		_set_state(State.FREE)
 
 
 func _on_loop_ending(_reason: LoopManager.EndReason) -> void:
 	_hud.hide_watch()
 	if state == State.EXAMINING:
-		_examine_view.close()
+		_close_views()
 	elif state == State.SEATED:
 		_wait_panel.close()
+	elif state == State.TALKING:
+		_dialogue.close()

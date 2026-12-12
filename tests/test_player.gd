@@ -110,3 +110,14 @@ func test_sit_and_stand_up() -> void:
 	await wait_seconds(0.8)
 	assert_eq(_player.state, Player.State.FREE)
 	assert_almost_eq(_player.global_position.distance_to(start), 0.0, 0.1, "il revient où il était")
+
+
+func test_camera_shake_fades_out() -> void:
+	# Un coup de feu tout près secoue l'image (étape 6.4) ; la secousse s'éteint toute seule.
+	var camera := _player.get_node(^"Head/Camera3D") as Camera3D
+	_player.shake_camera(0.05)
+	await wait_process_frames(3)
+	assert_true(absf(camera.h_offset) <= 0.05 and absf(camera.v_offset) <= 0.05, "une petite secousse")
+	await wait_seconds(1.6)
+	assert_eq(camera.h_offset, 0.0, "l'image ne tremble plus")
+	assert_eq(camera.v_offset, 0.0)

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://30wqpd8hq4r3"
+path="res://.godot/imported/singer_nothing.dialogue-eb9f63af2a048f1c28d0ac1d6e42d120.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/singer_nothing.dialogue"
+dest_files=["res://.godot/imported/singer_nothing.dialogue-eb9f63af2a048f1c28d0ac1d6e42d120.tres"]
+
+[params]
+
+defaults=true

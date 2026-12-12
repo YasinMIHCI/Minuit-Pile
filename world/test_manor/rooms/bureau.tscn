@@ -1,0 +1,257 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/materials/parquet.tres" id="1_parquet"]
+[ext_resource type="Material" path="res://world/materials/ceiling.tres" id="2_ceiling"]
+[ext_resource type="Material" path="res://world/materials/wall_cream.tres" id="3_wall"]
+[ext_resource type="Material" path="res://world/materials/wood_dark.tres" id="4_wood"]
+[ext_resource type="Material" path="res://world/materials/brass.tres" id="5_brass"]
+[ext_resource type="Material" path="res://world/materials/rug.tres" id="6_rug"]
+[ext_resource type="Material" path="res://world/materials/paper.tres" id="7_paper"]
+[ext_resource type="Material" path="res://world/materials/fabric_red.tres" id="8_fabric"]
+[ext_resource type="PackedScene" path="res://world/props/armchair.tscn" id="9_armchair"]
+[ext_resource type="Script" path="res://systems/schedule/spot.gd" id="10_spot"]
+[ext_resource type="Script" path="res://systems/interaction/interactable.gd" id="11_interactable"]
+[ext_resource type="Script" path="res://systems/interaction/searchable.gd" id="12_searchable"]
+[ext_resource type="Script" path="res://systems/stealth/private_zone.gd" id="13_private_zone"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_desk_top"]
+material = ExtResource("4_wood")
+size = Vector3(1.7, 0.06, 0.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_desk_side"]
+material = ExtResource("4_wood")
+size = Vector3(0.45, 0.72, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_drawer_face"]
+material = ExtResource("4_wood")
+size = Vector3(0.4, 0.18, 0.02)
+
+[sub_resource type="SphereMesh" id="SphereMesh_knob"]
+material = ExtResource("5_brass")
+radius = 0.02
+height = 0.04
+
+[sub_resource type="BoxMesh" id="BoxMesh_blotter"]
+material = ExtResource("8_fabric")
+size = Vector3(0.7, 0.01, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_papers"]
+material = ExtResource("7_paper")
+size = Vector3(0.3, 0.02, 0.22)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lamp_foot"]
+material = ExtResource("5_brass")
+top_radius = 0.02
+bottom_radius = 0.08
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lamp_shade"]
+material = ExtResource("8_fabric")
+top_radius = 0.08
+bottom_radius = 0.16
+height = 0.16
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_desk"]
+size = Vector3(1.7, 0.78, 0.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bookcase"]
+material = ExtResource("4_wood")
+size = Vector3(1.8, 2.3, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_books_row"]
+material = ExtResource("8_fabric")
+size = Vector3(1.6, 0.32, 0.28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bookcase"]
+size = Vector3(1.8, 2.3, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_drawer"]
+size = Vector3(0.5, 0.3, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
+size = Vector3(5.8, 3, 6.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rug"]
+material = ExtResource("6_rug")
+size = Vector3(2.6, 0.01, 2.2)
+
+[node name="Bureau" type="Node3D"]
+
+[node name="Shell" type="CSGCombiner3D" parent="."]
+use_collision = true
+collision_mask = 0
+
+[node name="Floor" type="CSGBox3D" parent="Shell"]
+position = Vector3(0, -0.1, 0)
+size = Vector3(6.2, 0.2, 6.8)
+material = ExtResource("1_parquet")
+
+[node name="Ceiling" type="CSGBox3D" parent="Shell"]
+position = Vector3(0, 3.3, 0)
+size = Vector3(6.2, 0.2, 6.8)
+material = ExtResource("2_ceiling")
+
+[node name="Walls" type="CSGCombiner3D" parent="Shell"]
+
+[node name="WallNorth" type="CSGBox3D" parent="Shell/Walls"]
+position = Vector3(0, 1.6, -3.4)
+size = Vector3(6.2, 3.4, 0.2)
+material = ExtResource("3_wall")
+
+[node name="WallWest" type="CSGBox3D" parent="Shell/Walls"]
+position = Vector3(-3, 1.6, 0)
+size = Vector3(0.2, 3.4, 6.8)
+material = ExtResource("3_wall")
+
+[node name="WallEast" type="CSGBox3D" parent="Shell/Walls"]
+position = Vector3(3, 1.6, 0)
+size = Vector3(0.2, 3.4, 6.8)
+material = ExtResource("3_wall")
+
+[node name="WindowEast" type="CSGBox3D" parent="Shell/Walls"]
+position = Vector3(3, 1.8, -0.6)
+operation = 2
+size = Vector3(0.6, 1.8, 1.4)
+material = ExtResource("3_wall")
+
+[node name="OpeningToPassage" type="CSGBox3D" parent="Shell/Walls"]
+position = Vector3(-3, 1.1, 2.2)
+operation = 2
+size = Vector3(0.6, 2.2, 1)
+material = ExtResource("3_wall")
+
+[node name="Desk" type="StaticBody3D" parent="."]
+position = Vector3(0.5, 0, -0.8)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Desk"]
+position = Vector3(0, 0.39, 0)
+shape = SubResource("BoxShape3D_desk")
+
+[node name="Top" type="MeshInstance3D" parent="Desk"]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("BoxMesh_desk_top")
+
+[node name="SideLeft" type="MeshInstance3D" parent="Desk"]
+position = Vector3(-0.6, 0.36, 0)
+mesh = SubResource("BoxMesh_desk_side")
+
+[node name="SideRight" type="MeshInstance3D" parent="Desk"]
+position = Vector3(0.6, 0.36, 0)
+mesh = SubResource("BoxMesh_desk_side")
+
+[node name="DrawerFace" type="MeshInstance3D" parent="Desk"]
+position = Vector3(0.6, 0.58, -0.41)
+mesh = SubResource("BoxMesh_drawer_face")
+
+[node name="DrawerKnob" type="MeshInstance3D" parent="Desk"]
+position = Vector3(0.6, 0.58, -0.43)
+mesh = SubResource("SphereMesh_knob")
+
+[node name="Blotter" type="MeshInstance3D" parent="Desk"]
+position = Vector3(0, 0.785, 0)
+mesh = SubResource("BoxMesh_blotter")
+
+[node name="Papers" type="MeshInstance3D" parent="Desk"]
+position = Vector3(-0.15, 0.8, 0.05)
+rotation_degrees = Vector3(0, 12, 0)
+mesh = SubResource("BoxMesh_papers")
+
+[node name="LampFoot" type="MeshInstance3D" parent="Desk"]
+position = Vector3(-0.6, 0.98, 0.2)
+mesh = SubResource("CylinderMesh_lamp_foot")
+
+[node name="LampShade" type="MeshInstance3D" parent="Desk"]
+position = Vector3(-0.6, 1.2, 0.2)
+mesh = SubResource("CylinderMesh_lamp_shade")
+
+[node name="LampLight" type="OmniLight3D" parent="Desk"]
+position = Vector3(-0.6, 1.1, 0.2)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="Armchair" parent="." instance=ExtResource("9_armchair")]
+position = Vector3(0.5, 0, -1.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Bookcase" type="StaticBody3D" parent="."]
+position = Vector3(-1.4, 0, -3.08)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bookcase"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("BoxShape3D_bookcase")
+
+[node name="Frame" type="MeshInstance3D" parent="Bookcase"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("BoxMesh_bookcase")
+
+[node name="Books1" type="MeshInstance3D" parent="Bookcase"]
+position = Vector3(0, 0.5, 0.08)
+mesh = SubResource("BoxMesh_books_row")
+
+[node name="Books2" type="MeshInstance3D" parent="Bookcase"]
+position = Vector3(0, 1.1, 0.08)
+mesh = SubResource("BoxMesh_books_row")
+
+[node name="Books3" type="MeshInstance3D" parent="Bookcase"]
+position = Vector3(0, 1.7, 0.08)
+mesh = SubResource("BoxMesh_books_row")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Rug" type="MeshInstance3D" parent="Decor"]
+position = Vector3(0.5, 0.005, -0.6)
+mesh = SubResource("BoxMesh_rug")
+
+[node name="CeilingLight" type="OmniLight3D" parent="Decor"]
+position = Vector3(0, 2.9, 0)
+light_color = Color(1, 0.85, 0.65, 1)
+omni_range = 6.0
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Bureau" type="Marker3D" parent="Spots"]
+position = Vector3(0.5, 0, -1.8)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("10_spot")
+spot_id = &"bureau.bureau"
+
+[node name="Fenetre" type="Marker3D" parent="Spots"]
+position = Vector3(2.2, 0, -0.6)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("10_spot")
+spot_id = &"bureau.fenetre"
+
+[node name="Bibliotheque" type="Marker3D" parent="Spots"]
+position = Vector3(-1.4, 0, -2.3)
+script = ExtResource("10_spot")
+spot_id = &"bureau.bibliotheque"
+
+[node name="Porte" type="Marker3D" parent="Spots"]
+position = Vector3(0.3, 0, 1.3)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("10_spot")
+spot_id = &"bureau.porte"
+
+[node name="Drawer" type="Area3D" parent="Desk"]
+position = Vector3(0.6, 0.58, -0.47)
+script = ExtResource("11_interactable")
+action_key = "ACTION_SEARCH"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Desk/Drawer"]
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="Searchable" type="Node" parent="Desk/Drawer"]
+script = ExtResource("12_searchable")
+memory_id = &"host_letter"
+
+[node name="PrivateZone" type="Area3D" parent="."]
+script = ExtResource("13_private_zone")
+zone_id = &"bureau"
+owners = Array[StringName]([&"test_host"])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PrivateZone"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("BoxShape3D_zone")

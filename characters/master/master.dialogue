@@ -1,0 +1,111 @@
+~ start
+if flag("master_trusts_detective")
+	master: Lacombe. Vous avez du nouveau ? [ID:VASSEUR_GREETING_TRUST]
+elif before("19:00")
+	master: Ah ! Monsieur Lacombe, l'homme du ministère. Bienvenue aux Aubiers. Votre bague me va comme un gant. [ID:VASSEUR_GREETING_EARLY]
+else
+	master: Lacombe. Restez dans les parages, voulez-vous ? Ce soir, j'ai besoin de vous. [ID:VASSEUR_GREETING]
+=> menu
+
+~ menu
+master: Je vous écoute. [ID:VASSEUR_MENU]
+- Lui demander ce qu'il dira à minuit [ID:VASSEUR_ASK_SPEECH]
+	master: Vous l'entendrez comme tout le monde, en direct. Mais croyez-moi, Lacombe, certains ici n'aimeront pas ça. [ID:VASSEUR_SPEECH]
+	=> menu
+- Lui demander s'il craint quelque chose [ID:VASSEUR_ASK_FEAR]
+	master: Je ne crains plus rien depuis cet automne. Faites votre travail, je ferai le mien. [ID:VASSEUR_FEAR]
+	=> menu
+- Lui montrer le croquis de la chevalière [if has_item("needle_sketch") and not flag("master_trusts_detective") /] [ID:VASSEUR_ASK_SKETCH]
+	=> proof
+- Lui montrer la notice de l'Agence [if has_item("agency_notice") and not flag("master_trusts_detective") /] [ID:VASSEUR_ASK_NOTICE]
+	=> proof
+- Déverrouiller la chevalière avec ta montre [if flag("master_trusts_detective") and knows("ring_unlock_method") and not flag("ring_needle_disarmed") /] [ID:VASSEUR_ASK_UNLOCK]
+	=> unlock
+- Lui arracher la chevalière [if (knows("ring_needle") or knows("ring_pricked")) and not flag("ring_needle_disarmed") /] [ID:VASSEUR_ASK_TEAR]
+	=> tear
+- Parler de… [#topics] [ID:VASSEUR_ASK_TOPICS]
+	=> menu
+- Prendre congé [ID:VASSEUR_ASK_LEAVE]
+	master: À tout à l'heure, Lacombe. [ID:VASSEUR_LEAVE]
+=> END
+
+~ proof
+if alone()
+	master: Une aiguille, dans la bague du ministère ? Montrez… [ID:VASSEUR_PROOF_01]
+	master: Mon Dieu. Ils ont pensé à tout. Et c'est vous qui me l'avez passée au doigt… [ID:VASSEUR_PROOF_02]
+	do learn("ring_needle")
+	do set_flag("master_trusts_detective")
+	master: Je vous crois, Lacombe. Faites ce qu'il faut, je vous laisserai faire. [ID:VASSEUR_PROOF_03]
+else
+	master: Pas ici, Lacombe. Pas devant tout le monde. Revenez quand nous serons seuls. [ID:VASSEUR_PROOF_CROWD]
+=> menu
+
+~ unlock
+if flag("master_poisoned")
+	master: Trop tard, je crois… La pierre est tachée d'une goutte de sang. [ID:VASSEUR_UNLOCK_LATE]
+	=> menu
+Deux pressions sur le poussoir de ta montre. Un déclic, et la chevalière glisse du doigt. [ID:VASSEUR_UNLOCK_01]
+Sous la pierre brille une aiguille, montée sur un minuscule mouvement d'horlogerie. Tu la retires, puis tu remets la bague. Elle se verrouille. [ID:VASSEUR_UNLOCK_02]
+do set_flag("ring_needle_disarmed")
+do learn("ring_needle")
+master: Merci, Lacombe. Vous venez de me rendre quelques années, je crois. [ID:VASSEUR_UNLOCK_03]
+=> menu
+
+~ tear
+Tu saisis la main du maître et tires sur la chevalière. Elle résiste, puis cède d'un coup. [ID:VASSEUR_TEAR_01]
+do learn("ring_lock")
+do end_loop("beacon_broken")
+=> END
+
+~ topic_person_singer
+master: Lucie ? Une vieille histoire. Elle chante divinement, et elle me déteste, je crois. Elle n'a pas tort. [ID:VASSEUR_TOPIC_SINGER]
+=> menu
+
+~ topic_singer_true_identity
+master: Bellandi… Paolo Bellandi. Je n'ai pas tué ce garçon, Lacombe. Mais l'argent qui l'a tué, c'était le mien. [ID:VASSEUR_TOPIC_BELLANDI]
+do learn("master_turned")
+=> menu
+
+~ topic_revolver_in_clock
+master: Une arme, chez moi ? Je parlerai à minuit, quoi qu'il arrive. À vous de faire en sorte que j'y arrive. [ID:VASSEUR_TOPIC_REVOLVER]
+=> menu
+
+~ topic_singer_plan
+master: Lucie voudrait me tuer ? Alors elle croit ce que tout le monde croit encore. Laissez-moi parler à minuit, et elle saura. [ID:VASSEUR_TOPIC_SINGER_PLAN]
+=> menu
+
+~ topic_agenda_june_12
+master: Vous avez lu mon agenda ? Le douze juin, c'est le jour où j'ai épousé Marguerite. Cela ne vous regarde pas. [ID:VASSEUR_TOPIC_AGENDA]
+do learn("married_june_12")
+=> menu
+
+~ topic_ring_pricked
+master: Une griffe mal limée. Le ministère aurait pu soigner son cadeau. [ID:VASSEUR_TOPIC_PRICKED]
+=> menu
+
+~ topic_ring_needle
+if flag("master_trusts_detective")
+	master: Alors retirez-la, cette aiguille. Je vous fais confiance. [ID:VASSEUR_TOPIC_NEEDLE_TRUST]
+else
+	master: Une aiguille ? Vous avez trop d'imagination, Lacombe. Apportez-moi une preuve, et seul à seul. [ID:VASSEUR_TOPIC_NEEDLE]
+=> menu
+
+~ topic_master_turned
+master: Vous savez donc. Oui, je les ai payés, ces gens-là. Ce soir, je les nomme. Tous. [ID:VASSEUR_TOPIC_TURNED]
+=> menu
+
+~ topic_true_speech_draft
+master: Vous avez lu mon discours ? Alors vous savez ce que je risque. Rendez-le-moi avant minuit, voulez-vous ? [ID:VASSEUR_TOPIC_DRAFT]
+=> menu
+
+~ topic_dossier_handover
+master: Mademoiselle Arnal a tout. Si je tombe, elle publiera. Gardez cela pour vous. [ID:VASSEUR_TOPIC_DOSSIER]
+=> menu
+
+~ topic_mission_briefing
+master: Je sais pourquoi vous êtes là. Restez près de moi, et laissez-moi parler à minuit. [ID:VASSEUR_TOPIC_MISSION]
+=> menu
+
+~ topic_horlogers_exist
+master: Ne prononcez pas ce nom ici. Pas encore. [ID:VASSEUR_TOPIC_HORLOGERS]
+=> menu

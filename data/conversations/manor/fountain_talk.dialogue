@@ -1,0 +1,6 @@
+~ start
+singer: Toni… Per Paolo. Stasera, al [b]primo colpo di mezzanotte[/b]. [ID:CONV_FOUNTAIN_01]
+saxophonist: Lucia, sei sicura ? E l'arma ? [ID:CONV_FOUNTAIN_02]
+singer: Nell'[b]orologio[/b] dell'ingresso. Tirerò dalla [b]galleria[/b]. [#memory=italian_words_fountain] [ID:CONV_FOUNTAIN_03]
+saxophonist: Dio ti protegga. [ID:CONV_FOUNTAIN_04]
+=> END

@@ -4,7 +4,7 @@ extends GutTest
 
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
-	&"sprint", &"crouch", &"interact", &"toggle_watch", &"rewind", &"pause",
+	&"sprint", &"crouch", &"interact", &"interact_alt", &"toggle_watch", &"toggle_notebook", &"rewind", &"pause",
 	&"debug_console", &"debug_overlay",
 ]
 

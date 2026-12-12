@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://7u3b13fedjc8"
+path="res://.godot/imported/guest_marquise.dialogue-0641d50ebd83b75d584ea2facf721246.tres"
+
+[deps]
+
+source_file="res://characters/guest_marquise/guest_marquise.dialogue"
+dest_files=["res://.godot/imported/guest_marquise.dialogue-0641d50ebd83b75d584ea2facf721246.tres"]
+
+[params]
+
+defaults=true

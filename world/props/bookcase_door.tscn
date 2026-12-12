@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/interaction/door.gd" id="1_door"]
+[ext_resource type="Material" path="res://world/materials/wood_dark.tres" id="2_wood"]
+[ext_resource type="Material" path="res://world/materials/fabric_red.tres" id="3_books"]
+[ext_resource type="Material" path="res://world/materials/fabric_green.tres" id="4_books_green"]
+[ext_resource type="Script" path="res://systems/interaction/interactable.gd" id="5_interactable"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_back"]
+material = ExtResource("2_wood")
+size = Vector3(1.04, 2.22, 0.19)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shelf"]
+material = ExtResource("2_wood")
+size = Vector3(0.96, 0.04, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_books_red"]
+material = ExtResource("3_books")
+size = Vector3(0.86, 0.3, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_books_green"]
+material = ExtResource("4_books_green")
+size = Vector3(0.8, 0.26, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_panel"]
+size = Vector3(1, 2.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interaction"]
+size = Vector3(0.95, 2.1, 0.9)
+
+[node name="BookcaseDoor" type="Node3D"]
+script = ExtResource("1_door")
+opens_for_npcs = false
+swing_direction = -1.0
+
+[node name="Hinge" type="Node3D" parent="."]
+position = Vector3(-0.5, 0, 0)
+
+[node name="Panel" type="AnimatableBody3D" parent="Hinge"]
+position = Vector3(0.5, 1.1, 0)
+collision_layer = 32
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Back" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0, 0.01, 0.01)
+mesh = SubResource("BoxMesh_back")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0, -0.7, 0.2)
+mesh = SubResource("BoxMesh_shelf")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0, -0.15, 0.2)
+mesh = SubResource("BoxMesh_shelf")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0, 0.4, 0.2)
+mesh = SubResource("BoxMesh_shelf")
+
+[node name="Books1" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0, -0.53, 0.18)
+mesh = SubResource("BoxMesh_books_red")
+
+[node name="Books2" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0.04, 0.0, 0.18)
+mesh = SubResource("BoxMesh_books_green")
+
+[node name="Books3" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(-0.03, 0.57, 0.18)
+mesh = SubResource("BoxMesh_books_red")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel"]
+position = Vector3(0, 0, 0.11)
+shape = SubResource("BoxShape3D_panel")
+
+[node name="Interactable" type="Area3D" parent="Hinge/Panel"]
+script = ExtResource("5_interactable")
+action_key = "ACTION_OPEN"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel/Interactable"]
+shape = SubResource("BoxShape3D_interaction")

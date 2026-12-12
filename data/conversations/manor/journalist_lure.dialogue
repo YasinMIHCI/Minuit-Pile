@@ -1,0 +1,5 @@
+~ start
+photographer: Mademoiselle Arnaud ? Victor Lanier. Je travaille avec monsieur Lacombe, on m'a parlé de votre dossier. [ID:CONV_LURE_01]
+journalist: Qui vous a… Parlez moins fort. [ID:CONV_LURE_02]
+photographer: Pas ici. Suivez-moi à la [b]chambre noire[/b], discrètement. Personne n'y entre jamais. [#memory=journalist_lured] [ID:CONV_LURE_03]
+=> END

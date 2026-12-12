@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+memory_id = &"revolver_in_clock"
+title_key = "MEM_REVOLVER_IN_CLOCK_TITLE"
+text_key = "MEM_REVOLVER_IN_CLOCK_TEXT"
+category = 1
+characters = Array[StringName]([&"singer"])
+room = "hall"
+minute = -1
+resolves = Array[StringName]([])

@@ -1,9 +1,8 @@
 class_name Spot
 extends Marker3D
 ## Point de passage nommé, par exemple « salon.fauteuil_2 ».
-## Les emplois du temps viseront des spots, jamais des coordonnées (étape 2.1).
-## Pour l'instant ils servent à la commande de debug « tp ».
-## La flèche -Z du marqueur indique la direction du regard.
+## Les emplois du temps visent des spots, jamais des coordonnées : on peut déplacer un meuble
+## sans rien casser. La flèche -Z du marqueur indique la direction du regard.
 
 const GROUP: StringName = &"spots"
 
@@ -39,3 +38,24 @@ static func get_all_ids(tree: SceneTree) -> PackedStringArray:
 		if spot != null:
 			ids.append(String(spot.spot_id))
 	return ids
+
+
+## Vrai si le spot correspond à la recherche : identifiant exact, ou pièce (« salon »).
+static func matches(spot_id: StringName, query: String) -> bool:
+	var id := String(spot_id)
+	return not query.is_empty() and (id == query or id.begins_with(query + "."))
+
+
+## La pièce d'un spot : « salon » pour « salon.fauteuil_2 ».
+static func get_room(spot_id: StringName) -> String:
+	return String(spot_id).get_slice(".", 0)
+
+
+## Tous les spots de la scène, rangés par identifiant.
+static func get_all(tree: SceneTree) -> Dictionary[StringName, Spot]:
+	var result: Dictionary[StringName, Spot] = {}
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		var spot := node as Spot
+		if spot != null:
+			result[spot.spot_id] = spot
+	return result

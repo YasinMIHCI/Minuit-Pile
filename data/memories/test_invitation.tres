@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+memory_id = &"test_invitation"
+title_key = "MEM_TEST_INVITATION_TITLE"
+text_key = "MEM_TEST_INVITATION_TEXT"
+category = 1
+characters = Array[StringName]([&"test_host"])
+room = "salon"
+minute = 0
+resolves = Array[StringName]([])

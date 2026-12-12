@@ -10,7 +10,7 @@ Chaque étape est prévue pour **un prompt**, parfois deux. Pour lancer la suiva
 
 S'il faut trancher une question de design en chemin, Claude pose la question avant d'avancer.
 
-**Étape en cours : 2.1**
+**Étape en cours : 6.7** (playtest avec 2 ou 3 personnes : c'est toi qui l'organises, mode d'emploi dans `docs/tranche_verticale.md` §7). Ensuite, le jalon E décide du lancement de la phase 7.
 
 ---
 
@@ -38,41 +38,43 @@ S'il faut trancher une question de design en chemin, Claude pose la question ava
 **Jalon A : une boucle vide mais jouable.** Atteint le 2026-12-09.
 
 ## Phase 2 : Un monde qui vit sans toi
-- [ ] **2.1 Spots et emplois du temps.** Un personnage provisoire (une capsule) va de pièce en pièce selon son programme.
-- [ ] **2.2 Simulation hors de vue**, attente et saut dans le temps cohérents.
+- [x] **2.1 Spots et emplois du temps.** Un personnage provisoire (une capsule) va de pièce en pièce selon son programme.
+- [x] **2.2 Simulation hors de vue**, attente et saut dans le temps cohérents.
   - *Vérifier* : on saute à 15h et le personnage est au bon endroit.
-- [ ] **2.3 Événements du monde, drapeaux et variantes.** Premier exemple : le verre renversé qui change un emploi du temps.
-- [ ] **2.4 Interruptions.** Le joueur retient un personnage, et chaque événement est reporté ou annulé selon sa règle.
-- [ ] **2.5 Tests automatiques.** Une journée complète simulée en quelques secondes.
-- [ ] **2.6 Outil de chronologie (diagramme de Gantt)** dans l'éditeur.
+- [x] **2.3 Événements du monde, drapeaux et variantes.** Premier exemple : le verre renversé qui change un emploi du temps.
+- [x] **2.4 Interruptions.** Le joueur retient un personnage, et chaque événement est reporté ou annulé selon sa règle.
+- [x] **2.5 Tests automatiques.** Une journée complète simulée en quelques secondes.
+- [x] **2.6 Outil de chronologie (diagramme de Gantt)** dans l'éditeur.
 
-**Jalon B : trois personnages provisoires vivent leur journée de 9h à minuit.**
+**Jalon B : trois personnages provisoires vivent leur journée de 9h à minuit.** Atteint le 2026-12-09.
 
 ## Phase 3 : Enquêter
-- [ ] **3.1 Dialogues à choix** (Dialogue Manager) avec une interface aux couleurs des années 30.
-- [ ] **3.2 Conversations écoutables** : son 3D, sous-titres, arrivée en cours de conversation, écoute derrière une porte.
-- [ ] **3.3 Souvenirs** : définitions, apprentissage, note manuscrite à l'écran.
-- [ ] **3.4 Carnet du détective** (Personnes / Lieux et heures / Mystères), rempli automatiquement.
-- [ ] **3.5 Souvenirs comme sujets de dialogue** (« Parler de… »).
-- [ ] **3.6 Actions qui changent la journée** (prendre, voler, renverser, verrouiller, enfermer) et petite poche d'objets.
-- [ ] **3.7 Zones privées, couverture grillée (fin de boucle) et passages secrets**, en version simple.
-- [ ] **3.8 Traductions FR/EN** branchées, avec choix de la langue dans les options.
+- [x] **3.1 Dialogues à choix** (Dialogue Manager) avec une interface aux couleurs des années 30.
+- [x] **3.2 Conversations écoutables** : son 3D, sous-titres, arrivée en cours de conversation, écoute derrière une porte.
+- [x] **3.3 Souvenirs** : définitions, apprentissage, note manuscrite à l'écran.
+- [x] **3.4 Carnet du détective** (Personnes / Lieux et heures / Mystères), rempli automatiquement.
+- [x] **3.5 Souvenirs comme sujets de dialogue** (« Parler de… »).
+- [x] **3.6 Actions qui changent la journée** (prendre, voler, renverser, verrouiller, enfermer) et petite poche d'objets.
+- [x] **3.7 Zones privées, couverture grillée (fin de boucle) et passages secrets**, en version simple.
+- [x] **3.8 Traductions FR/EN** branchées, avec choix de la langue dans les options.
 
-**Jalon C : tous les systèmes du jeu existent.**
+**Jalon C : tous les systèmes du jeu existent.** Atteint le 2026-12-10.
 
 ## Phase 4 : Identité visuelle
-- [ ] **4.1 Shader de contours encrés et cel-shading**, testés sur la maquette en blocs.
-- [ ] **4.2 Premier asset complet.** Un meuble et un personnage générés par IA, nettoyés dans Blender, intégrés dans Godot avec le style. Rédaction de `docs/pipeline_assets.md`.
-- [ ] **4.3 Interface Art déco** : polices, carnet, montre.
+- [x] **4.1 Shader de contours encrés et cel-shading**, testés sur la maquette en blocs.
+- [x] **4.2 Premier asset complet.** Un meuble et un personnage générés par IA, nettoyés dans Blender, intégrés dans Godot avec le style. Rédaction de `docs/pipeline_assets.md`.
+- [x] **4.3 Interface Art déco** : polices, carnet, montre.
 
-**Jalon D : le style visuel est validé.**
+**Jalon D : le style visuel est validé.** Atteint le 2026-12-11 (validé « pour l'instant » : on l'améliorera plus tard ; le personnage vient d'une bibliothèque CC0, Quaternius, et le fauteuil d'un script Blender, pas encore d'asset généré par IA).
 
 ## Phase 5 : Écrire le mystère
 Cette phase peut se faire **à tout moment, en parallèle des phases 1 à 4**. Elle doit être finie avant la phase 6.
-- [ ] **5.1 Le cœur du mystère** : qui tue, pourquoi, comment, l'annonce de minuit, le personnage qui se souvient, les fins. Claude propose, tu choisis.
-- [ ] **5.2 Bible des personnages** : les 10 principaux et les figurants.
-- [ ] **5.3 Chronologie complète** : tableau de 9h à minuit pour tous les personnages.
-- [ ] **5.4 Graphe des indices** : chaque information cruciale doit être accessible par plusieurs chemins.
+- [x] **5.1 Le cœur du mystère** : qui tue, pourquoi, comment, l'annonce de minuit, le personnage qui se souvient, les fins. Claude propose, tu choisis. Fait le 2026-12-11 : `docs/mystere.md`.
+- [x] **5.2 Bible des personnages** : les 10 principaux et les figurants. Fait le 2026-12-11 : `docs/personnages.md`.
+- [x] **5.3 Chronologie complète** : tableau de 9h à minuit pour tous les personnages. Fait le 2026-12-11 : `docs/chronologie.md`.
+- [x] **5.4 Graphe des indices** : chaque information cruciale doit être accessible par plusieurs chemins. Fait le 2026-12-11 : `docs/indices.md` (avec une proposition de contenu pour la tranche verticale).
+
+**Phase 5 finie le 2026-12-11.** Les noms, horaires et indices sont des propositions de Claude, à relire.
 
 ## Phase 6 : Tranche verticale (un petit morceau du jeu, fini)
 Le contenu :
@@ -83,23 +85,58 @@ Le contenu :
 - l'agent infiltré et l'intro en taxi.
 
 Les étapes :
-- [ ] **6.1 Maquette en blocs du rez-de-chaussée complet**, sur un plan validé ensemble.
-- [ ] **6.2 Personnages de la tranche** : emplois du temps, conversations, dialogues.
-- [ ] **6.3 Intro en taxi** (première boucle uniquement).
-- [ ] **6.4 Séquence de minuit** (panique) et effet visuel de la montre.
-- [ ] **6.5 Première rencontre avec l'agent infiltré.**
-- [ ] **6.6 Playtest** avec 2 ou 3 personnes qui ne connaissent pas l'histoire, puis corrections.
+- [x] **6.1 Maquette en blocs du rez-de-chaussée complet**, sur un plan validé ensemble.
+- [x] **6.2 Personnages de la tranche** : emplois du temps, conversations, dialogues.
+- [x] **6.3 Intro en taxi** (première boucle uniquement).
+- [x] **6.4 Séquence de minuit** (panique) et effet visuel de la montre.
+- [x] **6.5 Première rencontre avec l'agent infiltré.** En boucle 1, Victor attend au milieu de l'allée et t'aborde à 6 m ; dès la boucle 2, il t'attend à la grille.
+- [x] **6.6 Parties de test automatiques, puis corrections.** Neuf parties jouées par le code comme un joueur (`tests/test_slice_playthrough.gd`), la solution complète jouée dans une vraie fenêtre, et le document de la tranche : `docs/tranche_verticale.md`.
+- [x] **6.6 bis Victor, l'ennemi caché** (demande de l'utilisateur, 12 décembre). Il revit la soirée sans le dire, ne sait que ce qu'il a vu ou ce qu'on lui a dit, et se trahit par des erreurs (`docs/mystere.md` §5). Dans la tranche : la montre réclamée dès la boucle 2, ce qu'on lui redit, le téléphone, les papiers brûlés, Simone tuée sans qu'on lui ait rien dit, la déduction « Victor se souvient ». Cinq parties de test en plus.
+- [ ] **6.7 Playtest** avec 2 ou 3 personnes qui ne connaissent pas l'histoire, puis corrections.
+  - C'est toi qui organises les parties (mode d'emploi : `docs/tranche_verticale.md` §7). Claude fait ensuite les corrections.
 
 **Jalon E : la tranche verticale est amusante.** On décide alors de lancer la production complète, ou de corriger d'abord le cœur du jeu.
 
 ## Phase 7 : Production complète
-- Le manoir entier : 2 étages, la cave, 2 passages secrets.
-- 10 personnages principaux et 20 figurants.
-- La journée complète de 9h à minuit, toutes les fins.
-- Les assets définitifs, l'audio et la musique.
-- Menus, options, accessibilité, traduction anglaise complète.
+Tout le jeu : la journée de 9h à minuit et quart, dans le manoir entier, avec les 10 personnages principaux, les figurants et toutes les fins. On garde la méthode de la tranche : d'abord en blocs et en capsules, vérifié de bout en bout par des tests, puis l'habillage.
 
-*Cette phase sera découpée en étapes détaillées à la fin de la phase 6.*
+Cette phase est longue : certaines étapes prendront plus d'un prompt (Claude les enchaîne et te dit quand vérifier). Les étapes de l'habillage (7.11 à 7.15) peuvent avancer en parallèle de celles de l'histoire (7.4 à 7.10), comme la phase 5. Les corrections du playtest (6.7) peuvent ajouter ou changer des étapes ici.
+
+### Le manoir entier
+- [ ] **7.1 Plan complet du manoir**, validé ensemble : l'étage (chambres des invités, appartements et bureau du maître avec son coffre, salles de bains, débarras), la cave (cave à vin, chaufferie, réserves), le grand escalier et l'escalier de service, le petit grenier s'il sert l'histoire. Les spots de `docs/chronologie.md` placés sur le plan.
+  - *Vérifier* : une image du plan de chaque niveau, et l'outil Chronologie trouve tous les spots.
+- [ ] **7.2 Maquette en blocs de l'étage et de la cave** : escaliers praticables, zone de marche sur plusieurs niveaux, portes et clés.
+  - *Vérifier* : tu montes et descends partout ; un personnage va tout seul de la cave à l'étage.
+- [ ] **7.3 Les 2 passages secrets** (bibliothèque ↔ bureau du maître, cave ↔ office) et les zones privées de l'étage (chambres, bureau).
+  - *Vérifier* : un passage n'apparaît qu'une fois qu'on connaît son existence.
+
+### Toute la journée, tous les personnages
+- [ ] **7.4 Les 5 principaux qui manquent** : Hélène et Julien Vasseur, le député Mérindol, le banquier Tessier, le comte Ricardi. Fiches, dialogues FR/EN, emplois du temps du soir.
+- [ ] **7.5 La journée de 9h à 18h** pour tous les personnages : l'arrivée en taxi à 9h, les emplois du temps, les événements et les conversations de `docs/chronologie.md`.
+  - *Vérifier* : l'outil Chronologie montre la journée entière sans trou ni chevauchement.
+- [ ] **7.6 Les 20 figurants** (`docs/chronologie.md` §6) : domestiques, musiciens, invités secondaires, avec des comportements simples (servir, jouer, danser, bavarder en groupe), et assez légers pour garder le jeu fluide.
+- [ ] **7.7 La couche 3 : le complot et le traître.** Les indices et documents de `docs/indices.md` (les Horlogers, le chef et le traître, le registre du banquier, le disque de secours, les armes et les explosifs de la cave), et les autres victimes possibles (`docs/mystere.md` §10).
+- [ ] **7.8 Le photographe complet** : l'ennemi caché sur toute la journée (`docs/mystere.md` §5) : ses écarts d'une boucle à l'autre, tout ce qu'il fait de ce que tu lui dis, ce qu'il fait quand il se sait découvert, et son marché.
+- [ ] **7.9 Toutes les fins** (`docs/mystere.md` §11) : la journée définitive, le choix de la fin à 0h15, les épilogues, « revenir à la dernière boucle ».
+- [ ] **7.10 Vérification de toute l'histoire** : la journée complète simulée par les tests, une partie automatique par fin, chasse aux incohérences.
+  - *Vérifier* : tous les tests passent ; chaque fin s'atteint par le chemin écrit dans `docs/indices.md`.
+
+**Jalon F : tout le jeu se joue de 9h à 0h15, en blocs et en capsules, avec toutes les fins.** On refait un playtest avec de nouvelles personnes.
+
+### L'habillage
+- [ ] **7.11 Les vrais personnages** : un squelette commun, une tenue et une tête par personnage (bibliothèques libres de droits ou IA), les animations partagées (marcher, s'asseoir, parler, servir, danser, paniquer, tomber).
+- [ ] **7.12 Le vrai manoir** : murs, moulures, sols, portes et fenêtres Art déco, meubles, et un modèle pour chaque objet-indice.
+- [ ] **7.13 La lumière de la journée** : le soleil de 9h à la nuit, une palette par moment (matin clair et froid, après-midi doré, nuit bleutée avec lampes chaudes), et peut-être des trames dans les ombres (à décider).
+- [ ] **7.14 Le son** : ambiance de chaque pièce, bruitages (pas, portes, verres), brouhaha de foule en 3D, la grande horloge, la radio.
+- [ ] **7.15 La musique** jouée dans le monde : jazz et swing de l'orchestre, gramophone, radio (libres de droits).
+
+### Menus, confort, langues
+- [ ] **7.16 Écran titre et menus** : Nouvelle partie, Continuer, Options, Crédits, Quitter ; menu pause complet ; confirmation avant d'effacer une partie.
+- [ ] **7.17 Options** : volumes, image (plein écran, résolution, qualité), souris (sensibilité, inverser), touches modifiables, secousse de l'image oui/non, vitesse du texte.
+- [ ] **7.18 Accessibilité** : taille et fond des sous-titres, couleurs lisibles par les daltoniens, mouvements réduits, viseur plus visible, indication de la direction des voix.
+- [ ] **7.19 Traduction anglaise complète** : relecture de tous les textes, vérification automatique (aucun texte sans traduction, longueurs qui tiennent à l'écran).
+
+**Jalon G : le jeu complet est beau, réglable et traduit.** On passe à la finition.
 
 ## Phase 8 : Finition et sortie
 - Optimisation et tests avec plus de joueurs.

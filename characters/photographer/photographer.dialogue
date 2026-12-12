@@ -1,0 +1,205 @@
+~ start
+photographer: Pas trop près, on pourrait nous voir ensemble. Qu'est-ce qu'il y a ? [ID:VICTOR_GREETING]
+=> menu
+
+~ menu
+photographer: Je t'écoute. [ID:VICTOR_MENU]
+- Revoir la mission [ID:VICTOR_ASK_MISSION]
+	do learn("mission_briefing")
+	photographer: Vasseur vivant jusqu'à minuit et quart, la fin de l'émission. Il parle à la radio à minuit. La chevalière, on n'y touche pas. C'est tout. [ID:VICTOR_MISSION]
+	=> menu
+- Lui demander ce qu'il photographie [ID:VICTOR_ASK_PHOTOS]
+	photographer: Les invités, les sourires, les toasts. Et les visages qu'on ne devrait pas voir ensemble. [ID:VICTOR_PHOTOS]
+	=> menu
+- Lui prêter ta montre [if loop() >= 2 /] [ID:VICTOR_ASK_LEND]
+	photographer: Pour que je la règle sur la mienne ? Bonne idée. Donne, ce ne sera pas long. [ID:VICTOR_LEND_01]
+	- Lui donner la montre [ID:VICTOR_ASK_LEND_YES]
+		=> give_watch
+	- Se raviser [ID:VICTOR_ASK_LEND_NO]
+		photographer: Comme tu veux. Mais elle retarde, je te préviens. [ID:VICTOR_LEND_NO]
+		=> menu
+- Parler de… [#topics] [ID:VICTOR_ASK_TOPICS]
+	=> menu
+- Prendre congé [ID:VICTOR_ASK_LEAVE]
+	photographer: Ouvre l'œil. [ID:VICTOR_LEAVE]
+=> END
+
+~ briefing
+photographer: Lacombe ! Te voilà enfin. Victor Lanier, photographe de la soirée… pour tout le monde sauf toi. [ID:VICTOR_BRIEF_01]
+do learn("mission_briefing")
+do learn("midnight_broadcast")
+photographer: La mission. Garder Vasseur en vie jusqu'à [b]minuit et quart[/b]. À minuit, il parle en direct à la radio, depuis la salle de bal. À minuit et quart, l'émission est finie : ce qui est dit est dit. [ID:VICTOR_BRIEF_02]
+photographer: La chevalière que tu lui as remise hier, c'est notre balise. Elle est reliée à ta montre, et j'ai la jumelle de la tienne. [b]N'y touche pas[/b]. [ID:VICTOR_BRIEF_03]
+photographer: Moi, je reste derrière mon appareil. Toi, tu circules, tu écoutes. On se retrouve si ça chauffe. [ID:VICTOR_BRIEF_04]
+if loop() >= 2
+	=> watch_request
+=> END
+
+# Dès la boucle 2, il veut ta montre. Il ne dit pas pourquoi : il cache qu'il revit la soirée.
+~ watch_request
+do learn("photographer_wants_watch")
+photographer: Au fait, fais voir ta montre… Elle retarde. Prête-la-moi une minute, je la règle sur la mienne. Ce soir, on doit être à la seconde près. [ID:VICTOR_WATCH_01]
+- Lui donner la montre [ID:VICTOR_WATCH_GIVE]
+	=> give_watch
+- Garder ta montre [ID:VICTOR_WATCH_KEEP]
+	photographer: Comme tu veux. Mais elle retarde de deux bonnes minutes, je te préviens. [ID:VICTOR_WATCH_NO]
+=> END
+
+~ give_watch
+photographer: Voilà. Merci, Lacombe. Vraiment. [ID:VICTOR_LEND_02]
+do ending("minuit_pile")
+=> END
+
+# Ce qu'on lui dit, il ne l'oublie jamais (souvenirs told_photographer_…). On peut le lui redire :
+#   - déjà dit dans cette boucle (drapeau photographer.told_…) : il le fait remarquer ;
+#   - dit dans une autre boucle seulement : il fait mine de l'apprendre… et parfois se trahit.
+
+~ topic_dossier_handover
+if flag("photographer.told_dossier")
+	=> dossier_again
+do learn("told_photographer_dossier")
+do set_flag("photographer.told_dossier")
+photographer: Vasseur a confié des preuves à la journaliste ? Bien. Très bien. Je garderai un œil sur elle. [ID:VICTOR_TOPIC_DOSSIER]
+=> menu
+
+~ topic_dossier_in_hatbox
+if flag("photographer.told_dossier")
+	=> dossier_again
+do learn("told_photographer_dossier")
+do set_flag("photographer.told_dossier")
+photographer: Dans un carton à chapeau ? Ces journalistes… Je m'en occupe, ne t'en fais pas. [ID:VICTOR_TOPIC_HATBOX]
+=> menu
+
+~ dossier_again
+photographer: Le dossier de la journaliste ? Tu me l'as déjà dit, Lacombe. Je n'oublie rien. [ID:VICTOR_AGAIN_DOSSIER]
+=> menu
+
+~ topic_revolver_in_clock
+if flag("photographer.told_singer")
+	=> singer_again
+if knows("told_photographer_singer")
+	=> singer_slip
+do learn("told_photographer_singer")
+do set_flag("photographer.told_singer")
+photographer: Un revolver dans l'horloge du hall ? Je le prendrai avant qu'on s'en serve. Compte sur moi. [ID:VICTOR_TOPIC_REVOLVER]
+=> menu
+
+~ topic_singer_plan
+if flag("photographer.told_singer")
+	=> singer_again
+if knows("told_photographer_singer")
+	=> singer_slip
+do learn("told_photographer_singer")
+do set_flag("photographer.told_singer")
+photographer: La chanteuse, depuis la galerie… Je récupérerai cette arme avant elle. Toi, surveille Vasseur. [ID:VICTOR_TOPIC_SINGER]
+=> menu
+
+~ topic_singer_took_revolver
+if flag("photographer.told_singer")
+	=> singer_again
+if knows("told_photographer_singer")
+	=> singer_slip
+do learn("told_photographer_singer")
+do set_flag("photographer.told_singer")
+photographer: Elle a repris quelque chose dans l'horloge ? La prochaine fois, je passerai avant elle. [ID:VICTOR_TOPIC_SINGER_TOOK]
+=> menu
+
+~ singer_again
+photographer: La chanteuse et son revolver, oui, tu me l'as dit. J'irai le prendre, compte sur moi. [ID:VICTOR_AGAIN_SINGER]
+=> menu
+
+~ singer_slip
+do set_flag("photographer.told_singer")
+do learn("photographer_slip")
+photographer: Lucie Belle ? Pendant mon flash, alors. C'est toujours pendant le flash… [ID:VICTOR_SLIP_SINGER_01]
+photographer: … que les gens font des bêtises, je veux dire : tout le monde regarde la lumière. Bien vu, Lacombe. Je prendrai cette arme avant elle. [ID:VICTOR_SLIP_SINGER_02]
+=> menu
+
+~ topic_shot_from_gallery
+if flag("photographer.told_shot")
+	photographer: La galerie, oui, tu me l'as dit. J'ai l'œil dessus. [ID:VICTOR_AGAIN_SHOT]
+	=> menu
+do set_flag("photographer.told_shot")
+do learn("photographer_slip")
+photographer: Depuis la galerie, oui. Il est tombé en arrière, contre le pupitre, et… [ID:VICTOR_SLIP_SHOT_01]
+photographer: … Enfin, c'est comme ça que je l'imagine. Un coup de feu, à minuit ? Qui t'a raconté une chose pareille ? [ID:VICTOR_SLIP_SHOT_02]
+=> menu
+
+~ topic_ring_pricked
+if flag("photographer.told_needle")
+	=> needle_again
+if knows("told_photographer_needle")
+	=> needle_slip
+do learn("told_photographer_needle")
+do set_flag("photographer.told_needle")
+photographer: Il s'est piqué ? Une griffe mal limée, sans doute. La bague a été contrôlée au laboratoire, je l'ai vue moi-même. [ID:VICTOR_TOPIC_PRICKED]
+=> menu
+
+~ topic_ring_needle
+if flag("photographer.told_needle")
+	=> needle_again
+if knows("told_photographer_needle")
+	=> needle_slip
+do learn("told_photographer_needle")
+do set_flag("photographer.told_needle")
+photographer: Une aiguille ? Impossible. Le laboratoire l'a contrôlée devant moi. [ID:VICTOR_TOPIC_NEEDLE_01]
+if loop() >= 2
+	photographer: Mais si tu veux en avoir le cœur net, prête-moi ta montre. Je la déverrouille, je vérifie, et c'est réglé. [ID:VICTOR_TOPIC_NEEDLE_02]
+else
+	photographer: Et surtout, n'y touche pas : si la balise s'affole, toute la mission est fichue. [ID:VICTOR_TOPIC_NEEDLE_03]
+=> menu
+
+~ needle_again
+photographer: La bague, encore ? Tu me l'as déjà dit, et je te répète qu'elle a été contrôlée. [ID:VICTOR_AGAIN_NEEDLE]
+=> menu
+
+~ needle_slip
+do set_flag("photographer.told_needle")
+do learn("photographer_slip")
+photographer: Une aiguille ? Tu me l'as déjà dit, Lacombe. [ID:VICTOR_SLIP_NEEDLE_01]
+photographer: … Ah non ? Alors c'est que j'y pense trop. Cette bague a été contrôlée au laboratoire, je te dis. N'y touche pas. [ID:VICTOR_SLIP_NEEDLE_02]
+=> menu
+
+~ topic_poison_digitalis
+photographer: De la digitaline ? Pour mes bains de développement. Rien de plus. [ID:VICTOR_TOPIC_DIGITALIS]
+=> menu
+
+~ topic_ring_from_photographer
+photographer: La chevalière ? C'est notre balise. Elle est verrouillée sur son pouls : ne la touche surtout pas. [ID:VICTOR_TOPIC_RING_01]
+if loop() >= 2
+	do learn("ring_unlock_method")
+	photographer: Seule ta montre peut l'ouvrir : deux pressions sur le poussoir, tout près de la bague. Mais ne fais pas ça seul, tu risquerais de tout fiche en l'air. Prête-la-moi, je m'en charge. [ID:VICTOR_TOPIC_RING_02]
+=> menu
+
+~ topic_photographer_wants_watch
+photographer: Elle ne retarde pas ? Alors c'est la mienne qui avance. Raison de plus pour les régler ensemble. [ID:VICTOR_TOPIC_WATCH]
+=> menu
+
+~ topic_photographer_phone
+photographer: Tu écoutes aux portes, maintenant ? C'était Paris. Le patron voulait savoir si tout était calme. « À minuit pile », c'est l'heure du discours, Lacombe. [ID:VICTOR_TOPIC_PHONE]
+=> menu
+
+~ topic_photographer_phone_lucia
+photographer: L'Italienne ? J'ai dit ça, moi ? Tu as dû mal entendre, cette ligne grésille comme une friture. [ID:VICTOR_TOPIC_PHONE_LUCIA]
+=> menu
+
+~ topic_photographer_burning
+photographer: Des négatifs ratés et des brouillons. Tu voulais que je les encadre ? [ID:VICTOR_TOPIC_BURNING]
+=> menu
+
+~ topic_photographer_remembers
+photographer: Me souvenir ? De quoi ? Du champagne de la dernière fois ? [ID:VICTOR_TOPIC_REMEMBERS]
+photographer: Tu travailles trop, Lacombe. Garde l'œil ouvert, mais pas au point de voir double. [ID:VICTOR_TOPIC_REMEMBERS_02]
+=> menu
+
+~ topic_person_singer
+photographer: Lucie Belle ? Méfie-toi d'elle. Les Italiens qui chantent en France ne chantent pas que des chansons. [ID:VICTOR_TOPIC_SINGER_PERSON]
+=> menu
+
+~ topic_horlogers_exist
+photographer: Les Horlogers… Oui, ils existent. Et ils seront nombreux ce soir. Raison de plus pour tout me dire. [ID:VICTOR_TOPIC_HORLOGERS]
+=> menu
+
+~ topic_hourglass_pin
+photographer: Une épingle ? Un souvenir de famille. Mon grand-père était horloger. [ID:VICTOR_TOPIC_PIN]
+=> menu

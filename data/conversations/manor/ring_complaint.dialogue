@@ -1,0 +1,5 @@
+~ start
+master: Aïe ! Cette [b]bague me pique[/b]… [#memory=ring_pricked, #duration=1.4] [ID:CONV_RING_01]
+butler: Monsieur saigne. Je vais chercher de quoi le soigner. [#duration=1.6] [ID:CONV_RING_02]
+master: Laissez, Bastide. Une griffe mal limée. [#duration=1.4] [ID:CONV_RING_03]
+=> END

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+memory_id = &"backup_disc"
+title_key = "MEM_BACKUP_DISC_TITLE"
+text_key = "MEM_BACKUP_DISC_TEXT"
+category = 1
+characters = Array[StringName]([&"master", &"technician"])
+room = "salle_de_bal"
+minute = 902
+resolves = Array[StringName]([&"backup_disc_case"])

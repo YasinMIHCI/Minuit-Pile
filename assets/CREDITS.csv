@@ -1,0 +1,8 @@
+path,title,author,source,license
+"assets/models/props/armchair_deco/armchair_deco.glb","Fauteuil club Art déco","Minuit Pile (script tools/blender/make_deco_armchair.py)","fait pour le projet","propriété du projet"
+"assets/models/characters/man_in_suit/man_in_suit.glb","Man in Suit","Quaternius","https://poly.pizza/m/mQnGoME1ez","CC0 1.0 (domaine public)"
+"assets/fonts/limelight/Limelight-Regular.ttf","Limelight","Sorkin Type Co (Eben Sorkin)","https://github.com/google/fonts/tree/main/ofl/limelight","SIL Open Font License 1.1 (OFL.txt)"
+"assets/fonts/josefin_sans/JosefinSans-Variable.ttf","Josefin Sans","The Josefin Sans Project Authors (Santiago Orozco)","https://github.com/google/fonts/tree/main/ofl/josefinsans","SIL Open Font License 1.1 (OFL.txt)"
+"assets/fonts/eb_garamond/EBGaramond-Variable.ttf","EB Garamond","The EB Garamond Project Authors (Georg Duffner, Octavio Pardo)","https://github.com/google/fonts/tree/main/ofl/ebgaramond","SIL Open Font License 1.1 (OFL.txt)"
+"assets/fonts/eb_garamond/EBGaramond-Italic-Variable.ttf","EB Garamond Italic","The EB Garamond Project Authors (Georg Duffner, Octavio Pardo)","https://github.com/google/fonts/tree/main/ofl/ebgaramond","SIL Open Font License 1.1 (OFL.txt)"
+"assets/fonts/caveat/Caveat-Variable.ttf","Caveat","The Caveat Project Authors (Impallari Type)","https://github.com/google/fonts/tree/main/ofl/caveat","SIL Open Font License 1.1 (OFL.txt)"

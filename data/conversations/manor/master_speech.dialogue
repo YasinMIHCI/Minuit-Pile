@@ -1,0 +1,4 @@
+~ start
+master: Mesdames, messieurs, chers auditeurs. Il est minuit, et j'ai soixante ans. [#duration=0.4, #range=24] [ID:CONV_SPEECH_01]
+master: Ce soir, je vais vous parler d'hommes que j'ai payés. Ils se font appeler les [b]Horlogers[/b]… [#duration=0.45, #range=24, #memory=master_turned] [ID:CONV_SPEECH_02]
+=> END
