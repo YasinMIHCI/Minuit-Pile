@@ -13,7 +13,7 @@ Le rez-de-chaussée des Aubiers, en blocs (scène `world/manor/manor.tscn`, cons
 - **dedans** : hall (grande horloge, vestiaire, téléphone), salon, salle à manger, fumoir, bibliothèque (secrétaire du maître), salle de bal (estrade, micro, régie de la radio, galerie en mezzanine), loge des artistes, serre, et l'aile de service (couloir de service, office, cuisine, chambre noire du photographe), garage ;
 - **dehors** : l'avenue, la grille, la cour d'honneur, la terrasse, le jardin (fontaine, kiosque, haies).
 
-Pas encore d'étage, de cave ni de passage secret dans le vrai manoir (les deux passages de test restent dans le manoir de test, `world/test_manor/`).
+Depuis l'étape 7.2 (phase 7), le manoir a aussi son étage et sa cave en blocs (plan : `docs/plan_complet.md`). Ils ne servent pas encore à l'histoire de la tranche : les portes du palier sont ouvertes, les chambres des invités, le bureau et la cave sont fermés à clé. Les deux passages secrets sont des ouvertures provisoires (leurs portes cachées viennent à l'étape 7.3).
 
 ### L'heure
 De **18h00 à 0h15**. Une heure de jeu dure 2 minutes : une soirée entière dure donc environ **13 minutes** sans s'asseoir. À partir de 23h59, le temps ralentit (une minute de jeu dure 13 secondes) pour qu'on suive les douze coups, le discours et la suite. On peut avancer plus vite en s'asseyant dans un fauteuil (attente par pas de 30 minutes).

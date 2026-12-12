@@ -10,7 +10,7 @@ Chaque étape est prévue pour **un prompt**, parfois deux. Pour lancer la suiva
 
 S'il faut trancher une question de design en chemin, Claude pose la question avant d'avancer.
 
-**Étape en cours : 6.7** (playtest avec 2 ou 3 personnes : c'est toi qui l'organises, mode d'emploi dans `docs/tranche_verticale.md` §7). Ensuite, le jalon E décide du lancement de la phase 7.
+**Étape en cours : 7.3** (les passages secrets et les zones privées de l'étage). Le playtest 6.7 est reporté (mode d'emploi dans `docs/tranche_verticale.md` §7) : tu as lancé la phase 7 sans l'attendre.
 
 ---
 
@@ -103,9 +103,9 @@ Tout le jeu : la journée de 9h à minuit et quart, dans le manoir entier, avec 
 Cette phase est longue : certaines étapes prendront plus d'un prompt (Claude les enchaîne et te dit quand vérifier). Les étapes de l'habillage (7.11 à 7.15) peuvent avancer en parallèle de celles de l'histoire (7.4 à 7.10), comme la phase 5. Les corrections du playtest (6.7) peuvent ajouter ou changer des étapes ici.
 
 ### Le manoir entier
-- [ ] **7.1 Plan complet du manoir**, validé ensemble : l'étage (chambres des invités, appartements et bureau du maître avec son coffre, salles de bains, débarras), la cave (cave à vin, chaufferie, réserves), le grand escalier et l'escalier de service, le petit grenier s'il sert l'histoire. Les spots de `docs/chronologie.md` placés sur le plan.
+- [x] **7.1 Plan complet du manoir** (fait le 2026-12-12, dessin **à valider** : `docs/plan_complet.md`), validé ensemble : l'étage (chambres des invités, appartements et bureau du maître avec son coffre, salles de bains, débarras), la cave (cave à vin, chaufferie, réserves), le grand escalier et l'escalier de service, le petit grenier s'il sert l'histoire. Les spots de `docs/chronologie.md` placés sur le plan.
   - *Vérifier* : une image du plan de chaque niveau, et l'outil Chronologie trouve tous les spots.
-- [ ] **7.2 Maquette en blocs de l'étage et de la cave** : escaliers praticables, zone de marche sur plusieurs niveaux, portes et clés.
+- [x] **7.2 Maquette en blocs de l'étage et de la cave** (fait le 2026-12-12) : escaliers praticables, zone de marche sur plusieurs niveaux, portes et clés.
   - *Vérifier* : tu montes et descends partout ; un personnage va tout seul de la cave à l'étage.
 - [ ] **7.3 Les 2 passages secrets** (bibliothèque ↔ bureau du maître, cave ↔ office) et les zones privées de l'étage (chambres, bureau).
   - *Vérifier* : un passage n'apparaît qu'une fois qu'on connaît son existence.

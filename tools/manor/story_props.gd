@@ -196,7 +196,7 @@ static func _photo_card(b: ManorBuilder) -> Node3D:
 	return root
 
 
-## Le tableau des clés de l'office : la loge et la chambre noire.
+## Le tableau des clés de l'office : la cave, la loge et la chambre noire.
 static func _key_board(b: ManorBuilder) -> Node3D:
 	var root := Node3D.new()
 	var board := Node3D.new()
@@ -207,8 +207,8 @@ static func _key_board(b: ManorBuilder) -> Node3D:
 	for i: int in 4:
 		b.add_box(board, "Label", Vector3(-0.22 + i * 0.147, 0.08, -0.018), Vector3(0.09, 0.03, 0.003), "paper")
 		b.add_cylinder(board, "Hook", Vector3(-0.22 + i * 0.147, 0.3, -0.03), 0.008, 0.008, 0.04, "brass", 6).rotation_degrees = Vector3(90, 0, 0)
-	var keys: Dictionary[String, Vector3] = {"LogeKey": Vector3(-0.073, 0.24, -0.035), "DarkroomKey": Vector3(0.073, 0.24, -0.035)}
-	var items: Dictionary[String, StringName] = {"LogeKey": &"loge_key", "DarkroomKey": &"darkroom_key"}
+	var keys: Dictionary[String, Vector3] = {"CellarKey": Vector3(-0.22, 0.24, -0.035), "LogeKey": Vector3(-0.073, 0.24, -0.035), "DarkroomKey": Vector3(0.073, 0.24, -0.035)}
+	var items: Dictionary[String, StringName] = {"CellarKey": &"cellar_key", "LogeKey": &"loge_key", "DarkroomKey": &"darkroom_key"}
 	var examine := _interactable(root, "KeyBoard", Vector3(0, 0.4, -0.06), Vector3(0.66, 0.16, 0.1), "ACTION_EXAMINE")
 	_behavior(examine, EXAMINABLE_SCRIPT, "Examinable", {
 		"title_key": "STORY_KEYS_TITLE",

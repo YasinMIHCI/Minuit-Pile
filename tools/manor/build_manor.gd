@@ -10,8 +10,8 @@ extends SceneTree
 
 const OUTPUT_SCENE: String = "res://world/manor/building.tscn"
 const OUTPUT_NAVIGATION: String = "res://world/manor/navigation_mesh.res"
-## La zone où l'on calcule la marche : le domaine, sans l'avenue (personne n'y marche).
-const NAVIGATION_AREA: AABB = AABB(Vector3(-47.0, -2.0, -77.0), Vector3(94.0, 14.0, 121.0))
+## La zone où l'on calcule la marche : le domaine, de la cave à l'étage, sans l'avenue (personne n'y marche).
+const NAVIGATION_AREA: AABB = AABB(Vector3(-47.0, -4.0, -77.0), Vector3(94.0, 16.0, 121.0))
 
 
 func _initialize() -> void:

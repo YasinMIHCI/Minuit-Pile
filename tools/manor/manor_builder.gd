@@ -96,6 +96,39 @@ static func rect_of(data: Dictionary) -> Rect2:
 	return Rect2(x0, z0, float(r[2]) - x0, float(r[3]) - z0)
 
 
+## Tous les rectangles d'une pièce : le principal, plus ceux de « more » (pièce en L, en T…).
+static func rects_of(data: Dictionary) -> Array[Rect2]:
+	var result: Array[Rect2] = [rect_of(data)]
+	for extra: Variant in data.get("more", []):
+		var r: Array = extra
+		result.append(Rect2(float(r[0]), float(r[1]), float(r[2]) - float(r[0]), float(r[3]) - float(r[1])))
+	return result
+
+
+## Les niveaux du plan (cave, rez-de-chaussée, étage) : les murs se calculent niveau par niveau.
+## Sans niveaux dans le plan, un seul niveau qui contient tout.
+func _levels() -> Array[Dictionary]:
+	var result := _list("levels")
+	if result.is_empty():
+		result.append({"id": "tout", "low": -1000.0, "high": 1000.0, "exterior": "down"})
+	return result
+
+
+## Vrai si la pièce (son sol et son plafond) occupe une partie de ce niveau.
+func _room_in_level(index: int, level: Dictionary) -> bool:
+	var low := maxf(_room_floor(index), float(level["low"]))
+	var high := minf(_room_floor(index) + _room_height(index), float(level["high"]))
+	return high - low > 0.05
+
+
+## Le niveau qui contient cette hauteur (le bas d'une ouverture, par exemple).
+func _level_at(y: float) -> Dictionary:
+	for level: Dictionary in _levels():
+		if y + 0.01 >= float(level["low"]) and y + 0.01 < float(level["high"]):
+			return level
+	return _levels()[0]
+
+
 ## Le niveau du sol d'une pièce ou d'une zone (« hall », « cour »…).
 func get_floor_of(room_id: String) -> float:
 	if _room_index.has(room_id):
@@ -299,7 +332,13 @@ func _build_ground() -> void:
 	var top := float(ground.get("top", -0.6))
 	var depth := 1.0
 	var body := _body("")
-	add_box(_group(""), "Ground", Vector3(rect.get_center().x, top - depth * 0.5, rect.get_center().y), Vector3(rect.size.x, depth, rect.size.y), String(ground.get("mat", "grass")), body)
+	# Le sol est troué au-dessus des pièces enterrées (la cave, sa descente).
+	var holes: Array[Rect2] = []
+	for room: Dictionary in _rooms:
+		if float(room.get("floor", 0.0)) < top - 0.5:
+			holes.append_array(rects_of(room))
+	for piece: Rect2 in subtract_rects(rect, holes):
+		add_box(_group(""), "Ground", Vector3(piece.get_center().x, top - depth * 0.5, piece.get_center().y), Vector3(piece.size.x, depth, piece.size.y), String(ground.get("mat", "grass")), body)
 	# Les surfaces (gravier, allées…) : juste au-dessus du sol, sans collision.
 	for surface: Dictionary in _list("surfaces"):
 		var area := rect_of(surface)
@@ -307,22 +346,56 @@ func _build_ground() -> void:
 		add_box(_group(String(surface.get("room", ""))), "Surface", Vector3(area.get_center().x, y, area.get_center().y), Vector3(area.size.x, 0.02, area.size.y), String(surface.get("mat", "gravel")))
 
 
+## Un rectangle moins des trous : une liste de rectangles qui ne se chevauchent pas.
+static func subtract_rects(rect: Rect2, holes: Array[Rect2]) -> Array[Rect2]:
+	var pieces: Array[Rect2] = [rect]
+	for hole: Rect2 in holes:
+		var next: Array[Rect2] = []
+		for piece: Rect2 in pieces:
+			var cut := piece.intersection(hole)
+			if cut.get_area() < 0.0001:
+				next.append(piece)
+				continue
+			# Jusqu'à quatre morceaux autour du trou : bandes nord et sud, puis ouest et est.
+			if cut.position.y > piece.position.y:
+				next.append(Rect2(piece.position.x, piece.position.y, piece.size.x, cut.position.y - piece.position.y))
+			if cut.end.y < piece.end.y:
+				next.append(Rect2(piece.position.x, cut.end.y, piece.size.x, piece.end.y - cut.end.y))
+			if cut.position.x > piece.position.x:
+				next.append(Rect2(piece.position.x, cut.position.y, cut.position.x - piece.position.x, cut.size.y))
+			if cut.end.x < piece.end.x:
+				next.append(Rect2(cut.end.x, cut.position.y, piece.end.x - cut.end.x, cut.size.y))
+		pieces = next
+	return pieces
+
+
 func _build_room_slabs() -> void:
 	var ground_top := float((_plan.get("ground", {}) as Dictionary).get("top", -0.6))
+	# L'étage : le plafond d'une pièce du rez-de-chaussée (4,3 → 4,4) et le plancher de la pièce
+	# du dessus (4,4 → 4,5) ne se touchent pas (pas deux faces au même endroit).
+	var upper := float(_plan.get("upper_floor", 1000.0))
 	for room: Dictionary in _rooms:
 		var room_id := String(room["id"])
-		var rect := rect_of(room)
 		var floor_y := float(room.get("floor", 0.0))
-		var bottom := minf(float(room.get("slab_bottom", ground_top)), floor_y - SLAB)
+		var bottom := floor_y - SLAB
+		if absf(floor_y - upper) < 0.01:
+			bottom = upper - SLAB * 0.5
+		elif floor_y > ground_top - 0.3:
+			bottom = minf(float(room.get("slab_bottom", ground_top)), floor_y - SLAB)
+		var top := floor_y + float(room.get("height", 4.5))
+		var ceiling_thickness := SLAB
+		if top < upper and top + SLAB > upper - SLAB * 0.5:
+			ceiling_thickness = upper - SLAB * 0.5 - top
 		var group := _group(room_id)
 		var body := _body(room_id)
-		var center := rect.get_center()
-		add_box(group, "Floor", Vector3(center.x, (floor_y + bottom) * 0.5, center.y), Vector3(rect.size.x, floor_y - bottom, rect.size.y), String(room.get("floor_mat", "parquet")), body)
 		var ceiling := String(room.get("ceiling_mat", "ceiling"))
-		if not ceiling.is_empty():
-			var top := floor_y + float(room.get("height", 4.5))
-			add_box(group, "Ceiling", Vector3(center.x, top + SLAB * 0.5, center.y), Vector3(rect.size.x, SLAB, rect.size.y), ceiling, body)
-			var roof := String(room.get("roof_mat", ""))
+		var roof := String(room.get("roof_mat", ""))
+		for rect: Rect2 in rects_of(room):
+			var center := rect.get_center()
+			add_box(group, "Floor", Vector3(center.x, (floor_y + bottom) * 0.5, center.y), Vector3(rect.size.x, floor_y - bottom, rect.size.y), String(room.get("floor_mat", "parquet")), body)
+			if ceiling.is_empty():
+				continue
+			add_box(group, "Ceiling", Vector3(center.x, top + ceiling_thickness * 0.5, center.y), Vector3(rect.size.x, ceiling_thickness, rect.size.y), ceiling, body)
 			if not roof.is_empty():
 				add_box(group, "Roof", Vector3(center.x, top + SLAB + 0.05, center.y), Vector3(rect.size.x + 0.6, 0.1, rect.size.y + 0.6), roof)
 	# Les zones extérieures surélevées (la terrasse) : un plateau plein.
@@ -347,26 +420,41 @@ class WallRun:
 	var end: float
 	var before: int
 	var after: int
+	var level: Dictionary  ## Le niveau du mur (cave, rez-de-chaussée, étage).
 	var holes: Array[Dictionary] = []
 
 
 func _build_walls() -> void:
+	var runs: Array[WallRun] = []
+	for level: Dictionary in _levels():
+		runs.append_array(_find_runs(level))
+	_attach_openings(runs)
+	for run: WallRun in runs:
+		_build_run(run)
+
+
+## Les frontières entre pièces d'un niveau (seules les pièces qui occupent ce niveau comptent).
+func _find_runs(level: Dictionary) -> Array[WallRun]:
 	var cells: Dictionary[Vector2i, int] = {}
 	var min_cell := Vector2i(1 << 20, 1 << 20)
 	var max_cell := Vector2i(-(1 << 20), -(1 << 20))
 	for index: int in _rooms.size():
-		var rect := rect_of(_rooms[index])
-		var c0 := Vector2i(roundi(rect.position.x / CELL), roundi(rect.position.y / CELL))
-		var c1 := Vector2i(roundi(rect.end.x / CELL), roundi(rect.end.y / CELL))
-		for ix: int in range(c0.x, c1.x):
-			for iz: int in range(c0.y, c1.y):
-				var cell := Vector2i(ix, iz)
-				if cells.has(cell):
-					warnings.append("Pièces superposées en %s : %s et %s" % [cell, _rooms[cells[cell]]["id"], _rooms[index]["id"]])
-				cells[cell] = index
-		min_cell = Vector2i(mini(min_cell.x, c0.x), mini(min_cell.y, c0.y))
-		max_cell = Vector2i(maxi(max_cell.x, c1.x), maxi(max_cell.y, c1.y))
+		if not _room_in_level(index, level):
+			continue
+		for rect: Rect2 in rects_of(_rooms[index]):
+			var c0 := Vector2i(roundi(rect.position.x / CELL), roundi(rect.position.y / CELL))
+			var c1 := Vector2i(roundi(rect.end.x / CELL), roundi(rect.end.y / CELL))
+			for ix: int in range(c0.x, c1.x):
+				for iz: int in range(c0.y, c1.y):
+					var cell := Vector2i(ix, iz)
+					if cells.has(cell) and cells[cell] != index:
+						warnings.append("Pièces superposées en %s (%s) : %s et %s" % [cell, level["id"], _rooms[cells[cell]]["id"], _rooms[index]["id"]])
+					cells[cell] = index
+			min_cell = Vector2i(mini(min_cell.x, c0.x), mini(min_cell.y, c0.y))
+			max_cell = Vector2i(maxi(max_cell.x, c1.x), maxi(max_cell.y, c1.y))
 	var runs: Array[WallRun] = []
+	if cells.is_empty():
+		return runs
 	# Frontières à x constant (entre la case ix-1 et la case ix).
 	for ix: int in range(min_cell.x, max_cell.x + 1):
 		var current: WallRun = null
@@ -386,6 +474,7 @@ func _build_walls() -> void:
 			current.end = (iz + 1) * CELL
 			current.before = a
 			current.after = b
+			current.level = level
 			runs.append(current)
 	# Frontières à z constant (entre la case iz-1 et la case iz).
 	for iz: int in range(min_cell.y, max_cell.y + 1):
@@ -406,10 +495,21 @@ func _build_walls() -> void:
 			current.end = (ix + 1) * CELL
 			current.before = a
 			current.after = b
+			current.level = level
 			runs.append(current)
-	_attach_openings(runs)
-	for run: WallRun in runs:
-		_build_run(run)
+	return runs
+
+
+## Le bas d'une ouverture : le sol de la première pièce nommée, plus son appui (« sill »).
+func _opening_bottom(opening: Dictionary) -> float:
+	var base := 1000.0
+	for room_id: Variant in opening.get("rooms", []):
+		if _room_index.has(String(room_id)):
+			base = float(_rooms[_room_index[String(room_id)]].get("floor", 0.0))
+			break
+	if base > 999.0:
+		base = 0.0
+	return base + float(opening.get("sill", 0.0))
 
 
 ## Range chaque ouverture du plan dans le mur qui la porte.
@@ -417,20 +517,22 @@ func _attach_openings(runs: Array[WallRun]) -> void:
 	for opening: Dictionary in _list("openings"):
 		var at: Array = opening["at"]
 		var point := Vector2(float(at[0]), float(at[1]))
+		var sill := _opening_bottom(opening)
+		var level := _level_at(sill)
 		var found: WallRun = null
 		for run: WallRun in runs:
+			if run.level != level:
+				continue
 			var on_line := point.x if run.vertical else point.y
 			var along := point.y if run.vertical else point.x
 			if absf(on_line - run.line) < 0.01 and along > run.start - 0.001 and along < run.end + 0.001:
 				found = run
 				break
 		if found == null:
-			warnings.append("Ouverture hors d'un mur : %s en %s" % [opening.get("rooms", []), point])
+			warnings.append("Ouverture hors d'un mur : %s en %s (%s)" % [opening.get("rooms", []), point, level["id"]])
 			continue
 		var along_point := point.y if found.vertical else point.x
 		var width := float(opening.get("width", 1.5))
-		var base := minf(_room_floor(found.before) if found.before != OUTSIDE else 1000.0, _room_floor(found.after) if found.after != OUTSIDE else 1000.0)
-		var sill := base + float(opening.get("sill", 0.0))
 		var hole := {
 			"a": along_point - width * 0.5,
 			"b": along_point + width * 0.5,
@@ -444,17 +546,23 @@ func _attach_openings(runs: Array[WallRun]) -> void:
 func _build_run(run: WallRun) -> void:
 	var exterior := run.before == OUTSIDE or run.after == OUTSIDE
 	var thickness := EXTERIOR_THICKNESS if exterior else INTERIOR_THICKNESS
+	var level := run.level
 	var base := INF
 	var top := -INF
 	for index: int in [run.before, run.after]:
 		if index == OUTSIDE:
 			continue
-		base = minf(base, _room_floor(index))
-		top = maxf(top, _room_floor(index) + _room_height(index))
-	# Le mur extérieur descend jusqu'au sol du jardin (le soubassement de la façade).
-	var ground_top := float((_plan.get("ground", {}) as Dictionary).get("top", -0.6))
+		# Chaque pièce compte pour la partie de sa hauteur qui est dans ce niveau.
+		base = minf(base, maxf(_room_floor(index), float(level["low"])))
+		top = maxf(top, minf(_room_floor(index) + _room_height(index), float(level["high"])))
+	# Le mur extérieur rejoint le niveau voisin : la façade descend jusqu'au sol du jardin (ou au
+	# plancher de l'étage), le mur de la cave monte jusqu'au sol du jardin.
 	if exterior:
-		base = minf(base, ground_top)
+		match String(level.get("exterior", "")):
+			"down":
+				base = minf(base, float(level["low"]))
+			"up":
+				top = maxf(top, float(level["high"]))
 	# Le mur dépasse d'une demi-épaisseur à chaque bout pour fermer les angles.
 	var start := run.start - thickness * 0.5
 	var end := run.end + thickness * 0.5
@@ -673,8 +781,39 @@ func _build_stairs(flight: Dictionary) -> void:
 				center = Vector3(rect.position.x + (d0 + d1) * 0.5, (step_top + floor_y) * 0.5, rect.get_center().y)
 				size = Vector3(tread, step_top - floor_y, rect.size.y)
 		add_box(group, "Step", center, size, material_name, body)
+	_add_stair_ramp(body, rect, from, bottom, top, tread, step_height)
 	for side: Variant in flight.get("rails", []):
 		_build_sloped_rail(group, body, rect, from, String(side), bottom, top, String(flight.get("rail_mat", "wood_dark")))
+
+
+## Une pente invisible posée sur le nez des marches : on monte l'escalier en glissant dessus,
+## au lieu de buter contre chaque marche (le joueur ne sait pas enjamber une marche).
+## Elle part du sol, une marche avant le bas de l'escalier, et arrive en haut au début de la
+## dernière marche. Sa pente est celle de l'escalier (moins de 45° : le sol reste « marchable »).
+func _add_stair_ramp(body: StaticBody3D, rect: Rect2, from: String, bottom: float, top: float, tread: float, step_height: float) -> void:
+	var horizontal := from in ["E", "W"]
+	var run_length := rect.size.x if horizontal else rect.size.y
+	var width := rect.size.y if horizontal else rect.size.x
+	# Un point à la distance d du bord du bas, au milieu de la largeur.
+	var point := func(d: float) -> Vector2:
+		match from:
+			"S":
+				return Vector2(rect.get_center().x, rect.end.y - d)
+			"N":
+				return Vector2(rect.get_center().x, rect.position.y + d)
+			"E":
+				return Vector2(rect.end.x - d, rect.get_center().y)
+		return Vector2(rect.position.x + d, rect.get_center().y)
+	var p0: Vector2 = point.call(-tread)
+	var p1: Vector2 = point.call(run_length - tread)
+	var a := Vector3(p0.x, bottom, p0.y)
+	var b := Vector3(p1.x, top, p1.y)
+	if is_zero_approx(step_height):
+		return
+	var basis := Basis.looking_at((b - a).normalized(), Vector3.UP)
+	var thickness := 0.3
+	var center := (a + b) * 0.5 - basis.y * thickness * 0.5
+	add_collision(body, "StairRamp", center, Vector3(width, thickness, a.distance_to(b)), basis)
 
 
 ## Une rampe inclinée le long d'un côté de l'escalier.
@@ -802,23 +941,24 @@ func _build_ambient_probes() -> void:
 	for room: Dictionary in _rooms:
 		if not bool(room.get("probe", true)):
 			continue
-		var rect := rect_of(room)
 		var floor_y := float(room.get("floor", 0.0))
 		var height := float(room.get("height", 4.5))
-		var probe := ReflectionProbe.new()
-		probe.name = &"AmbientProbe"
-		# La sonde déborde de 5 cm de la pièce : ses murs, son sol et son plafond sont bien dedans,
-		# mais pas la face extérieure des murs (dehors, la nuit reste bleue).
-		probe.position = Vector3(rect.get_center().x, floor_y + height * 0.5 + 0.025, rect.get_center().y)
-		probe.size = Vector3(rect.size.x + 0.1, height + 0.25, rect.size.y + 0.1)
-		probe.interior = true
-		probe.update_mode = ReflectionProbe.UPDATE_ONCE
-		probe.intensity = 0.0
-		probe.blend_distance = 0.1
-		probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
-		probe.ambient_color = Color(room.get("ambient", Color(0.62, 0.5, 0.38)))
-		probe.ambient_color_energy = float(room.get("ambient_energy", 0.4))
-		_group(String(room["id"])).add_child(probe)
+		for rect: Rect2 in rects_of(room):
+			var probe := ReflectionProbe.new()
+			# La sonde déborde de 5 cm de la pièce : ses murs, son sol et son plafond sont bien dedans,
+			# mais pas la face extérieure des murs (dehors, la nuit reste bleue).
+			probe.position = Vector3(rect.get_center().x, floor_y + height * 0.5 + 0.025, rect.get_center().y)
+			probe.size = Vector3(rect.size.x + 0.1, height + 0.25, rect.size.y + 0.1)
+			probe.interior = true
+			probe.update_mode = ReflectionProbe.UPDATE_ONCE
+			probe.intensity = 0.0
+			probe.blend_distance = 0.1
+			probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+			probe.ambient_color = Color(room.get("ambient", Color(0.62, 0.5, 0.38)))
+			probe.ambient_color_energy = float(room.get("ambient_energy", 0.4))
+			var parent := _group(String(room["id"]))
+			probe.name = _unique_name(parent, "AmbientProbe")
+			parent.add_child(probe)
 
 
 func _build_private_zone(data: Dictionary) -> void:
@@ -827,7 +967,6 @@ func _build_private_zone(data: Dictionary) -> void:
 		warnings.append("Zone privée dans une pièce inconnue : %s" % room_id)
 		return
 	var room := _rooms[_room_index[room_id]]
-	var rect := rect_of(room)
 	var zone := Area3D.new()
 	zone.set_script(load(PRIVATE_ZONE_SCRIPT_PATH))
 	zone.name = &"PrivateZone"
@@ -839,11 +978,15 @@ func _build_private_zone(data: Dictionary) -> void:
 	zone.set(&"escort_spot", StringName(String(data.get("escort", "salon.centre"))))
 	var floor_y := float(room.get("floor", 0.0))
 	var height := float(room.get("height", 4.5))
-	zone.position = Vector3(rect.get_center().x, floor_y + height * 0.5, rect.get_center().y)
-	var collision := CollisionShape3D.new()
-	collision.name = &"Shape"
-	collision.shape = _box_shape(Vector3(rect.size.x - 0.4, height, rect.size.y - 0.4))
-	zone.add_child(collision)
+	var main := rect_of(room)
+	zone.position = Vector3(main.get_center().x, floor_y + height * 0.5, main.get_center().y)
+	# Une forme par rectangle de la pièce.
+	for rect: Rect2 in rects_of(room):
+		var collision := CollisionShape3D.new()
+		collision.name = _unique_name(zone, "Shape")
+		collision.shape = _box_shape(Vector3(rect.size.x - 0.4, height, rect.size.y - 0.4))
+		collision.position = Vector3(rect.get_center().x - main.get_center().x, 0.0, rect.get_center().y - main.get_center().y)
+		zone.add_child(collision)
 	_group(room_id).add_child(zone)
 
 

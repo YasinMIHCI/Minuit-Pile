@@ -200,6 +200,7 @@ ITEM_NEEDLE_SKETCH,"Croquis de la chevalière","Sketch of the signet ring"
 ITEM_AGENCY_NOTICE,"Notice de l'Agence","Agency notice"
 ITEM_LOGE_KEY,"Clé de la loge","Dressing room key"
 ITEM_DARKROOM_KEY,"Clé de la chambre noire","Darkroom key"
+ITEM_CELLAR_KEY,"Clé de la cave","Cellar key"
 MEM_PERSON_MASTER_TITLE,"Édouard Vasseur","Édouard Vasseur"
 MEM_PERSON_MASTER_TEXT,"Notre hôte, magnat de la radio, soixante ans ce soir. Il parlera en direct à minuit. Je dois le garder en vie jusqu'à minuit et quart.","Our host, a radio magnate, sixty years old tonight. He will speak live at midnight. I must keep him alive until a quarter past."
 MEM_PERSON_PHOTOGRAPHER_TITLE,"Victor Lanier","Victor Lanier"
@@ -369,7 +370,7 @@ STORY_RECORD_DESC,"Un disque enregistré à Turin en 1934. Sur la pochette, la p
 STORY_PHOTO_TITLE,"Photo glissée dans le miroir","Photo tucked into the mirror"
 STORY_PHOTO_DESC,"Un jeune homme souriant, en chemise ouverte. Au dos : « Paolo Bellandi, 1910-1937. A Lucia, sorella mia. » Lucie Belle est donc Lucia Bellandi, sa sœur.","A smiling young man in an open-necked shirt. On the back: ""Paolo Bellandi, 1910-1937. A Lucia, sorella mia."" So Lucie Belle is Lucia Bellandi, his sister."
 STORY_KEYS_TITLE,"Tableau des clés","Key board"
-STORY_KEYS_DESC,"Les clés de la maison, chacune sous son étiquette : cave, lingerie, loge des artistes, chambre noire. Celles de la loge et de la chambre noire sont à leur crochet.","The house keys, each under its label: cellar, linen room, dressing room, darkroom. The dressing room and darkroom keys are on their hooks."
+STORY_KEYS_DESC,"Les clés de la maison, chacune sous son étiquette : cave, lingerie, loge des artistes, chambre noire. Celles de la cave, de la loge et de la chambre noire sont à leur crochet.","The house keys, each under its label: cellar, linen room, dressing room, darkroom. The cellar, dressing room and darkroom keys are on their hooks."
 STORY_SKETCH_TITLE,"Croquis de la chevalière","Sketch of the signet ring"
 STORY_SKETCH_TEXT,"Un dessin précis de la chevalière du maître, en coupe. Sous la pierre, un minuscule mécanisme d'horlogerie et une [b]aiguille[/b].
 

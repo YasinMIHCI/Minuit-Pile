@@ -93,6 +93,25 @@ func test_a_door_opens_closes_and_locks_with_its_key() -> void:
 	assert_false(door.is_open())
 
 
+func test_a_character_opens_a_door_only_on_its_own_floor() -> void:
+	# Le manoir a des étages : un invité du salon n'ouvre pas la chambre juste au-dessus de lui.
+	var world := Node3D.new()
+	add_child_autofree(world)
+	var door := (load(DOOR_SCENE) as PackedScene).instantiate() as Door
+	door.door_id = &"upstairs"
+	world.add_child(door)
+	door.global_position = Vector3(0.0, ManorPlan.UPPER_FLOOR, 0.0)
+	var npc := (load("res://npc/npc.tscn") as PackedScene).instantiate() as Npc
+	npc.character = (load("res://characters/test_butler/test_butler.tres") as CharacterDef).duplicate() as CharacterDef
+	npc.character.model = null
+	world.add_child(npc)
+	await wait_physics_frames(1)
+	npc.global_position = Vector3(0.6, 0.0, 0.6)
+	assert_false(door._npc_nearby(), "un étage plus bas : la porte reste fermée")
+	npc.global_position = Vector3(0.6, ManorPlan.UPPER_FLOOR, 0.6)
+	assert_true(door._npc_nearby(), "au même étage : elle s'ouvre devant lui")
+
+
 # --- Prendre et voler -----------------------------------------------------------------
 
 func test_taking_the_key_under_the_butlers_eyes_blows_the_cover() -> void:

@@ -275,9 +275,11 @@ func _apply_full(plan: NpcPlan, delta: float) -> void:
 		return
 	_step_back_on_navmesh()
 	var to_target := plan.target_position - global_position
+	# Au même étage seulement : passer sous un spot de l'étage, ce n'est pas y être arrivé.
+	var same_floor := absf(to_target.y) < 1.0
 	to_target.y = 0.0
-	var finished := _agent.is_navigation_finished() and to_target.length() < LAST_STEP_DISTANCE
-	if to_target.length() < ARRIVE_DISTANCE or finished:
+	var finished := _agent.is_navigation_finished() and to_target.length() < LAST_STEP_DISTANCE and same_floor
+	if (to_target.length() < ARRIVE_DISTANCE and same_floor) or finished:
 		_full_arrived = true
 		global_position = plan.target_position
 		velocity = Vector3.ZERO

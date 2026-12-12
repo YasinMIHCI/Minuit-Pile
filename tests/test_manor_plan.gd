@@ -41,16 +41,23 @@ func test_spot_ids_are_unique_and_named_after_a_room() -> void:
 
 func test_spots_inside_rooms_are_inside_their_walls() -> void:
 	var plan := ManorPlan.get_plan()
-	var rooms: Dictionary[String, Rect2] = {}
+	var rooms: Dictionary[String, Dictionary] = {}
 	for room: Dictionary in plan["rooms"]:
-		rooms[String(room["id"])] = ManorBuilder.rect_of(room)
+		rooms[String(room["id"])] = room
 	for spot: Dictionary in plan["spots"]:
 		var room_id := String(spot["id"]).get_slice(".", 0)
 		if not rooms.has(room_id):
 			continue
 		var point := Vector2(float(spot["at"][0]), float(spot["at"][1]))
-		# 30 cm de marge : l'épaisseur d'un demi-mur.
-		assert_true(rooms[room_id].grow(-0.3).has_point(point), "%s est dans sa pièce" % spot["id"])
+		# 30 cm de marge : l'épaisseur d'un demi-mur. Une pièce en L a plusieurs rectangles.
+		var inside := false
+		for rect: Rect2 in ManorBuilder.rects_of(rooms[room_id]):
+			inside = inside or rect.grow(-0.3).has_point(point)
+		assert_true(inside, "%s est dans sa pièce" % spot["id"])
+		# Et ManorPlan.room_at le retrouve dans sa pièce, au bon étage.
+		var floor_y := float(rooms[room_id].get("floor", 0.0))
+		var y := float(spot["y"]) if spot.has("y") else floor_y
+		assert_eq(ManorPlan.room_at(Vector3(point.x, y, point.y)), room_id, "room_at de " + String(spot["id"]))
 
 
 func test_the_building_scene_is_up_to_date() -> void:

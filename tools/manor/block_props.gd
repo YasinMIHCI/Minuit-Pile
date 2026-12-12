@@ -81,6 +81,18 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 			return _drum(builder)
 		"wall_block":
 			return _wall_block(builder, params)
+		"bed":
+			return _bed(builder, params)
+		"wardrobe":
+			return _wardrobe(builder, params)
+		"safe":
+			return _safe(builder)
+		"bathtub":
+			return _bathtub(builder)
+		"boiler":
+			return _boiler(builder)
+		"wine_rack":
+			return _wine_rack(builder, params)
 	return null
 
 
@@ -590,4 +602,87 @@ static func _lamp_post(b: ManorBuilder) -> Node3D:
 	light.omni_attenuation = 1.0
 	body.add_child(light)
 	b.add_collision(body, "Body", Vector3(0, 1.4, 0), Vector3(0.25, 2.8, 0.25))
+	return body
+
+
+# --- Étage et cave (étape 7.2) -----------------------------------------------------
+
+## Un lit : la tête contre le mur (côté +Z), le pied vers l'avant (-Z).
+static func _bed(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(1.6, 0.55, 2.1))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Frame", Vector3(0, 0.2, 0), Vector3(size.x, 0.3, size.z), "wood_dark")
+	b.add_box(v, "Mattress", Vector3(0, 0.45, 0.05), Vector3(size.x - 0.08, 0.2, size.z - 0.1), "cloth_white")
+	b.add_box(v, "Cover", Vector3(0, 0.56, -0.25), Vector3(size.x - 0.02, 0.04, size.z * 0.65), _mat(params, "velvet_red"))
+	b.add_box(v, "Pillow", Vector3(0, 0.6, size.z * 0.5 - 0.3), Vector3(size.x - 0.3, 0.1, 0.35), "cloth_white")
+	b.add_box(v, "Headboard", Vector3(0, 0.6, size.z * 0.5 - 0.03), Vector3(size.x + 0.04, 1.2, 0.06), "wood_dark")
+	b.add_box(v, "Footboard", Vector3(0, 0.35, -size.z * 0.5 + 0.03), Vector3(size.x + 0.04, 0.7, 0.06), "wood_dark")
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+## Une armoire haute à deux portes.
+static func _wardrobe(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(1.4, 2.2, 0.6))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Body", Vector3(0, size.y * 0.5, 0), size, _mat(params, "wood_dark"))
+	b.add_box(v, "Cornice", Vector3(0, size.y + 0.03, 0), Vector3(size.x + 0.08, 0.06, size.z + 0.06), "wood_mid")
+	for side: float in [-1.0, 1.0]:
+		b.add_box(v, "Door", Vector3(side * size.x * 0.25, size.y * 0.5, -size.z * 0.5 - 0.005), Vector3(size.x * 0.5 - 0.08, size.y - 0.2, 0.01), "wood_mid")
+		b.add_sphere(v, "Knob", Vector3(side * 0.06, size.y * 0.5, -size.z * 0.5 - 0.02), 0.025, "brass")
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+## Le coffre-fort du bureau (il s'ouvrira avec la combinaison, en phase 7).
+static func _safe(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Body", Vector3(0, 0.45, 0), Vector3(0.7, 0.9, 0.6), "iron")
+	b.add_box(v, "Door", Vector3(0, 0.45, -0.305), Vector3(0.56, 0.74, 0.02), "slate")
+	b.add_cylinder(v, "Dial", Vector3(0.1, 0.55, -0.33), 0.07, 0.07, 0.03, "brass", 16).rotation_degrees = Vector3(90, 0, 0)
+	b.add_box(v, "Handle", Vector3(-0.12, 0.45, -0.33), Vector3(0.03, 0.18, 0.03), "brass")
+	b.add_collision(body, "Body", Vector3(0, 0.45, 0), Vector3(0.7, 0.9, 0.6))
+	return body
+
+
+## Une baignoire sur pieds, dans sa longueur selon Z.
+static func _bathtub(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Tub", Vector3(0, 0.38, 0), Vector3(0.8, 0.56, 1.7), "cloth_white")
+	b.add_box(v, "Water", Vector3(0, 0.6, 0), Vector3(0.66, 0.02, 1.54), "water")
+	b.add_box(v, "Tap", Vector3(0, 0.8, 0.82), Vector3(0.08, 0.2, 0.06), "brass")
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		b.add_box(v, "Foot", Vector3(0.32 * corner.x, 0.05, 0.7 * corner.y), Vector3(0.08, 0.1, 0.08), "brass")
+	b.add_collision(body, "Body", Vector3(0, 0.33, 0), Vector3(0.8, 0.66, 1.7))
+	return body
+
+
+## La chaudière de la cave, avec son tuyau qui monte vers la cuisine.
+static func _boiler(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	var v := _visual(body)
+	b.add_cylinder(v, "Tank", Vector3(0, 0.8, 0), 0.6, 0.6, 1.6, "iron", 16)
+	b.add_box(v, "Firebox", Vector3(0, 0.35, -0.55), Vector3(0.6, 0.5, 0.2), "soot")
+	b.add_cylinder(v, "Pipe", Vector3(0, 1.9, 0.2), 0.12, 0.12, 0.6, "iron", 10)
+	b.add_collision(body, "Body", Vector3(0, 0.8, 0), Vector3(1.2, 1.6, 1.2))
+	return body
+
+
+## Un casier à bouteilles contre le mur.
+static func _wine_rack(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var size := _size(params, Vector3(1.8, 1.9, 0.4))
+	var body := _body()
+	var v := _visual(body)
+	b.add_box(v, "Back", Vector3(0, size.y * 0.5, size.z * 0.5 - 0.02), Vector3(size.x, size.y, 0.04), "wood_dark")
+	var rows := 5
+	for i: int in rows + 1:
+		b.add_box(v, "Shelf", Vector3(0, 0.05 + (size.y - 0.1) * i / rows, 0), Vector3(size.x, 0.03, size.z), "wood_dark")
+	for i: int in rows:
+		var y := 0.05 + (size.y - 0.1) * (i + 0.5) / rows
+		b.add_box(v, "Bottles", Vector3(0, y, -0.02), Vector3(size.x - 0.1, 0.16, size.z - 0.08), "wine")
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
 	return body

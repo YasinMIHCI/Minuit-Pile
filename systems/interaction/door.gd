@@ -21,6 +21,8 @@ const OPEN_ANGLE_DEGREES: float = 100.0
 const SWING_SPEED: float = 5.0
 ## Un personnage plus près que ça ouvre la porte en passant.
 const NPC_OPEN_DISTANCE: float = 1.6
+## Écart de hauteur au-delà duquel un personnage est à un autre étage (le palier est à 4,5 m).
+const NPC_OPEN_HEIGHT: float = 1.5
 
 @export var door_id: StringName = &""
 @export var starts_open: bool = false
@@ -156,11 +158,14 @@ func _target_angle() -> float:
 	return 0.0
 
 
-## Vrai si un personnage libre passe tout près (un personnage enfermé n'ouvre pas).
+## Vrai si un personnage libre passe tout près, au même étage (un personnage enfermé n'ouvre pas ;
+## un invité du salon n'ouvre pas la porte de la chambre juste au-dessus).
 func _npc_nearby() -> bool:
 	for node: Node in get_tree().get_nodes_in_group(Npc.GROUP):
 		var npc := node as Npc
 		if npc == null or npc.is_locked_in():
+			continue
+		if absf(npc.global_position.y - global_position.y) > NPC_OPEN_HEIGHT:
 			continue
 		if Vector2(npc.global_position.x - global_position.x, npc.global_position.z - global_position.z).length() < NPC_OPEN_DISTANCE:
 			return true

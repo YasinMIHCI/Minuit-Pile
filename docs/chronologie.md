@@ -30,7 +30,7 @@ Tout ici est une **[Proposition]** de Claude, à valider ou corriger. C'est la b
 | | `cuisine` | `table`, `fourneau` |
 | | `couloir_service` | `milieu` |
 | | `chambre_noire` | `etabli`, `cuves` (ancienne lingerie, chambre noire du photographe) |
-| 1er étage | `galerie` | `balustrade`, `coin` (au-dessus de la salle de bal, accès par le palier) |
+| 1er étage | `salle_de_bal` | `galerie_balustrade`, `galerie_coin` (la galerie, au-dessus de l'entrée de la salle de bal, accès par le palier) |
 | | `couloir_etage` | `milieu` |
 | | `bureau` | `bureau`, `coffre`, `bibliotheque` (passage secret), `fenetre`, `porte` |
 | | Chambres | `chambre_maitre.coiffeuse`, `chambre_madame.coiffeuse`, `chambre_julien.lit`, `chambre_depute.cheminee`, `chambre_banquier.table`, `chambre_diplomate.fenetre`, `chambre_journaliste.armoire`, `chambre_photographe.valise`, `chambre_docteur.fauteuil` |
@@ -86,10 +86,10 @@ Un événement arrive à son heure, que le joueur soit là ou non. Les identifia
 | 23h30 | `master_takes_speech` | `bureau.coffre` | Le maître ouvre le coffre (code 1206) et prend son discours | |
 | 23h35 | `wife_killed` | `serre.banc` | Hélène affronte le député à 23h30 ; Morel la tue | **Seulement** si Hélène a appris qu'on veut tuer son mari |
 | 23h40 | `ring_needle` | `hall.escalier` | L'aiguille de la chevalière pique le maître : « Aïe… cette bague me pique. » | **Sauf** si l'aiguille a été désarmée |
-| 23h44 | `heir_pushed` | `galerie.balustrade` | Le député pousse Julien de la galerie | **Seulement** si Julien sait ce que déclenche la phrase et a refusé de la lire |
+| 23h44 | `heir_pushed` | `salle_de_bal.galerie_balustrade` | Le député pousse Julien de la galerie | **Seulement** si Julien sait ce que déclenche la phrase et a refusé de la lire |
 | 23h48 | `singer_takes_revolver` | `hall.horloge` | Lucia reprend son revolver | Si le revolver a disparu, elle le cherche, puis monte quand même à la galerie, sans arme |
 | 23h50 | `ceremony_gathering` | `salle_de_bal.pupitre` | Tout le monde se réunit, le maître monte sur l'estrade | |
-| 0h00 | `midnight_shot` | `galerie.balustrade` | Au premier des douze coups, Lucia tire | Sauf si elle est convaincue, désarmée ou enfermée |
+| 0h00 | `midnight_shot` | `salle_de_bal.galerie_balustrade` | Au premier des douze coups, Lucia tire | Sauf si elle est convaincue, désarmée ou enfermée |
 | 0h01 | `backup_disc` | `salle_de_bal.regie` | Le maître dévie du texte convenu ; Marcel coupe son micro et passe le disque du signal | Si le disque a été échangé : la radio diffuse du jazz, Jeannot rebranche le micro du maître |
 | 0h03 | `poison_collapse` | `salle_de_bal.pupitre` | Le maître s'effondre (digitaline) | Seulement s'il a été piqué à 23h40 |
 | 0h15 | `day_end` | partout | Fin de la journée : on regarde qui porte la balise et s'il est vivant (voir §9) | |
@@ -327,8 +327,8 @@ Var. : si le photographe sait qu'elle a le dossier, il l'aborde au salon à 21h5
 | 23h30 | `salle_de_bal.estrade` | Dernier tour |
 | 23h45 | `loge.miroir` | Quitte la scène |
 | 23h48 | `hall.horloge` | Reprend le revolver |
-| 23h52 | `galerie.coin` | Attend dans l'ombre |
-| 0h00 | `galerie.balustrade` | Tire au premier coup |
+| 23h52 | `salle_de_bal.galerie_coin` | Attend dans l'ombre |
+| 0h00 | `salle_de_bal.galerie_balustrade` | Tire au premier coup |
 
 Var. :
 - **Convaincue** (on lui a montré le brouillon du vrai discours) : elle ne prend pas le revolver et reste au pied de l'estrade, près de Simone.
