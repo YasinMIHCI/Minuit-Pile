@@ -19,6 +19,11 @@ singer: Alors ? [ID:LUCIA_MENU]
 	=> name
 - Lui montrer le brouillon du discours [if has_item("speech_draft") and knows("singer_true_identity") and not flag("singer_convinced") /] [ID:LUCIA_ASK_DRAFT]
 	=> draft
+- Lui dire que c'est Victor qui a piégé la bague [if flag("singer_convinced") and knows("hourglass_pin") and knows("ring_needle") and not flag("singer_targets_photographer") /] [ID:LUCIA_ASK_VICTOR]
+	singer: Le photographe ? Celui qui porte le sablier au revers ? [ID:LUCIA_VICTOR_01]
+	singer: Alors c'est lui qu'il faut arrêter. Et personne ne l'arrêtera, vous le savez. … [b]Moi[/b], si. [ID:LUCIA_VICTOR_02]
+	do set_flag("singer_targets_photographer")
+	=> menu
 - Parler de… [#topics] [ID:LUCIA_ASK_TOPICS]
 	=> menu
 - Prendre congé [ID:LUCIA_ASK_LEAVE]

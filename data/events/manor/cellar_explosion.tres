@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_78ixl"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_ilrue"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_4w6qv"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_p5sws"]
+
+[sub_resource type="Resource" id="Resource_8r86j"]
+script = ExtResource("2_ilrue")
+flag = &"cellar_exploded"
+
+[sub_resource type="Resource" id="Resource_bf50q"]
+script = ExtResource("2_ilrue")
+flag = &"master_dead"
+
+[resource]
+script = ExtResource("4_p5sws")
+event_id = &"cellar_explosion"
+trigger_minute = 900
+required_flags = Array[StringName]([&"cellar_rigged"])
+max_delay_minutes = 0
+effects = Array[ExtResource("1_78ixl")]([SubResource("Resource_8r86j"), SubResource("Resource_bf50q")])

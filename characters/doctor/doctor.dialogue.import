@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dguu600not5qo"
+path="res://.godot/imported/doctor.dialogue-d464e2eee46c5aab2218ddcada6dd946.tres"
+
+[deps]
+
+source_file="res://characters/doctor/doctor.dialogue"
+dest_files=["res://.godot/imported/doctor.dialogue-d464e2eee46c5aab2218ddcada6dd946.tres"]
+
+[params]
+
+defaults=true

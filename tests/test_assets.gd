@@ -21,7 +21,8 @@ func test_every_asset_has_a_credit_line() -> void:
 		assert_false(String(credits[path][&"license"]).is_empty(), "licence manquante pour " + path)
 	for path: String in _list_files(ASSETS_DIR):
 		var relative := path.trim_prefix("res://")
-		assert_true(credits.has(relative), "%s n'a pas de ligne dans assets/CREDITS.csv" % relative)
+		assert_true(credits.has(relative) or _is_extracted_from_credited_model(relative, credits),
+			"%s n'a pas de ligne dans assets/CREDITS.csv" % relative)
 
 
 func test_models_are_toon_and_within_budget() -> void:
@@ -43,6 +44,19 @@ func test_models_are_toon_and_within_budget() -> void:
 
 
 # --- Outils du test -------------------------------------------------------------
+
+## Vrai pour une image que Godot a sortie d'un modèle .glb (« master_T_Hair.jpg » à côté de
+## « master.glb ») : elle a le crédit du modèle.
+func _is_extracted_from_credited_model(relative: String, credits: Dictionary) -> bool:
+	if not ["jpg", "jpeg", "png", "webp"].has(relative.get_extension()):
+		return false
+	var dir := relative.get_base_dir()
+	for path: String in credits:
+		if path.get_base_dir() == dir and MODEL_EXTENSIONS.has(path.get_extension()):
+			if relative.get_file().begins_with(path.get_file().get_basename() + "_"):
+				return true
+	return false
+
 
 ## Vérifie que chaque surface utilise le cel-shading et renvoie le nombre de triangles.
 func _check_meshes(node: Node, path: String) -> int:

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_8t35y"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_x2u2s"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_7jjrt"]
+
+[sub_resource type="Resource" id="Resource_h5tgm"]
+script = ExtResource("2_x2u2s")
+character_id = &"master"
+spot_query = "salle_a_manger"
+
+[sub_resource type="Resource" id="Resource_qyg4v"]
+script = ExtResource("2_x2u2s")
+character_id = &"deputy"
+spot_query = "salle_a_manger"
+
+[resource]
+script = ExtResource("3_7jjrt")
+event_id = &"breakfast_talk"
+trigger_minute = 25
+participants = Array[ExtResource("2_x2u2s")]([SubResource("Resource_h5tgm"), SubResource("Resource_qyg4v")])

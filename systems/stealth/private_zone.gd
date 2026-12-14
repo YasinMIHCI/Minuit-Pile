@@ -19,6 +19,8 @@ const PLAYER_LAYER: int = 2
 @export var owners: Array[StringName] = []
 ## Où le détective est raccompagné.
 @export var escort_spot: StringName = &"salon.centre"
+## Le message affiché (« %s te raccompagne poliment au salon. ») : il doit dire où l'on est ramené.
+@export var escort_message_key: String = "ESCORTED_BY"
 ## Le temps perdu, en minutes de jeu.
 @export var escort_minutes: int = 10
 ## Combien de temps (en secondes) il faut être vu avant d'être raccompagné.
@@ -75,5 +77,5 @@ func escort(player: Player, guard: Npc) -> void:
 	if spot != null:
 		player.teleport_to(spot.global_transform)
 	Clock.set_minute(mini(Clock.minute + escort_minutes, GameClock.END_MINUTE - 1))
-	player.show_message(tr("ESCORTED_BY") % CharacterLibrary.get_display_name(guard.get_character_id()))
+	player.show_message(tr(escort_message_key) % CharacterLibrary.get_display_name(guard.get_character_id()))
 	escorted.emit(guard)

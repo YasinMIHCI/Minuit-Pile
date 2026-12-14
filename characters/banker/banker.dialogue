@@ -1,0 +1,37 @@
+~ start
+if after("23:00")
+	banker: Lacombe… Vous buvez avec moi ? Personne ne boit avec moi. [ID:TESSIER_GREETING_DRUNK]
+else
+	banker: Tessier, de la Banque de l'Union. Pardonnez-moi, mon cœur… Le docteur dit que ce n'est rien. [ID:TESSIER_GREETING]
+=> menu
+
+~ menu
+banker: Oui ? [ID:TESSIER_MENU]
+- Lui demander ce qu'il prend pour le cœur [ID:TESSIER_ASK_HEART]
+	banker: Des gouttes de [b]digitaline[/b]. Trois, pas plus. Le docteur dit qu'à vingt, on ne se réveille pas. [ID:TESSIER_HEART]
+	do learn("doctor_digitalis")
+	=> menu
+- Parler de… [#topics] [ID:TESSIER_ASK_TOPICS]
+	=> menu
+- Prendre congé [ID:TESSIER_ASK_LEAVE]
+	banker: Mes respects. [ID:TESSIER_LEAVE]
+=> END
+
+~ topic_banker_ledger
+if after("23:00")
+	banker: Le registre… Oui. J'ai tout payé, Lacombe. Les armes, les camions, les hommes. Ils m'appellent le [b]Trésorier[/b]. [ID:TESSIER_CONFESS_01]
+	banker: Mérindol commande. L'Italien fournit. Et moi je paie, je paie… Je ne voulais pas qu'on tue qui que ce soit. [ID:TESSIER_CONFESS_02]
+	do learn("horlogers_exist")
+	do learn("deputy_is_chief")
+	do learn("diplomat_arms")
+else
+	banker: Quel registre ? Vous vous trompez de banquier, monsieur. [ID:TESSIER_TOPIC_LEDGER]
+=> menu
+
+~ topic_person_heir
+banker: Julien ? Je lui ai prêté de l'argent. Un garçon charmant. Endetté, mais charmant. [ID:TESSIER_TOPIC_HEIR]
+=> menu
+
+~ topic_poison_digitalis
+banker: Vous croyez que… Non. Mes gouttes sont dans ma chambre, je les compte chaque soir. [ID:TESSIER_TOPIC_POISON]
+=> menu

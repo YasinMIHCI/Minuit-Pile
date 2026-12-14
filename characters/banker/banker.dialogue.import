@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dclut0qi3xggk"
+path="res://.godot/imported/banker.dialogue-88867f922b06f9fc31da3af3a74624c1.tres"
+
+[deps]
+
+source_file="res://characters/banker/banker.dialogue"
+dest_files=["res://.godot/imported/banker.dialogue-88867f922b06f9fc31da3af3a74624c1.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,181 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/deputy/deputy.dialogue" id="1_r3hmd"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/deputy/deputy.glb" id="2_wpuq2"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_dbgi7"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_4uwwh"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_5fw3i"]
+
+[sub_resource type="Resource" id="Resource_daqb4"]
+script = ExtResource("3_dbgi7")
+spot_id = &"chambre_depute.cheminee"
+activity = &"shave"
+
+[sub_resource type="Resource" id="Resource_1hf5d"]
+script = ExtResource("3_dbgi7")
+start_minute = 20
+spot_id = &"salle_a_manger.table_2"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_8rvns"]
+script = ExtResource("3_dbgi7")
+start_minute = 60
+spot_id = &"fumoir.fauteuils"
+activity = &"read"
+
+[sub_resource type="Resource" id="Resource_tnq4r"]
+script = ExtResource("3_dbgi7")
+start_minute = 115
+spot_id = &"bureau.visiteur"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_ncyyp"]
+script = ExtResource("3_dbgi7")
+start_minute = 150
+spot_id = &"jardin.allee"
+activity = &"walk"
+
+[sub_resource type="Resource" id="Resource_55efu"]
+script = ExtResource("3_dbgi7")
+start_minute = 180
+spot_id = &"salon.cheminee"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_rwsst"]
+script = ExtResource("3_dbgi7")
+start_minute = 210
+spot_id = &"salle_a_manger.table_2"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_s0cgb"]
+script = ExtResource("3_dbgi7")
+start_minute = 300
+spot_id = &"fumoir.fauteuils"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_7g7ot"]
+script = ExtResource("3_dbgi7")
+start_minute = 358
+spot_id = &"hall.telephone"
+activity = &"phone"
+
+[sub_resource type="Resource" id="Resource_28wdt"]
+script = ExtResource("3_dbgi7")
+start_minute = 375
+spot_id = &"fumoir.fauteuils"
+activity = &"smoke"
+
+[sub_resource type="Resource" id="Resource_0rko1"]
+script = ExtResource("3_dbgi7")
+start_minute = 390
+spot_id = &"salon.foyer"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_6f7jy"]
+script = ExtResource("3_dbgi7")
+start_minute = 475
+spot_id = &"jardin.kiosque"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_eik6t"]
+script = ExtResource("3_dbgi7")
+start_minute = 510
+spot_id = &"fumoir.bar"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_xn4ps"]
+script = ExtResource("3_dbgi7")
+start_minute = 540
+spot_id = &"chambre_depute.cheminee"
+activity = &"dress"
+
+[sub_resource type="Resource" id="Resource_qpcku"]
+script = ExtResource("3_dbgi7")
+start_minute = 622
+spot_id = &"salon.invites_3"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_8tqfu"]
+script = ExtResource("3_dbgi7")
+start_minute = 652
+spot_id = &"salle_a_manger.table_3"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_wwrqp"]
+script = ExtResource("3_dbgi7")
+start_minute = 712
+spot_id = &"fumoir.bar_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_brema"]
+script = ExtResource("3_dbgi7")
+start_minute = 748
+spot_id = &"fumoir.fauteuils"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_rvsyn"]
+script = ExtResource("3_dbgi7")
+start_minute = 762
+spot_id = &"cour.voitures"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_57qrg"]
+script = ExtResource("3_dbgi7")
+start_minute = 778
+spot_id = &"salle_de_bal.regie_3"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_eqjvk"]
+script = ExtResource("3_dbgi7")
+start_minute = 800
+spot_id = &"salle_de_bal.piste_6"
+activity = &"dance"
+
+[sub_resource type="Resource" id="Resource_b8mg7"]
+script = ExtResource("3_dbgi7")
+start_minute = 815
+spot_id = &"fumoir.fauteuils"
+activity = &"talk"
+required_flags = Array[StringName]([&"event.italian_song.done"])
+
+[sub_resource type="Resource" id="Resource_17tsi"]
+script = ExtResource("3_dbgi7")
+start_minute = 840
+spot_id = &"fumoir.bar_2"
+activity = &"wait"
+
+[sub_resource type="Resource" id="Resource_a5h7e"]
+script = ExtResource("3_dbgi7")
+start_minute = 866
+spot_id = &"serre.banc_2"
+activity = &"talk"
+required_flags = Array[StringName]([&"wife_knows_plot"])
+
+[sub_resource type="Resource" id="Resource_qmfrf"]
+script = ExtResource("3_dbgi7")
+start_minute = 876
+spot_id = &"salle_de_bal.galerie_milieu_2"
+activity = &"talk"
+required_flags = Array[StringName]([&"heir_refuses"])
+forbidden_flags = Array[StringName]([&"heir_protected"])
+
+[sub_resource type="Resource" id="Resource_n8so6"]
+script = ExtResource("3_dbgi7")
+start_minute = 884
+spot_id = &"salle_de_bal.assistance_7"
+activity = &"listen"
+
+[sub_resource type="Resource" id="Resource_wjaig"]
+script = ExtResource("4_4uwwh")
+entries = Array[ExtResource("3_dbgi7")]([SubResource("Resource_daqb4"), SubResource("Resource_1hf5d"), SubResource("Resource_8rvns"), SubResource("Resource_tnq4r"), SubResource("Resource_ncyyp"), SubResource("Resource_55efu"), SubResource("Resource_rwsst"), SubResource("Resource_s0cgb"), SubResource("Resource_7g7ot"), SubResource("Resource_28wdt"), SubResource("Resource_0rko1"), SubResource("Resource_6f7jy"), SubResource("Resource_eik6t"), SubResource("Resource_xn4ps"), SubResource("Resource_qpcku"), SubResource("Resource_8tqfu"), SubResource("Resource_wwrqp"), SubResource("Resource_brema"), SubResource("Resource_rvsyn"), SubResource("Resource_57qrg"), SubResource("Resource_eqjvk"), SubResource("Resource_b8mg7"), SubResource("Resource_17tsi"), SubResource("Resource_a5h7e"), SubResource("Resource_qmfrf"), SubResource("Resource_n8so6")])
+
+[resource]
+script = ExtResource("5_5fw3i")
+character_id = &"deputy"
+name_key = "NPC_DEPUTY"
+model = ExtResource("2_wpuq2")
+body_color = Color(0.33, 0.12, 0.12, 1)
+schedule = SubResource("Resource_wjaig")
+dialogue = ExtResource("1_r3hmd")
+intro_memory = &"person_deputy"
+voice_pitch = 0.78

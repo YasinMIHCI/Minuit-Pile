@@ -1,125 +1,208 @@
 [gd_resource type="Resource" script_class="CharacterDef" format=3]
 
-[ext_resource type="Script" path="res://npc/character_def.gd" id="1_def"]
-[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="2_schedule"]
-[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_entry"]
-[ext_resource type="Resource" path="res://characters/photographer/photographer.dialogue" id="4_dialogue"]
+[ext_resource type="Resource" path="res://characters/photographer/photographer.dialogue" id="1_6otq6"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/photographer/photographer.glb" id="2_jgybr"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_6r4sl"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_nfo6c"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_rdff0"]
 
-[sub_resource type="Resource" id="Entry_00"]
-script = ExtResource("3_entry")
-start_minute = 0
+[sub_resource type="Resource" id="Resource_tfy74"]
+script = ExtResource("3_6r4sl")
 spot_id = &"cour.allee"
 activity = &"photo"
 
-[sub_resource type="Resource" id="Entry_01"]
-script = ExtResource("3_entry")
-start_minute = 0
+[sub_resource type="Resource" id="Resource_tleso"]
+script = ExtResource("3_6r4sl")
 spot_id = &"cour.grille_2"
 activity = &"wait"
 required_flags = Array[StringName]([&"photographer.relives"])
 
-[sub_resource type="Resource" id="Entry_02"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_w176j"]
+script = ExtResource("3_6r4sl")
+start_minute = 55
+spot_id = &"salle_de_bal.photo"
+activity = &"photo"
+
+[sub_resource type="Resource" id="Resource_t8yq8"]
+script = ExtResource("3_6r4sl")
+start_minute = 120
+spot_id = &"chambre_noire.etabli"
+activity = &"develop"
+
+[sub_resource type="Resource" id="Resource_anp0m"]
+script = ExtResource("3_6r4sl")
+start_minute = 210
+spot_id = &"salle_a_manger.desserte_2"
+activity = &"photo"
+
+[sub_resource type="Resource" id="Resource_2q8hv"]
+script = ExtResource("3_6r4sl")
+start_minute = 305
+spot_id = &"fumoir.fauteuils_3"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_5h7gk"]
+script = ExtResource("3_6r4sl")
+start_minute = 332
+spot_id = &"hall.palier"
+activity = &"photo"
+
+[sub_resource type="Resource" id="Resource_n5jou"]
+script = ExtResource("3_6r4sl")
+start_minute = 360
+spot_id = &"jardin.allee_2"
+activity = &"photo"
+
+[sub_resource type="Resource" id="Resource_6oyh7"]
+script = ExtResource("3_6r4sl")
+start_minute = 420
+spot_id = &"chambre_noire.cuves"
+activity = &"develop"
+
+[sub_resource type="Resource" id="Resource_ek1bw"]
+script = ExtResource("3_6r4sl")
+start_minute = 545
+spot_id = &"chambre_photographe.valise"
+activity = &"dress"
+
+[sub_resource type="Resource" id="Resource_o8ral"]
+script = ExtResource("3_6r4sl")
 start_minute = 562
 spot_id = &"salle_de_bal.photo"
 activity = &"photo"
 
-[sub_resource type="Resource" id="Entry_03"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_rvvdu"]
+script = ExtResource("3_6r4sl")
 start_minute = 590
 spot_id = &"hall.telephone"
 activity = &"phone"
 
-[sub_resource type="Resource" id="Entry_04"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_w5f4i"]
+script = ExtResource("3_6r4sl")
 start_minute = 610
 spot_id = &"chambre_noire.etabli"
 activity = &"develop"
 
-[sub_resource type="Resource" id="Entry_05"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_ibogt"]
+script = ExtResource("3_6r4sl")
 start_minute = 628
 spot_id = &"salon.fenetre"
 activity = &"photo"
 
-[sub_resource type="Resource" id="Entry_05b"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_piyty"]
+script = ExtResource("3_6r4sl")
 start_minute = 628
 spot_id = &"cuisine.fourneau"
 activity = &"work"
 required_flags = Array[StringName]([&"photographer.relives"])
 
-[sub_resource type="Resource" id="Entry_05c"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_4xbxy"]
+script = ExtResource("3_6r4sl")
 start_minute = 645
 spot_id = &"salle_a_manger.desserte"
 activity = &"photo"
 required_flags = Array[StringName]([&"photographer.relives"])
 
-[sub_resource type="Resource" id="Entry_06"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_mhd2h"]
+script = ExtResource("3_6r4sl")
 start_minute = 656
 spot_id = &"salle_a_manger.desserte"
 activity = &"photo"
 
-[sub_resource type="Resource" id="Entry_07"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_82yab"]
+script = ExtResource("3_6r4sl")
 start_minute = 716
 spot_id = &"chambre_noire.etabli"
 activity = &"develop"
 
-[sub_resource type="Resource" id="Entry_08"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_rkj6n"]
+script = ExtResource("3_6r4sl")
+start_minute = 720
+spot_id = &"hall.centre"
+activity = &"watch"
+required_flags = Array[StringName]([&"photographer.knows_accusation"])
+
+[sub_resource type="Resource" id="Resource_iubi4"]
+script = ExtResource("3_6r4sl")
 start_minute = 754
 spot_id = &"salon.centre"
 activity = &"talk"
 required_flags = Array[StringName]([&"photographer.knows_dossier"])
 
-[sub_resource type="Resource" id="Entry_09"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_snexu"]
+script = ExtResource("3_6r4sl")
 start_minute = 776
 spot_id = &"chambre_noire.porte"
 activity = &"wait"
 required_flags = Array[StringName]([&"event.journalist_lure.done"])
 
-[sub_resource type="Resource" id="Entry_10"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_ogjdk"]
+script = ExtResource("3_6r4sl")
 start_minute = 778
 spot_id = &"salle_de_bal.photo"
 activity = &"photo"
 forbidden_flags = Array[StringName]([&"event.journalist_lure.done"])
 
-[sub_resource type="Resource" id="Entry_11"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_bly38"]
+script = ExtResource("3_6r4sl")
+start_minute = 788
+spot_id = &"chambre_noire.etabli"
+activity = &"wait"
+required_flags = Array[StringName]([&"photographer.knows_accusation"])
+forbidden_flags = Array[StringName]([&"event.journalist_lure.done"])
+
+[sub_resource type="Resource" id="Resource_bb1ek"]
+script = ExtResource("3_6r4sl")
 start_minute = 800
 spot_id = &"salle_de_bal.photo"
 activity = &"photo"
 required_flags = Array[StringName]([&"event.journalist_lure.done"])
 
-[sub_resource type="Resource" id="Entry_12"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_61flm"]
+script = ExtResource("3_6r4sl")
+start_minute = 820
+spot_id = &"couloir_service.milieu"
+activity = &"watch"
+required_flags = Array[StringName]([&"photographer.knows_accusation"])
+
+[sub_resource type="Resource" id="Resource_0xmm5"]
+script = ExtResource("3_6r4sl")
 start_minute = 843
 spot_id = &"hall.horloge"
 activity = &"take_revolver"
 required_flags = Array[StringName]([&"photographer.knows_singer"])
 
-[sub_resource type="Resource" id="Entry_13"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_t3fno"]
+script = ExtResource("3_6r4sl")
 start_minute = 852
 spot_id = &"salle_de_bal.photo"
 activity = &"photo"
 required_flags = Array[StringName]([&"photographer.knows_singer"])
 
-[sub_resource type="Resource" id="Schedule_day"]
-script = ExtResource("2_schedule")
-entries = Array[ExtResource("3_entry")]([SubResource("Entry_00"), SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_05b"), SubResource("Entry_05c"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13")])
+[sub_resource type="Resource" id="Resource_m2cku"]
+script = ExtResource("3_6r4sl")
+start_minute = 870
+spot_id = &"salle_de_bal.photo"
+activity = &"photo"
+required_flags = Array[StringName]([&"photographer.knows_accusation"])
+
+[sub_resource type="Resource" id="Resource_tc3d5"]
+script = ExtResource("3_6r4sl")
+start_minute = 900
+spot_id = &"salle_de_bal.photo"
+activity = &"dead"
+required_flags = Array[StringName]([&"photographer_dead"])
+
+[sub_resource type="Resource" id="Resource_hlu05"]
+script = ExtResource("4_nfo6c")
+entries = Array[ExtResource("3_6r4sl")]([SubResource("Resource_tfy74"), SubResource("Resource_tleso"), SubResource("Resource_w176j"), SubResource("Resource_t8yq8"), SubResource("Resource_anp0m"), SubResource("Resource_2q8hv"), SubResource("Resource_5h7gk"), SubResource("Resource_n5jou"), SubResource("Resource_6oyh7"), SubResource("Resource_ek1bw"), SubResource("Resource_o8ral"), SubResource("Resource_rvvdu"), SubResource("Resource_w5f4i"), SubResource("Resource_ibogt"), SubResource("Resource_piyty"), SubResource("Resource_4xbxy"), SubResource("Resource_mhd2h"), SubResource("Resource_82yab"), SubResource("Resource_rkj6n"), SubResource("Resource_iubi4"), SubResource("Resource_snexu"), SubResource("Resource_ogjdk"), SubResource("Resource_bly38"), SubResource("Resource_bb1ek"), SubResource("Resource_61flm"), SubResource("Resource_0xmm5"), SubResource("Resource_t3fno"), SubResource("Resource_m2cku"), SubResource("Resource_tc3d5")])
 
 [resource]
-script = ExtResource("1_def")
+script = ExtResource("5_rdff0")
 character_id = &"photographer"
 name_key = "NPC_PHOTOGRAPHER"
+model = ExtResource("2_jgybr")
 body_color = Color(0.42, 0.3, 0.2, 1)
-schedule = SubResource("Schedule_day")
-dialogue = ExtResource("4_dialogue")
+schedule = SubResource("Resource_hlu05")
+dialogue = ExtResource("1_6otq6")
 intro_memory = &"person_photographer"
-voice_pitch = 1.0

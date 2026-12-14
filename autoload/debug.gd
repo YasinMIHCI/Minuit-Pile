@@ -829,8 +829,13 @@ func _run_startup_script() -> void:
 	if script_text.is_empty():
 		return
 	scripted_run = true
-	# On laisse la scène du manoir se charger avant de lancer les commandes.
+	# On laisse la scène du manoir se charger avant de lancer les commandes (l'écran-titre
+	# passe tout de suite au manoir pendant une partie scriptée).
 	for i: int in 5:
+		await get_tree().process_frame
+	for i: int in 300:
+		if get_tree().get_first_node_in_group(Player.GROUP) != null:
+			break
 		await get_tree().process_frame
 	for command: String in script_text.split(";", false):
 		await execute(command)

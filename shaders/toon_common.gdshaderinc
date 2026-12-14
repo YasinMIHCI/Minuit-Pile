@@ -30,9 +30,140 @@ uniform float gloss : hint_range(0.0, 1.0) = 0.0;
 uniform float gloss_size : hint_range(0.0, 1.0) = 0.25;
 group_uniforms;
 
+// Motifs Art déco dessinés par le shader, à partir de la position dans le monde (les murs et les sols
+// du manoir sont des boîtes sans coordonnées de texture utiles). Le plan du motif suit la face :
+// le sol pour une face horizontale, le mur sinon.
+group_uniforms pattern;
+/** 0 aucun, 1 parquet en point de Hongrie, 2 damier de marbre en losanges, 3 papier peint à éventails,
+4 boiseries, 5 carrelage, 6 pierres de taille, 7 rayures, 8 treillis de losanges, 9 tapis à bordure. */
+uniform int pattern : hint_range(0, 9) = 0;
+/** Couleur des traits du motif (joints, filets, seconde couleur du damier). */
+uniform vec4 pattern_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+/** Taille du motif (1 = taille normale). */
+uniform float pattern_scale : hint_range(0.1, 8.0) = 1.0;
+/** Force du motif (0 = invisible). */
+uniform float pattern_strength : hint_range(0.0, 1.0) = 1.0;
+group_uniforms;
+
+varying vec3 world_position;
+varying vec3 world_normal;
+
 
 void vertex() {
 	UV = UV * uv_scale;
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+
+float pattern_hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+
+// 1 près d'un trait (distance d en mètres, largeur w), lissé selon la taille d'un pixel.
+float pattern_line(float d, float w) {
+	float aa = max(fwidth(d), 0.0005);
+	return 1.0 - smoothstep(w - aa, w + aa, d);
+}
+
+
+// Le motif : (couleur, part du motif de 0 à 1).
+vec3 pattern_apply(vec3 base) {
+	vec3 n = abs(world_normal);
+	vec2 p;
+	if (n.y > 0.6) {
+		p = world_position.xz;
+	} else if (n.x > n.z) {
+		p = vec2(world_position.z, world_position.y);
+	} else {
+		p = vec2(world_position.x, world_position.y);
+	}
+	vec3 ink = pattern_color.rgb;
+	float s = pattern_scale;
+	vec3 result = base;
+	if (pattern == 1) {
+		// Point de Hongrie : des colonnes de lames à 45°, une colonne sur deux dans l'autre sens.
+		float column_width = 0.42 * s;
+		float plank = 0.1 * s;
+		float column = floor(p.x / column_width);
+		float x = p.x - column * column_width;
+		float slant = mod(column, 2.0) < 1.0 ? 1.0 : -1.0;
+		float along = (p.y + slant * x) * 0.70710678;
+		float index = floor(along / plank);
+		float f = along - index * plank;
+		float tone = pattern_hash(vec2(column, index));
+		result = base * (0.84 + 0.28 * tone);
+		float joint = min(min(f, plank - f), min(x, column_width - x));
+		result = mix(result, ink, pattern_line(joint, 0.0035) * 0.8);
+	} else if (pattern == 2) {
+		// Damier de marbre posé en losanges, avec un joint fin.
+		vec2 q = vec2(p.x + p.y, p.y - p.x) * 0.70710678 / (0.55 * s);
+		vec2 cell = floor(q);
+		float dark = mod(cell.x + cell.y, 2.0);
+		result = mix(base, ink, dark);
+		vec2 f = (q - cell) * 0.55 * s;
+		float joint = min(min(f.x, 0.55 * s - f.x), min(f.y, 0.55 * s - f.y));
+		result = mix(result, mix(ink, base, 0.5), pattern_line(joint, 0.003) * 0.6);
+	} else if (pattern == 3) {
+		// Éventails Art déco : des demi-cercles en écailles, rangées décalées, avec des arcs.
+		vec2 q = p / (0.34 * s);
+		float row = floor(q.y);
+		q.x += mod(row, 2.0) * 0.5;
+		vec2 cell = vec2(fract(q.x) - 0.5, fract(q.y));
+		float r = length(cell);
+		float arcs = min(abs(r - 0.5), abs(r - 0.32));
+		float ray = abs(fract(atan(cell.x, cell.y) / 3.14159265 * 4.0 + 0.5) - 0.5) * r;
+		float lines = max(pattern_line(arcs * 0.34 * s, 0.004), step(r, 0.32) * pattern_line(ray * 0.34 * s, 0.003));
+		result = mix(base, ink, lines * step(r, 0.52));
+	} else if (pattern == 4) {
+		// Boiseries : des panneaux encadrés d'une moulure (un filet clair et un filet sombre).
+		vec2 size = vec2(0.9, 1.1) * s;
+		vec2 f = mod(p, size);
+		float border = min(min(f.x, size.x - f.x), min(f.y, size.y - f.y));
+		result = base * (0.92 + 0.08 * pattern_hash(floor(p / size)));
+		result = mix(result, ink, pattern_line(abs(border - 0.08 * s), 0.008));
+		result = mix(result, base * 1.18, pattern_line(abs(border - 0.1 * s), 0.006));
+		result = mix(result, ink, pattern_line(border, 0.012));
+	} else if (pattern == 5) {
+		// Carrelage carré.
+		float tile = 0.2 * s;
+		vec2 f = mod(p, tile);
+		float joint = min(min(f.x, tile - f.x), min(f.y, tile - f.y));
+		result = base * (0.95 + 0.07 * pattern_hash(floor(p / tile)));
+		result = mix(result, ink, pattern_line(joint, 0.004));
+	} else if (pattern == 6) {
+		// Pierres de taille, rangées décalées.
+		vec2 block = vec2(0.8, 0.4) * s;
+		float row = floor(p.y / block.y);
+		vec2 q = vec2(p.x + mod(row, 2.0) * block.x * 0.5, p.y);
+		vec2 f = mod(q, block);
+		float joint = min(min(f.x, block.x - f.x), min(f.y, block.y - f.y));
+		result = base * (0.9 + 0.16 * pattern_hash(floor(q / block)));
+		result = mix(result, ink, pattern_line(joint, 0.007));
+	} else if (pattern == 7) {
+		// Rayures verticales (deux tons), avec un filet entre les deux.
+		float width = 0.14 * s;
+		float f = mod(p.x, width * 2.0);
+		result = f < width ? base : mix(base, ink, 0.35);
+		result = mix(result, ink, pattern_line(min(abs(f - width), min(f, width * 2.0 - f)), 0.004) * 0.7);
+	} else if (pattern == 8) {
+		// Treillis de losanges, avec un point au croisement.
+		vec2 q = vec2(p.x + p.y, p.y - p.x) * 0.70710678 / (0.3 * s);
+		vec2 f = fract(q) * 0.3 * s;
+		float lines = min(min(f.x, 0.3 * s - f.x), min(f.y, 0.3 * s - f.y));
+		result = mix(base, ink, pattern_line(lines, 0.004));
+		vec2 dot_q = fract(q + 0.5) - 0.5;
+		result = mix(result, ink, pattern_line(length(dot_q) * 0.3 * s, 0.012));
+	} else if (pattern == 9) {
+		// Tapis : un fond, et des bandes concentriques en marches (motif Art déco) tous les 40 cm.
+		vec2 q = p / (0.4 * s);
+		vec2 f = abs(fract(q) - 0.5);
+		float steps = max(f.x, f.y);
+		result = mix(base, ink, step(0.38, steps) * 0.8);
+		result = mix(result, ink, pattern_line(abs(steps - 0.2) * 0.4 * s, 0.006) * 0.6);
+	}
+	return mix(base, result, pattern_strength);
 }
 
 
@@ -40,6 +171,9 @@ vec4 toon_albedo(vec2 uv) {
 	vec4 color = albedo;
 	if (use_albedo_texture) {
 		color *= texture(albedo_texture, uv);
+	}
+	if (pattern != 0) {
+		color.rgb = pattern_apply(color.rgb);
 	}
 	return color;
 }

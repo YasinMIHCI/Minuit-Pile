@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bdbk7ckjscsx7"
+path="res://.godot/imported/bandleader.dialogue-145a9a6d130c6ff504516c83a9d6968c.tres"
+
+[deps]
+
+source_file="res://characters/bandleader/bandleader.dialogue"
+dest_files=["res://.godot/imported/bandleader.dialogue-145a9a6d130c6ff504516c83a9d6968c.tres"]
+
+[params]
+
+defaults=true

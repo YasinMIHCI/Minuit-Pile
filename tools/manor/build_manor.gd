@@ -45,7 +45,7 @@ func _run() -> void:
 	await process_frame
 	var mesh := ManorNavigation.make_navigation_mesh()
 	mesh.filter_baking_aabb = NAVIGATION_AREA
-	ManorNavigation.bake_from(building, mesh)
+	ManorNavigation.bake_from(building, mesh, ManorBuilder.closed_areas(ManorPlan.get_plan()))
 	print("Zone de marche : %d polygones" % mesh.get_polygon_count())
 	error = ResourceSaver.save(mesh, OUTPUT_NAVIGATION, ResourceSaver.FLAG_COMPRESS)
 	if error != OK:

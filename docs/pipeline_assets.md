@@ -100,9 +100,25 @@ Armchair (StaticBody3D, couche 1 « monde »)
 
 Pour changer l'apparence d'un meuble existant, il suffit de remplacer `Visual/Model` : les emplois du temps, les spots et les interactions ne bougent pas.
 
+### Les meubles et objets faits par script (étape 7.12)
+Les meubles, luminaires, voitures et objets-indices du manoir sont fabriqués par
+`tools/blender/make_props.py` (des formes simples dans le style du jeu, rien de téléchargé) :
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" -b --factory-startup --python tools/blender/make_props.py -- --only piano_grand,chair_dining --preview C:\temp\apercus
+```
+
+- Sans `--only`, tous les modèles sont refaits. `--preview` enregistre une image de chacun (vue de trois quarts face).
+- Chaque modèle va dans `assets/models/props/<id>/<id>.glb`, avec sa ligne dans `assets/CREDITS.csv` (licence « propriété du projet »).
+- Le générateur du manoir les pose avec `BlockProps.model(...)` : si le `.glb` manque, le meuble garde ses blocs de la maquette. Après un changement : relancer l'import, puis `tools/manor/build_manor.gd`.
+- Les fichiers dont le nom commence par `light_` (luminaires) ne font pas d'ombre : leur lampe est dedans.
+- Une place assise pour les personnages : un nœud `NpcSeat` (`world/props/npc_seat.gd`) posé au milieu de l'assise, à sa hauteur.
+
 ---
 
 ## 6. Les personnages
+Depuis l'étape 7.11, les personnages du manoir sont fabriqués par `tools/blender/make_characters.py` (corps, coiffures et animations de Quaternius, CC0, rangés dans `sources/models/quaternius/`) : un modèle par personnage dans `assets/models/characters/<id>/`, tous sur le même squelette, et une bibliothèque d'animations partagée (`assets/models/characters/shared/character_animations.glb`). `--only master,wife` refait seulement ces personnages, `--preview <dossier>` enregistre des images de face et de profil. Ce qui suit décrit l'ancienne méthode, toujours valable pour un modèle téléchargé à part.
+
 Premier exemple : le majordome (`characters/test_butler/test_butler.tres`) utilise « Man in Suit » de Quaternius (CC0), nettoyé avec :
 
 ```powershell

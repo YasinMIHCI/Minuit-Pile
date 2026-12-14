@@ -8,6 +8,11 @@ butler: Monsieur désire ? [ID:BASTIDE_GREETING]
 	do learn("keys_board")
 	butler: Elles sont au tableau de l'office, monsieur, et elles y restent. [ID:BASTIDE_KEYS]
 	=> start
+- Lui confier ta montre jusqu'à minuit et quart [if flag("ring_needle_disarmed") and not flag("beacon_link_broken") /] [ID:BASTIDE_ASK_WATCH]
+	butler: Je la garderai comme l'argenterie, monsieur. C'est-à-dire mieux que ma vie. [ID:BASTIDE_WATCH]
+	do set_flag("watch_given_ally")
+	do set_flag("beacon_link_broken")
+	=> start
 - Parler de… [#topics] [ID:BASTIDE_ASK_TOPICS]
 	=> start
 - Prendre congé [ID:BASTIDE_ASK_LEAVE]
@@ -21,6 +26,8 @@ do learn("married_june_12")
 
 ~ topic_person_master
 butler: Monsieur est d'humeur grave, ce soir. Il a passé l'après-midi à écrire, dans la bibliothèque. [ID:BASTIDE_TOPIC_MASTER]
+butler: Il y passe beaucoup de temps. C'est par là qu'il monte à son bureau, quand il ne veut croiser personne. [ID:BASTIDE_TOPIC_MASTER_PASSAGE]
+do learn("passage_library_study")
 => start
 
 ~ topic_ring_pricked

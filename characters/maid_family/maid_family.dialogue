@@ -1,0 +1,8 @@
+~ start
+maid_family: Madame se repose, monsieur. On ne la dérange pas. [ID:MADELEINE_GREETING]
+- Lui demander comment va madame [ID:MADELEINE_ASK_INFO]
+	maid_family: Madame a pleuré, après le kiosque. Ça ne me regarde pas. Ça ne vous regarde pas non plus. [ID:MADELEINE_INFO]
+	=> start
+- Prendre congé [ID:MADELEINE_ASK_LEAVE]
+	maid_family: Monsieur. [ID:MADELEINE_LEAVE]
+=> END

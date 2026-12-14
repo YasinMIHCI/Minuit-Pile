@@ -3,6 +3,8 @@
 Version 1.0, 11 décembre 2026. La journée du samedi 13 novembre 1937, de 9h00 à 0h15, pour tous les personnages.
 Construite sur `docs/mystere.md` (la solution) et `docs/personnages.md` (qui est qui). Les identifiants d'informations entre crochets, comme `[revolver_in_clock]`, renvoient à `docs/indices.md`.
 
+> **Mise à jour du 13 décembre 2026 (phase 7).** La journée jouée dans le jeu vient maintenant de `data/story/story_plan.gd`, qui fait foi. Quelques heures y ont bougé de quelques minutes pour que les personnages aient le temps de marcher d'une pièce à l'autre (par exemple : la répétition de Julien et le fumoir à 14h16, le télégramme à 14h34 puis 14h52, la serre à 15h46, le kiosque à 17h17, Morel coupe le téléphone à 22h40, Lucia étranglée à 23h24 et son revolver repris à 23h33). Lucia cache son revolver dans l'horloge à 14h45.
+
 Tout ici est une **[Proposition]** de Claude, à valider ou corriger. C'est la base des emplois du temps (`Schedule`), des événements (`data/events/`) et des conversations (`data/conversations/`) qu'on fabriquera en phase 6.
 
 ---

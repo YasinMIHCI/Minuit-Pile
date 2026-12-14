@@ -10,7 +10,7 @@ Chaque étape est prévue pour **un prompt**, parfois deux. Pour lancer la suiva
 
 S'il faut trancher une question de design en chemin, Claude pose la question avant d'avancer.
 
-**Étape en cours : 7.3** (les passages secrets et les zones privées de l'étage). Le playtest 6.7 est reporté (mode d'emploi dans `docs/tranche_verticale.md` §7) : tu as lancé la phase 7 sans l'attendre.
+**La phase 7 est faite** (vrais personnages, vrai manoir et vraie musique compris, le 2026-12-14). Reste en suspens : les vrais enregistrements de 7.14 (pas, portes, verres) et les trames dans les ombres (7.13, à décider). Le playtest 6.7 est toujours reporté (mode d'emploi dans `docs/tranche_verticale.md` §7) : c'est la prochaine chose à faire, avec le jalon F.
 
 ---
 
@@ -107,34 +107,34 @@ Cette phase est longue : certaines étapes prendront plus d'un prompt (Claude le
   - *Vérifier* : une image du plan de chaque niveau, et l'outil Chronologie trouve tous les spots.
 - [x] **7.2 Maquette en blocs de l'étage et de la cave** (fait le 2026-12-12) : escaliers praticables, zone de marche sur plusieurs niveaux, portes et clés.
   - *Vérifier* : tu montes et descends partout ; un personnage va tout seul de la cave à l'étage.
-- [ ] **7.3 Les 2 passages secrets** (bibliothèque ↔ bureau du maître, cave ↔ office) et les zones privées de l'étage (chambres, bureau).
+- [x] **7.3 Les 2 passages secrets** (bibliothèque ↔ bureau du maître, cave ↔ office) et les zones privées de l'étage (chambres, bureau). (fait le 2026-12-12, choix **à valider** : `docs/plan_complet.md`)
   - *Vérifier* : un passage n'apparaît qu'une fois qu'on connaît son existence.
 
 ### Toute la journée, tous les personnages
-- [ ] **7.4 Les 5 principaux qui manquent** : Hélène et Julien Vasseur, le député Mérindol, le banquier Tessier, le comte Ricardi. Fiches, dialogues FR/EN, emplois du temps du soir.
-- [ ] **7.5 La journée de 9h à 18h** pour tous les personnages : l'arrivée en taxi à 9h, les emplois du temps, les événements et les conversations de `docs/chronologie.md`.
+- [x] **7.4 Les 5 principaux qui manquent** : Hélène et Julien Vasseur, le député Mérindol, le banquier Tessier, le comte Ricardi. Fiches, dialogues FR/EN, emplois du temps du soir. (fait le 2026-12-13, choix **à valider** : journal §9 de la conception)
+- [x] **7.5 La journée de 9h à 18h** pour tous les personnages : l'arrivée en taxi à 9h, les emplois du temps, les événements et les conversations de `docs/chronologie.md`. (fait le 2026-12-13, choix **à valider** : journal §9 de la conception)
   - *Vérifier* : l'outil Chronologie montre la journée entière sans trou ni chevauchement.
-- [ ] **7.6 Les 20 figurants** (`docs/chronologie.md` §6) : domestiques, musiciens, invités secondaires, avec des comportements simples (servir, jouer, danser, bavarder en groupe), et assez légers pour garder le jeu fluide.
-- [ ] **7.7 La couche 3 : le complot et le traître.** Les indices et documents de `docs/indices.md` (les Horlogers, le chef et le traître, le registre du banquier, le disque de secours, les armes et les explosifs de la cave), et les autres victimes possibles (`docs/mystere.md` §10).
-- [ ] **7.8 Le photographe complet** : l'ennemi caché sur toute la journée (`docs/mystere.md` §5) : ses écarts d'une boucle à l'autre, tout ce qu'il fait de ce que tu lui dis, ce qu'il fait quand il se sait découvert, et son marché.
-- [ ] **7.9 Toutes les fins** (`docs/mystere.md` §11) : la journée définitive, le choix de la fin à 0h15, les épilogues, « revenir à la dernière boucle ».
-- [ ] **7.10 Vérification de toute l'histoire** : la journée complète simulée par les tests, une partie automatique par fin, chasse aux incohérences.
+- [x] **7.6 Les 20 figurants** (`docs/chronologie.md` §6) : domestiques, musiciens, invités secondaires, avec des comportements simples (servir, jouer, danser, bavarder en groupe), et assez légers pour garder le jeu fluide. (fait le 2026-12-13, choix **à valider** : journal §9 de la conception)
+- [x] **7.7 La couche 3 : le complot et le traître.** Les indices et documents de `docs/indices.md` (les Horlogers, le chef et le traître, le registre du banquier, le disque de secours, les armes et les explosifs de la cave), et les autres victimes possibles (`docs/mystere.md` §10). (fait le 2026-12-13, choix **à valider** : journal §9 de la conception)
+- [x] **7.8 Le photographe complet** : l'ennemi caché sur toute la journée (`docs/mystere.md` §5) : ses écarts d'une boucle à l'autre, tout ce qu'il fait de ce que tu lui dis, ce qu'il fait quand il se sait découvert, et son marché. (fait le 2026-12-13, choix **à valider** : journal §9 de la conception)
+- [x] **7.9 Toutes les fins** (`docs/mystere.md` §11) : la journée définitive, le choix de la fin à 0h15, les épilogues, « revenir à la dernière boucle ». (fait le 2026-12-13, choix **à valider** : journal §9 de la conception)
+- [x] **7.10 Vérification de toute l'histoire** : la journée complète simulée par les tests, une partie automatique par fin, chasse aux incohérences. (fait le 2026-12-13, choix **à valider** : journal §9 de la conception)
   - *Vérifier* : tous les tests passent ; chaque fin s'atteint par le chemin écrit dans `docs/indices.md`.
 
 **Jalon F : tout le jeu se joue de 9h à 0h15, en blocs et en capsules, avec toutes les fins.** On refait un playtest avec de nouvelles personnes.
 
 ### L'habillage
-- [ ] **7.11 Les vrais personnages** : un squelette commun, une tenue et une tête par personnage (bibliothèques libres de droits ou IA), les animations partagées (marcher, s'asseoir, parler, servir, danser, paniquer, tomber).
-- [ ] **7.12 Le vrai manoir** : murs, moulures, sols, portes et fenêtres Art déco, meubles, et un modèle pour chaque objet-indice.
-- [ ] **7.13 La lumière de la journée** : le soleil de 9h à la nuit, une palette par moment (matin clair et froid, après-midi doré, nuit bleutée avec lampes chaudes), et peut-être des trames dans les ombres (à décider).
-- [ ] **7.14 Le son** : ambiance de chaque pièce, bruitages (pas, portes, verres), brouhaha de foule en 3D, la grande horloge, la radio.
-- [ ] **7.15 La musique** jouée dans le monde : jazz et swing de l'orchestre, gramophone, radio (libres de droits).
+- [x] **7.11 Les vrais personnages** : un squelette commun, une tenue et une tête par personnage (bibliothèques libres de droits ou IA), les animations partagées (marcher, s'asseoir, parler, servir, danser, paniquer, tomber). (fait le 2026-12-14 : `tools/blender/make_characters.py` habille les 30 personnages sur les corps des « Universal Base Characters » de Quaternius (CC0), les animations partagées viennent de l'« Universal Animation Library » (CC0) ; les personnages s'assoient sur les chaises, bancs et canapés (`world/props/npc_seat.gd`). Choix **à valider** : journal §9 de la conception)
+- [x] **7.12 Le vrai manoir** : murs, moulures, sols, portes et fenêtres Art déco, meubles, et un modèle pour chaque objet-indice. (fait le 2026-12-14 : motifs des sols et des papiers peints dans le shader, 60 modèles faits par `tools/blender/make_props.py` (meubles, voitures, luminaires, objets-indices), plinthes, cimaises, corniches, chambranles, fenêtres à petits bois et rideaux posés par le générateur du manoir ; rien n'a été téléchargé. Choix **à valider** : journal §9 de la conception)
+- [x] **7.13 La lumière de la journée** : le soleil de 9h à la nuit, une palette par moment (matin clair et froid, après-midi doré, nuit bleutée avec lampes chaudes), et peut-être des trames dans les ombres (à décider). (fait le 2026-12-13 : `systems/time/day_light.gd` ; sans trames dans les ombres, à décider)
+- [x] **7.14 Le son** : ambiance de chaque pièce, bruitages (pas, portes, verres), brouhaha de foule en 3D, la grande horloge, la radio. (fait en partie le 2026-12-13 : ambiances calculées par le jeu, vent, oiseaux, grillons, murmure de foule, `systems/audio/` ; les vrais enregistrements, pas, portes et verres attendent ton accord pour télécharger des sons libres)
+- [x] **7.15 La musique** jouée dans le monde : jazz et swing de l'orchestre, gramophone, radio (libres de droits). (fait le 2026-12-14 : 10 morceaux de Kevin MacLeod (CC BY 4.0, crédités) dans `assets/audio/music/`, joués par l'orchestre, le gramophone du salon, la TSF de l'office et la régie (`systems/audio/world_music.gd`) ; le son vient de l'instrument)
 
 ### Menus, confort, langues
-- [ ] **7.16 Écran titre et menus** : Nouvelle partie, Continuer, Options, Crédits, Quitter ; menu pause complet ; confirmation avant d'effacer une partie.
-- [ ] **7.17 Options** : volumes, image (plein écran, résolution, qualité), souris (sensibilité, inverser), touches modifiables, secousse de l'image oui/non, vitesse du texte.
-- [ ] **7.18 Accessibilité** : taille et fond des sous-titres, couleurs lisibles par les daltoniens, mouvements réduits, viseur plus visible, indication de la direction des voix.
-- [ ] **7.19 Traduction anglaise complète** : relecture de tous les textes, vérification automatique (aucun texte sans traduction, longueurs qui tiennent à l'écran).
+- [x] **7.16 Écran titre et menus** : Nouvelle partie, Continuer, Options, Crédits, Quitter ; menu pause complet ; confirmation avant d'effacer une partie. (fait le 2026-12-13 : `ui/title_screen.tscn` est la scène de départ)
+- [x] **7.17 Options** : volumes, image (plein écran, résolution, qualité), souris (sensibilité, inverser), touches modifiables, secousse de l'image oui/non, vitesse du texte. (fait le 2026-12-13 : `ui/options_panel.gd` ; pas de choix de résolution, la qualité règle la résolution du rendu 3D)
+- [x] **7.18 Accessibilité** : taille et fond des sous-titres, couleurs lisibles par les daltoniens, mouvements réduits, viseur plus visible, indication de la direction des voix. (fait le 2026-12-13 : taille des textes, fond opaque, viseur visible, direction des voix, sans secousses ni flashs ; l'interface ne repose jamais sur la couleur seule)
+- [x] **7.19 Traduction anglaise complète** : relecture de tous les textes, vérification automatique (aucun texte sans traduction, longueurs qui tiennent à l'écran). (fait le 2026-12-13 : tous les textes ont leur anglais, vérifié par les tests ; relecture humaine des longueurs à faire au playtest)
 
 **Jalon G : le jeu complet est beau, réglable et traduit.** On passe à la finition.
 

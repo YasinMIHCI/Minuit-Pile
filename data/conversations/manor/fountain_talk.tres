@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="Conversation" format=3]
 
-[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="1_conversation"]
-[ext_resource type="Resource" path="res://data/conversations/manor/fountain_talk.dialogue" id="2_dialogue"]
+[ext_resource type="Resource" path="res://data/conversations/manor/fountain_talk.dialogue" id="1_cbalq"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="2_endlh"]
 
 [resource]
-script = ExtResource("1_conversation")
+script = ExtResource("2_endlh")
 conversation_id = &"fountain_talk"
 start_flag = &"event.fountain_talk.done"
-dialogue = ExtResource("2_dialogue")
+dialogue = ExtResource("1_cbalq")

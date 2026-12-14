@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/guest_notary/guest_notary.dialogue" id="1_qyuc4"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/guest_notary/guest_notary.glb" id="2_xcnc4"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_mrn3b"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_squef"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_cf2hy"]
+
+[sub_resource type="Resource" id="Resource_xem3j"]
+script = ExtResource("3_mrn3b")
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_kjei3"]
+script = ExtResource("3_mrn3b")
+start_minute = 148
+spot_id = &"hall.attente_5"
+activity = &"arrive"
+
+[sub_resource type="Resource" id="Resource_iemm8"]
+script = ExtResource("3_mrn3b")
+start_minute = 180
+spot_id = &"salon.invites_6"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_0yfyu"]
+script = ExtResource("3_mrn3b")
+start_minute = 210
+spot_id = &"salle_a_manger.table_bout_2"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_klpg5"]
+script = ExtResource("3_mrn3b")
+start_minute = 300
+spot_id = &"bibliotheque.table"
+activity = &"read"
+
+[sub_resource type="Resource" id="Resource_8npbj"]
+script = ExtResource("3_mrn3b")
+start_minute = 420
+spot_id = &"terrasse.fumeurs"
+activity = &"smoke"
+
+[sub_resource type="Resource" id="Resource_nomny"]
+script = ExtResource("3_mrn3b")
+start_minute = 540
+spot_id = &"salon.foyer"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_8w7lc"]
+script = ExtResource("3_mrn3b")
+start_minute = 652
+spot_id = &"salle_a_manger.table_bout_2"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_dehgk"]
+script = ExtResource("3_mrn3b")
+start_minute = 712
+spot_id = &"fumoir.fenetre"
+activity = &"smoke"
+
+[sub_resource type="Resource" id="Resource_ay608"]
+script = ExtResource("3_mrn3b")
+start_minute = 776
+spot_id = &"salle_de_bal.assistance_11"
+activity = &"watch"
+
+[sub_resource type="Resource" id="Resource_xmyn0"]
+script = ExtResource("4_squef")
+entries = Array[ExtResource("3_mrn3b")]([SubResource("Resource_xem3j"), SubResource("Resource_kjei3"), SubResource("Resource_iemm8"), SubResource("Resource_0yfyu"), SubResource("Resource_klpg5"), SubResource("Resource_8npbj"), SubResource("Resource_nomny"), SubResource("Resource_8w7lc"), SubResource("Resource_dehgk"), SubResource("Resource_ay608")])
+
+[resource]
+script = ExtResource("5_cf2hy")
+character_id = &"guest_notary"
+name_key = "NPC_GUEST_NOTARY"
+model = ExtResource("2_xcnc4")
+body_color = Color(0.25, 0.25, 0.3, 1)
+walk_speed = 2.2
+schedule = SubResource("Resource_xmyn0")
+dialogue = ExtResource("1_qyuc4")
+intro_memory = &"person_guest_notary"
+voice_pitch = 0.85

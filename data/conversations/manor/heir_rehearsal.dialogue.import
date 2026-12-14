@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bkwvf47v4nbmg"
+path="res://.godot/imported/heir_rehearsal.dialogue-bae29efae3028a0f6035d857014b912c.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/heir_rehearsal.dialogue"
+dest_files=["res://.godot/imported/heir_rehearsal.dialogue-bae29efae3028a0f6035d857014b912c.tres"]
+
+[params]
+
+defaults=true

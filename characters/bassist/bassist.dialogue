@@ -1,0 +1,8 @@
+~ start
+bassist: Dédé. Contrebasse. Je parle peu. [ID:DEDE_GREETING]
+- Lui demander s'il aime la soirée [ID:DEDE_ASK_INFO]
+	bassist: Non. [ID:DEDE_INFO]
+	=> start
+- Prendre congé [ID:DEDE_ASK_LEAVE]
+	bassist: … [ID:DEDE_LEAVE]
+=> END

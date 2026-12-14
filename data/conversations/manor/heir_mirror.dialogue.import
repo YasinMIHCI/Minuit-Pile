@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cooto5xmk6xq4"
+path="res://.godot/imported/heir_mirror.dialogue-5244e8a471f5c6cf125470f97a8ecb86.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/heir_mirror.dialogue"
+dest_files=["res://.godot/imported/heir_mirror.dialogue-5244e8a471f5c6cf125470f97a8ecb86.tres"]
+
+[params]
+
+defaults=true

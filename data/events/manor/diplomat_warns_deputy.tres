@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_6hait"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_dfjqs"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_svmof"]
+
+[sub_resource type="Resource" id="Resource_gegdg"]
+script = ExtResource("2_dfjqs")
+character_id = &"diplomat"
+spot_query = "fumoir"
+
+[sub_resource type="Resource" id="Resource_ywqor"]
+script = ExtResource("2_dfjqs")
+character_id = &"deputy"
+spot_query = "fumoir"
+
+[resource]
+script = ExtResource("3_svmof")
+event_id = &"diplomat_warns_deputy"
+trigger_minute = 818
+required_flags = Array[StringName]([&"event.italian_song.done"])
+participants = Array[ExtResource("2_dfjqs")]([SubResource("Resource_gegdg"), SubResource("Resource_ywqor")])
+max_delay_minutes = 10

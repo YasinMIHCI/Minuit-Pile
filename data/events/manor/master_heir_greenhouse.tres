@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_qgv5s"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_clhyd"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_hfhdn"]
+
+[sub_resource type="Resource" id="Resource_6e6ae"]
+script = ExtResource("2_clhyd")
+character_id = &"master"
+spot_query = "serre"
+
+[sub_resource type="Resource" id="Resource_6b5ti"]
+script = ExtResource("2_clhyd")
+character_id = &"heir"
+spot_query = "serre"
+
+[resource]
+script = ExtResource("3_hfhdn")
+event_id = &"master_heir_greenhouse"
+trigger_minute = 406
+participants = Array[ExtResource("2_clhyd")]([SubResource("Resource_6e6ae"), SubResource("Resource_6b5ti")])
+max_delay_minutes = 8

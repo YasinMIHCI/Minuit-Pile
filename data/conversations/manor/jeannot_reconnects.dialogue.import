@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://drmcupj6yb4rt"
+path="res://.godot/imported/jeannot_reconnects.dialogue-8742e8f483221aa3cad4440c6568ff41.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/jeannot_reconnects.dialogue"
+dest_files=["res://.godot/imported/jeannot_reconnects.dialogue-8742e8f483221aa3cad4440c6568ff41.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Conversation" format=3]
+
+[ext_resource type="Resource" path="res://data/conversations/manor/master_valet_ring.dialogue" id="1_yt84c"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="2_jgn3p"]
+
+[resource]
+script = ExtResource("2_jgn3p")
+conversation_id = &"master_valet_ring"
+start_flag = &"event.master_valet_ring.done"
+dialogue = ExtResource("1_yt84c")

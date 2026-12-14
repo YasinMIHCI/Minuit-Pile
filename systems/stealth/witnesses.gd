@@ -13,6 +13,9 @@ const BLOCKING_MASK: int = 1 | 32
 
 ## Vrai si ce personnage voit le point target (en général la tête du joueur).
 static func can_see(npc: Npc, target: Vector3) -> bool:
+	# Un mort, ou quelqu'un qui n'est pas au manoir, ne voit rien.
+	if npc.is_lying() or npc.is_away():
+		return false
 	var eye := npc.global_position + Vector3.UP * EYE_HEIGHT
 	var to_target := target - eye
 	if to_target.length() > SIGHT_RANGE:

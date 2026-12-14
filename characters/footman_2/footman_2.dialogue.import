@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://xudifjbbpiw"
+path="res://.godot/imported/footman_2.dialogue-bd2000a02d51284fece3551418d89e1b.tres"
+
+[deps]
+
+source_file="res://characters/footman_2/footman_2.dialogue"
+dest_files=["res://.godot/imported/footman_2.dialogue-bd2000a02d51284fece3551418d89e1b.tres"]
+
+[params]
+
+defaults=true

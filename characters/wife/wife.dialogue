@@ -1,0 +1,49 @@
+~ start
+if before("18:00")
+	wife: Monsieur Lacombe, je suppose. Édouard dit que vous veillez sur lui. Comme c'est rassurant. [ID:HELENE_GREETING_DAY]
+else
+	wife: Encore vous, monsieur Lacombe ? Vous allez finir par me faire danser. [ID:HELENE_GREETING]
+=> menu
+
+~ menu
+wife: Oui ? [ID:HELENE_MENU]
+- Lui demander comment va son mari [ID:HELENE_ASK_HUSBAND]
+	wife: Il écrit, il s'enferme, il ne dort plus. Depuis l'automne, ce n'est plus le même homme. [ID:HELENE_HUSBAND_01]
+	wife: Il dit qu'il va [b]tout dire[/b] à minuit. Tout quoi ? Il ne me dit plus rien, à moi. [ID:HELENE_HUSBAND_02]
+	do learn("master_turned")
+	=> menu
+- Lui demander où son mari range ses papiers [ID:HELENE_ASK_PAPERS]
+	wife: Dans son secrétaire, à la bibliothèque. Le code ? Une date, bien sûr. Celle de ses [b]premières noces[/b]. [ID:HELENE_PAPERS_01]
+	wife: Il n'a jamais su oublier Marguerite. Moi, je fais semblant de ne pas le savoir. [ID:HELENE_PAPERS_02]
+	=> menu
+- La prévenir qu'on veut tuer son mari [if (knows("ring_needle") or knows("singer_plan") or knows("deputy_is_chief")) and not flag("wife_knows_plot") /] [ID:HELENE_ASK_WARN]
+	wife: Tuer Édouard ? Ici, ce soir ? [ID:HELENE_WARN_01]
+	wife: … Je crois savoir à qui je dois parler. Merci, monsieur Lacombe. [ID:HELENE_WARN_02]
+	do set_flag("wife_knows_plot")
+	=> menu
+- Parler de… [#topics] [ID:HELENE_ASK_TOPICS]
+	=> menu
+- Prendre congé [ID:HELENE_ASK_LEAVE]
+	wife: Monsieur. [ID:HELENE_LEAVE]
+=> END
+
+~ topic_wife_affair
+wife: Vous m'espionnez, monsieur ? Gaston est un ami. Un ami attentionné, quand mon mari ne l'est plus. [ID:HELENE_TOPIC_AFFAIR]
+=> menu
+
+~ topic_deputy_is_chief
+wife: Gaston ? C'est absurde. Il est député, voyons. Il aime la France… [ID:HELENE_TOPIC_CHIEF_01]
+wife: … Il m'a dit, au kiosque, que rien ne serait dit ce soir. Rien. Je n'avais pas compris. [ID:HELENE_TOPIC_CHIEF_02]
+=> menu
+
+~ topic_person_master
+wife: Édouard m'a épousée pour l'argent de mon père. Je l'ai épousé pour son nom. Nous avons été honnêtes, au moins sur ce point. [ID:HELENE_TOPIC_MASTER]
+=> menu
+
+~ topic_person_heir
+wife: Julien ? Ce n'est pas mon fils, monsieur. Mais je l'aime bien. Il boit trop, et il écoute Gaston. Les deux me font peur. [ID:HELENE_TOPIC_HEIR]
+=> menu
+
+~ topic_married_june_12
+wife: Le douze juin. Vous voyez, tout le monde le sait. [ID:HELENE_TOPIC_JUNE]
+=> menu

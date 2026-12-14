@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_iyj7j"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_sl6pq"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_36wre"]
+
+[sub_resource type="Resource" id="Resource_dfnye"]
+script = ExtResource("2_sl6pq")
+character_id = &"diplomat"
+spot_query = "hall.telephone"
+
+[resource]
+script = ExtResource("3_36wre")
+event_id = &"diplomat_phone"
+trigger_minute = 420
+participants = Array[ExtResource("2_sl6pq")]([SubResource("Resource_dfnye")])
+max_delay_minutes = 10

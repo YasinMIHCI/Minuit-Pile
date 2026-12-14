@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_1qas4"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_q72sc"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_cn1iw"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_7rgn3"]
+
+[sub_resource type="Resource" id="Resource_ec02j"]
+script = ExtResource("2_q72sc")
+flag = &"heir_dead"
+
+[sub_resource type="Resource" id="Resource_1bbpt"]
+script = ExtResource("3_cn1iw")
+character_id = &"heir"
+spot_query = "salle_de_bal.galerie_milieu"
+
+[sub_resource type="Resource" id="Resource_c6hi3"]
+script = ExtResource("3_cn1iw")
+character_id = &"deputy"
+spot_query = "salle_de_bal"
+
+[resource]
+script = ExtResource("4_7rgn3")
+event_id = &"heir_pushed"
+trigger_minute = 882
+required_flags = Array[StringName]([&"heir_refuses"])
+forbidden_flags = Array[StringName]([&"heir_protected"])
+participants = Array[ExtResource("3_cn1iw")]([SubResource("Resource_1bbpt"), SubResource("Resource_c6hi3")])
+max_delay_minutes = 2
+effects = Array[ExtResource("1_1qas4")]([SubResource("Resource_ec02j")])

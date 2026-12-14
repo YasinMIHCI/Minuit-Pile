@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/props/armchair_deco/armchair_deco.glb" id="1_model"]
 [ext_resource type="Script" path="res://systems/interaction/interactable.gd" id="3_interactable"]
 [ext_resource type="Script" path="res://systems/interaction/seat.gd" id="4_seat"]
+[ext_resource type="Script" path="res://world/props/npc_seat.gd" id="5_npc_seat"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.88, 1.1, 0.86)
@@ -23,6 +24,10 @@ shape = SubResource("BoxShape3D_body")
 
 [node name="SeatPoint" type="Marker3D" parent="."]
 position = Vector3(0, 1.1, 0.02)
+
+[node name="NpcSeat" type="Marker3D" parent="."]
+position = Vector3(0, 0.46, -0.04)
+script = ExtResource("5_npc_seat")
 
 [node name="Interactable" type="Area3D" parent="."]
 script = ExtResource("3_interactable")

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_ryxoo"]
+
+[resource]
+script = ExtResource("1_ryxoo")
+memory_id = &"deputy_is_chief"
+title_key = "MEM_DEPUTY_IS_CHIEF_TITLE"
+text_key = "MEM_DEPUTY_IS_CHIEF_TEXT"
+category = 2
+characters = Array[StringName]([&"deputy"])

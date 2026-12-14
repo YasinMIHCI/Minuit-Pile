@@ -1,0 +1,8 @@
+~ start
+guest_aviator: Jacqueline Dorian. Oui, celle de l'Atlantique. Vous voulez un autographe, ou une histoire ? [ID:DORIAN_GREETING]
+- Lui demander une histoire [ID:DORIAN_ASK_INFO]
+	guest_aviator: En 1934, j'ai traversé l'Atlantique avec une montre arrêtée. J'ai navigué au soleil. Les montres, je ne m'y fie plus. [ID:DORIAN_INFO]
+	=> start
+- Prendre congé [ID:DORIAN_ASK_LEAVE]
+	guest_aviator: Bon vent ! [ID:DORIAN_LEAVE]
+=> END

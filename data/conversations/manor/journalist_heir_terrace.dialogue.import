@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://tay7rkfvcy6s"
+path="res://.godot/imported/journalist_heir_terrace.dialogue-77438c33e2cddea2f104af0d7056ce30.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/journalist_heir_terrace.dialogue"
+dest_files=["res://.godot/imported/journalist_heir_terrace.dialogue-77438c33e2cddea2f104af0d7056ce30.tres"]
+
+[params]
+
+defaults=true

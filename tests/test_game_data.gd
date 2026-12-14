@@ -145,6 +145,14 @@ func test_every_condition_flag_can_be_raised() -> void:
 		for node: Node in manor.find_children("*", "", true, false):
 			if node is FlagAction:
 				produced.append((node as FlagAction).flag)
+			elif node is FlagSwitch:
+				produced.append_array((node as FlagSwitch).flags)
+			elif node is PlayerPresence:
+				produced.append((node as PlayerPresence).flag)
+			elif node is Door:
+				produced.append((node as Door).get_unlocked_flag())
+				produced.append((node as Door).get_locked_flag())
+				produced.append((node as Door).get_open_flag())
 			elif node is CodeLock:
 				produced.append((node as CodeLock).open_flag)
 			elif node is ApproachTalk:
@@ -176,14 +184,14 @@ func test_the_slice_has_its_three_outcomes() -> void:
 	var by_id: Dictionary[StringName, WorldEvent] = {}
 	for event: WorldEvent in _manor_events(_manors[MANOR_SCENE]):
 		by_id[event.event_id] = event
-	assert_true(_ends_loop(by_id[&"midnight_shot"], LoopManager.EndReason.TARGET_DIED), "la balle de minuit")
+	assert_true(_ends_loop(by_id[&"shot_rewind"], LoopManager.EndReason.TARGET_DIED), "la balle de minuit")
 	assert_eq(by_id[&"midnight_shot"].trigger_minute, GameClock.MIDNIGHT)
-	assert_true(_ends_loop(by_id[&"poison_collapse"], LoopManager.EndReason.TARGET_COLLAPSED), "le poison à 0h03")
-	var ending := false
-	for effect: EventEffect in by_id[&"slice_end"].effects:
-		if effect is EndingEffect and (effect as EndingEffect).ending_id == &"a_suivre":
-			ending = true
-	assert_true(ending, "la fin « À suivre »")
+	assert_true(_ends_loop(by_id[&"collapse_rewind"], LoopManager.EndReason.TARGET_COLLAPSED), "le poison à 0h03")
+	var day_end := false
+	for effect: EventEffect in by_id[&"day_end"].effects:
+		if effect is DayEndEffect:
+			day_end = true
+	assert_true(day_end, "à minuit et quart, la fin se choisit d'après les drapeaux")
 
 
 # --- Outils du test -------------------------------------------------------------

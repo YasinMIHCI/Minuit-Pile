@@ -1,0 +1,8 @@
+~ start
+footman_1: Une coupe, monsieur ? [ID:RAYMOND_GREETING]
+- Lui demander ce qui se dit au service [ID:RAYMOND_ASK_INFO]
+	footman_1: Que monsieur va faire une grande annonce. Et que monsieur le député boit plus que d'habitude. [ID:RAYMOND_INFO]
+	=> start
+- Prendre congé [ID:RAYMOND_ASK_LEAVE]
+	footman_1: Monsieur. [ID:RAYMOND_LEAVE]
+=> END

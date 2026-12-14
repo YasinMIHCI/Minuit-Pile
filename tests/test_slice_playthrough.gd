@@ -114,7 +114,7 @@ func test_the_whole_slice_in_two_loops() -> void:
 	# Boucle 2 : Victor se souvient ; on fouille la chambre noire avant qu'il y aille.
 	await _start_loop(2)
 	assert_eq(_npc(&"photographer").get_spot_id(), &"cour.grille_2", "Victor attend à la grille")
-	await _wait_until("18:05")
+	await _wait_until("18:10")
 	await _go_near(&"DarkroomKey")
 	await _alt_or_use(&"DarkroomKey")
 	assert_true(Pocket.has_item(&"darkroom_key"), "la clé de la chambre noire")
@@ -126,6 +126,9 @@ func test_the_whole_slice_in_two_loops() -> void:
 	door_zone.interact(_player)
 	assert_true(door.is_open(), "la porte s'ouvre")
 	await _go_near(&"Sketch")
+	# On referme derrière soi : la cuisine voisine est pleine (les musiciens dînent).
+	door_zone.interact(_player)
+	assert_false(door.is_open(), "la porte est refermée")
 	await _use(&"Sketch")
 	assert_true(Memory.knows(&"ring_needle"), "le croquis montre l'aiguille")
 	await _alt_use(&"Sketch")
@@ -156,10 +159,10 @@ func test_the_whole_slice_in_two_loops() -> void:
 	await _use(&"Revolver")
 	assert_true(Pocket.has_item(&"revolver"))
 	await _go_to(BALLROOM_VIEW)
-	await _wait_until("0:05")
+	await _wait_until("0:15")
 	assert_does_not_have(_loop_ends, LoopManager.EndReason.TARGET_DIED)
 	assert_does_not_have(_loop_ends, LoopManager.EndReason.TARGET_COLLAPSED)
-	assert_has(_endings, &"a_suivre", "le maître parle, puis la radio diffuse le signal : à suivre")
+	assert_has(_endings, &"coupable", "le maître parle, mais la radio diffuse le signal : « Le Coupable »")
 
 
 func test_convincing_lucia_with_the_speech_draft() -> void:
@@ -305,7 +308,7 @@ func test_simone_dies_though_victor_was_not_told_tonight() -> void:
 func test_victor_who_saw_the_shot_talks_too_much_on_the_phone() -> void:
 	Memory.learn(&"shot_from_gallery")  # Victor était dans la salle de bal à minuit, lui aussi.
 	await _start_loop(2)
-	WorldState.set_flag(&"photographer.greeted", true, 540)  # On l'a déjà croisé à la grille.
+	WorldState.set_flag(&"photographer.greeted", true, 0)  # On l'a déjà croisé à la grille.
 	await _wait_until("18:56")
 	var victor := _npc(&"photographer")
 	assert_eq(victor.get_spot_id(), &"hall.telephone", "il attend près du téléphone")

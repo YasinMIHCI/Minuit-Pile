@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://jj1tnho1pemh"
+path="res://.godot/imported/deputy_heir_smoking_room.dialogue-abc7f5bb9c3bd87567f63f5731532ed4.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/deputy_heir_smoking_room.dialogue"
+dest_files=["res://.godot/imported/deputy_heir_smoking_room.dialogue-abc7f5bb9c3bd87567f63f5731532ed4.tres"]
+
+[params]
+
+defaults=true

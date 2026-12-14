@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/kitchen_maid/kitchen_maid.dialogue" id="1_qib54"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/kitchen_maid/kitchen_maid.glb" id="2_p1a52"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_dlra3"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_eoafl"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_eejkb"]
+
+[sub_resource type="Resource" id="Resource_hm3v0"]
+script = ExtResource("3_dlra3")
+spot_id = &"cuisine.evier"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_3wtmc"]
+script = ExtResource("4_eoafl")
+entries = Array[ExtResource("3_dlra3")]([SubResource("Resource_hm3v0")])
+
+[resource]
+script = ExtResource("5_eejkb")
+character_id = &"kitchen_maid"
+name_key = "NPC_KITCHEN_MAID"
+model = ExtResource("2_p1a52")
+body_color = Color(0.7, 0.75, 0.8, 1)
+schedule = SubResource("Resource_3wtmc")
+dialogue = ExtResource("1_qib54")
+intro_memory = &"person_kitchen_maid"
+voice_pitch = 1.45
+is_staff = true

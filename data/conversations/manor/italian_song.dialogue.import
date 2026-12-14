@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dojusecm8pcal"
+path="res://.godot/imported/italian_song.dialogue-70e2971e37ff3006c772c5b889c5e810.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/italian_song.dialogue"
+dest_files=["res://.godot/imported/italian_song.dialogue-70e2971e37ff3006c772c5b889c5e810.tres"]
+
+[params]
+
+defaults=true

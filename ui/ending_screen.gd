@@ -62,7 +62,7 @@ func _init() -> void:
 func play(ending_id: StringName) -> bool:
 	var key := "ENDING_" + String(ending_id).to_upper()
 	_title.text = tr(key + "_TITLE")
-	_text.text = tr(key + "_TEXT")
+	_text.text = tr(key + "_TEXT") + get_epilogue_text(ending_id, WorldState.flags)
 	_back_button.text = tr("ENDING_BACK_TO_LOOP")
 	_quit_button.text = tr("ENDING_QUIT")
 	var tween := create_tween()
@@ -77,6 +77,14 @@ func play(ending_id: StringName) -> bool:
 		get_tree().create_timer(1.0, true, false, true).timeout.connect(func() -> void: choice_made.emit(true))
 	var back: bool = await choice_made
 	return back
+
+
+## Les lignes d'épilogue (le sort des autres personnages), à la suite du texte de la fin.
+static func get_epilogue_text(ending_id: StringName, flags: FlagSet) -> String:
+	var text := ""
+	for key: String in EndingRules.epilogue_keys(ending_id, flags):
+		text += "\n\n" + TranslationServer.translate(key)
+	return text
 
 
 func get_title() -> String:

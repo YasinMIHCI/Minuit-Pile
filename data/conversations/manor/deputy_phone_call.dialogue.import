@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://btr43fc7n7gpr"
+path="res://.godot/imported/deputy_phone_call.dialogue-88a3a5a50f4df2533f2396a4f103d189.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/deputy_phone_call.dialogue"
+dest_files=["res://.godot/imported/deputy_phone_call.dialogue-88a3a5a50f4df2533f2396a4f103d189.tres"]
+
+[params]
+
+defaults=true

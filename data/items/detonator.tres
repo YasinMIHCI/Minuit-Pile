@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_def.gd" id="1_skh3e"]
+
+[resource]
+script = ExtResource("1_skh3e")
+item_id = &"detonator"
+name_key = "ITEM_DETONATOR"
+owner_id = &"chauffeur"

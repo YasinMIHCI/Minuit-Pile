@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_fmfmf"]
+
+[resource]
+script = ExtResource("1_fmfmf")
+memory_id = &"photographer_is_horloger"
+title_key = "MEM_PHOTOGRAPHER_IS_HORLOGER_TITLE"
+text_key = "MEM_PHOTOGRAPHER_IS_HORLOGER_TEXT"
+category = 2
+characters = Array[StringName]([&"photographer", &"deputy"])
+room = "fumoir"
+minute = 310

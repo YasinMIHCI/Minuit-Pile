@@ -52,9 +52,18 @@ static func make_navigation_mesh() -> NavigationMesh:
 
 
 ## Calcule une zone de marche à partir d'un nœud (et de ses enfants) déjà dans l'arbre.
-static func bake_from(root: Node, mesh: NavigationMesh) -> void:
+## closed_areas : des volumes retirés de la zone, au plus juste (les passages secrets).
+static func bake_from(root: Node, mesh: NavigationMesh, closed_areas: Array[AABB] = []) -> void:
 	var source := NavigationMeshSourceGeometryData3D.new()
 	collect(root, source)
+	for area: AABB in closed_areas:
+		var outline := PackedVector3Array([
+			Vector3(area.position.x, 0.0, area.position.z),
+			Vector3(area.end.x, 0.0, area.position.z),
+			Vector3(area.end.x, 0.0, area.end.z),
+			Vector3(area.position.x, 0.0, area.end.z),
+		])
+		source.add_projected_obstruction(outline, area.position.y, area.size.y, true)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
 
 

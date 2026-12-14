@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/heir/heir.dialogue" id="1_oqwyd"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/heir/heir.glb" id="2_c51gq"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_7jikj"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_4l1xl"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_rgxl4"]
+
+[sub_resource type="Resource" id="Resource_o7174"]
+script = ExtResource("3_7jikj")
+spot_id = &"chambre_julien.lit"
+activity = &"sleep"
+
+[sub_resource type="Resource" id="Resource_xsnk8"]
+script = ExtResource("3_7jikj")
+start_minute = 90
+spot_id = &"fumoir.billard"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_lwajb"]
+script = ExtResource("3_7jikj")
+start_minute = 150
+spot_id = &"cour.voitures"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_kirc5"]
+script = ExtResource("3_7jikj")
+start_minute = 220
+spot_id = &"salle_a_manger.table_9"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_xhfsg"]
+script = ExtResource("3_7jikj")
+start_minute = 300
+spot_id = &"bibliotheque.fenetre"
+activity = &"rehearse"
+
+[sub_resource type="Resource" id="Resource_4w02n"]
+script = ExtResource("3_7jikj")
+start_minute = 320
+spot_id = &"cour.voitures"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_gsrbe"]
+script = ExtResource("3_7jikj")
+start_minute = 390
+spot_id = &"serre.banc_2"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_tojvt"]
+script = ExtResource("3_7jikj")
+start_minute = 420
+spot_id = &"chambre_julien.lit"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_ex6on"]
+script = ExtResource("3_7jikj")
+start_minute = 505
+spot_id = &"terrasse.balustrade"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_rfvs0"]
+script = ExtResource("3_7jikj")
+start_minute = 540
+spot_id = &"chambre_julien.table"
+activity = &"dress"
+
+[sub_resource type="Resource" id="Resource_flgjl"]
+script = ExtResource("3_7jikj")
+start_minute = 622
+spot_id = &"salon.fenetre_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_48ldi"]
+script = ExtResource("3_7jikj")
+start_minute = 652
+spot_id = &"salle_a_manger.table_10"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_gwa1m"]
+script = ExtResource("3_7jikj")
+start_minute = 712
+spot_id = &"salon.fenetre_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_3qxpa"]
+script = ExtResource("3_7jikj")
+start_minute = 748
+spot_id = &"fumoir.fauteuils_3"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_bsc8j"]
+script = ExtResource("3_7jikj")
+start_minute = 776
+spot_id = &"salle_de_bal.piste_5"
+activity = &"dance"
+
+[sub_resource type="Resource" id="Resource_ark7j"]
+script = ExtResource("3_7jikj")
+start_minute = 840
+spot_id = &"salle_de_bal.buffet_4"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_b8rad"]
+script = ExtResource("3_7jikj")
+start_minute = 876
+spot_id = &"salle_de_bal.galerie_milieu"
+activity = &"talk"
+required_flags = Array[StringName]([&"heir_refuses"])
+forbidden_flags = Array[StringName]([&"heir_protected"])
+
+[sub_resource type="Resource" id="Resource_o2dcd"]
+script = ExtResource("3_7jikj")
+start_minute = 884
+spot_id = &"salle_de_bal.assistance_5"
+activity = &"listen"
+forbidden_flags = Array[StringName]([&"heir_dead"])
+
+[sub_resource type="Resource" id="Resource_ka2yu"]
+script = ExtResource("3_7jikj")
+start_minute = 882
+spot_id = &"salle_de_bal.sous_galerie"
+activity = &"dead"
+required_flags = Array[StringName]([&"heir_dead"])
+
+[sub_resource type="Resource" id="Resource_qktqc"]
+script = ExtResource("4_4l1xl")
+entries = Array[ExtResource("3_7jikj")]([SubResource("Resource_o7174"), SubResource("Resource_xsnk8"), SubResource("Resource_lwajb"), SubResource("Resource_kirc5"), SubResource("Resource_xhfsg"), SubResource("Resource_4w02n"), SubResource("Resource_gsrbe"), SubResource("Resource_tojvt"), SubResource("Resource_ex6on"), SubResource("Resource_rfvs0"), SubResource("Resource_flgjl"), SubResource("Resource_48ldi"), SubResource("Resource_gwa1m"), SubResource("Resource_3qxpa"), SubResource("Resource_bsc8j"), SubResource("Resource_ark7j"), SubResource("Resource_b8rad"), SubResource("Resource_o2dcd"), SubResource("Resource_ka2yu")])
+
+[resource]
+script = ExtResource("5_rgxl4")
+character_id = &"heir"
+name_key = "NPC_HEIR"
+model = ExtResource("2_c51gq")
+body_color = Color(0.3, 0.45, 0.62, 1)
+schedule = SubResource("Resource_qktqc")
+dialogue = ExtResource("1_oqwyd")
+intro_memory = &"person_heir"
+voice_pitch = 1.1

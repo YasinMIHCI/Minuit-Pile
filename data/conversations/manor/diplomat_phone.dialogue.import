@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://d04krtuvtjib2"
+path="res://.godot/imported/diplomat_phone.dialogue-3947afcf22f86bcc949ca9272c871d95.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/diplomat_phone.dialogue"
+dest_files=["res://.godot/imported/diplomat_phone.dialogue-3947afcf22f86bcc949ca9272c871d95.tres"]
+
+[params]
+
+defaults=true

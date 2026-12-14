@@ -48,6 +48,18 @@ custom_minimum_size = Vector2(0, 60)
 auto_translate_mode = 2
 theme_override_font_sizes/font_size = 28
 
+[node name="Options" type="Button" parent="Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+theme_override_font_sizes/font_size = 28
+text = "TITLE_OPTIONS"
+
+[node name="MainMenu" type="Button" parent="Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+theme_override_font_sizes/font_size = 28
+text = "PAUSE_MAIN_MENU"
+
 [node name="Quit" type="Button" parent="Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)

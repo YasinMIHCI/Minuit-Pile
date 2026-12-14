@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/footman_1/footman_1.dialogue" id="1_du8hb"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/footman_1/footman_1.glb" id="2_qwbv5"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_6jmng"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_xyyb3"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_b73ox"]
+
+[sub_resource type="Resource" id="Resource_jip07"]
+script = ExtResource("3_6jmng")
+spot_id = &"salle_a_manger.service_2"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_6lvqi"]
+script = ExtResource("3_6jmng")
+start_minute = 60
+spot_id = &"hall.entree"
+activity = &"wait"
+
+[sub_resource type="Resource" id="Resource_e6svd"]
+script = ExtResource("3_6jmng")
+start_minute = 180
+spot_id = &"salon.service_2"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_gi7vq"]
+script = ExtResource("3_6jmng")
+start_minute = 210
+spot_id = &"salle_a_manger.service_2"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_waq1w"]
+script = ExtResource("3_6jmng")
+start_minute = 300
+spot_id = &"salon.service_2"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_kiox3"]
+script = ExtResource("3_6jmng")
+start_minute = 360
+spot_id = &"hall.entree"
+activity = &"wait"
+
+[sub_resource type="Resource" id="Resource_g5lxn"]
+script = ExtResource("3_6jmng")
+start_minute = 622
+spot_id = &"salon.service_2"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_hymsv"]
+script = ExtResource("3_6jmng")
+start_minute = 652
+spot_id = &"salle_a_manger.service_2"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_n7v2w"]
+script = ExtResource("3_6jmng")
+start_minute = 712
+spot_id = &"salon.service_2"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_tkdkf"]
+script = ExtResource("3_6jmng")
+start_minute = 772
+spot_id = &"salle_de_bal.buffet_7"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_8pgaf"]
+script = ExtResource("4_xyyb3")
+entries = Array[ExtResource("3_6jmng")]([SubResource("Resource_jip07"), SubResource("Resource_6lvqi"), SubResource("Resource_e6svd"), SubResource("Resource_gi7vq"), SubResource("Resource_waq1w"), SubResource("Resource_kiox3"), SubResource("Resource_g5lxn"), SubResource("Resource_hymsv"), SubResource("Resource_n7v2w"), SubResource("Resource_tkdkf")])
+
+[resource]
+script = ExtResource("5_b73ox")
+character_id = &"footman_1"
+name_key = "NPC_FOOTMAN_1"
+model = ExtResource("2_qwbv5")
+body_color = Color(0.1, 0.12, 0.2, 1)
+schedule = SubResource("Resource_8pgaf")
+dialogue = ExtResource("1_du8hb")
+intro_memory = &"person_footman_1"
+is_staff = true

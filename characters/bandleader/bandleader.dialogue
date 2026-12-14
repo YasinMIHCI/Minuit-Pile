@@ -1,0 +1,8 @@
+~ start
+bandleader: Max Doucet, chef d'orchestre. Trompette, et soucis. [ID:MAX_GREETING]
+- Lui demander d'où vient sa chanteuse [ID:MAX_ASK_INFO]
+	bandleader: Lucie ? Je l'ai trouvée à Marseille, au printemps. Elle chante comme un ange et elle ne parle jamais de chez elle. [ID:MAX_INFO]
+	=> start
+- Prendre congé [ID:MAX_ASK_LEAVE]
+	bandleader: Salut. [ID:MAX_LEAVE]
+=> END

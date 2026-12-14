@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ogaoqgh4pu5h"
+path="res://.godot/imported/journalist_wife_salon.dialogue-5435c27659a0177510d9c6d1c41a855a.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/journalist_wife_salon.dialogue"
+dest_files=["res://.godot/imported/journalist_wife_salon.dialogue-5435c27659a0177510d9c6d1c41a855a.tres"]
+
+[params]
+
+defaults=true

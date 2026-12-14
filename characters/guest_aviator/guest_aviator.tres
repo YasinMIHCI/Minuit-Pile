@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/guest_aviator/guest_aviator.dialogue" id="1_2fkew"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/guest_aviator/guest_aviator.glb" id="2_3aivd"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_brk8u"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_0a23s"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_7tupg"]
+
+[sub_resource type="Resource" id="Resource_thrx1"]
+script = ExtResource("3_brk8u")
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_i5iw4"]
+script = ExtResource("3_brk8u")
+start_minute = 148
+spot_id = &"hall.attente_4"
+activity = &"arrive"
+
+[sub_resource type="Resource" id="Resource_gml4u"]
+script = ExtResource("3_brk8u")
+start_minute = 180
+spot_id = &"salon.invites"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_26juq"]
+script = ExtResource("3_brk8u")
+start_minute = 210
+spot_id = &"salle_a_manger.table_10"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_pxjl7"]
+script = ExtResource("3_brk8u")
+start_minute = 300
+spot_id = &"salon.invites"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_5ebjk"]
+script = ExtResource("3_brk8u")
+start_minute = 360
+spot_id = &"terrasse.fumeurs_2"
+activity = &"smoke"
+
+[sub_resource type="Resource" id="Resource_0i7u6"]
+script = ExtResource("3_brk8u")
+start_minute = 450
+spot_id = &"jardin.fontaine_3"
+activity = &"walk"
+
+[sub_resource type="Resource" id="Resource_jfma3"]
+script = ExtResource("3_brk8u")
+start_minute = 540
+spot_id = &"salon.invites_6"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_r1kq4"]
+script = ExtResource("3_brk8u")
+start_minute = 652
+spot_id = &"salle_a_manger.table_9"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_lvcos"]
+script = ExtResource("3_brk8u")
+start_minute = 712
+spot_id = &"salon.invites_6"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_ayy86"]
+script = ExtResource("3_brk8u")
+start_minute = 776
+spot_id = &"salle_de_bal.piste_7"
+activity = &"dance"
+
+[sub_resource type="Resource" id="Resource_4mdeq"]
+script = ExtResource("3_brk8u")
+start_minute = 884
+spot_id = &"salle_de_bal.assistance_12"
+activity = &"listen"
+
+[sub_resource type="Resource" id="Resource_xfgtg"]
+script = ExtResource("4_0a23s")
+entries = Array[ExtResource("3_brk8u")]([SubResource("Resource_thrx1"), SubResource("Resource_i5iw4"), SubResource("Resource_gml4u"), SubResource("Resource_26juq"), SubResource("Resource_pxjl7"), SubResource("Resource_5ebjk"), SubResource("Resource_0i7u6"), SubResource("Resource_jfma3"), SubResource("Resource_r1kq4"), SubResource("Resource_lvcos"), SubResource("Resource_ayy86"), SubResource("Resource_4mdeq")])
+
+[resource]
+script = ExtResource("5_7tupg")
+character_id = &"guest_aviator"
+name_key = "NPC_GUEST_AVIATOR"
+model = ExtResource("2_3aivd")
+body_color = Color(0.6, 0.45, 0.25, 1)
+schedule = SubResource("Resource_xfgtg")
+dialogue = ExtResource("1_2fkew")
+intro_memory = &"person_guest_aviator"
+voice_pitch = 1.2

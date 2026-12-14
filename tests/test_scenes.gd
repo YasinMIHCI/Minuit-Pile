@@ -38,7 +38,7 @@ func test_every_scene_instantiates() -> void:
 
 
 func test_main_scene_is_the_manor() -> void:
-	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://world/manor/manor.tscn")
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://ui/title_screen.tscn")
 
 
 func test_hall_and_salon_spots() -> void:

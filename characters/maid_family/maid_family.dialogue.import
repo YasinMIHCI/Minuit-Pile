@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bba6akudyowna"
+path="res://.godot/imported/maid_family.dialogue-2d95c3f5ab08c737f8a2561228eb0204.tres"
+
+[deps]
+
+source_file="res://characters/maid_family/maid_family.dialogue"
+dest_files=["res://.godot/imported/maid_family.dialogue-2d95c3f5ab08c737f8a2561228eb0204.tres"]
+
+[params]
+
+defaults=true

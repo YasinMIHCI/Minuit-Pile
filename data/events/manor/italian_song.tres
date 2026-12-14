@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_m20me"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_cp4xu"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_c11nv"]
+
+[sub_resource type="Resource" id="Resource_fahsi"]
+script = ExtResource("2_cp4xu")
+character_id = &"singer"
+spot_query = "salle_de_bal.estrade"
+
+[sub_resource type="Resource" id="Resource_2xhpp"]
+script = ExtResource("2_cp4xu")
+character_id = &"diplomat"
+spot_query = "salle_de_bal"
+
+[resource]
+script = ExtResource("3_c11nv")
+event_id = &"italian_song"
+trigger_minute = 810
+required_flags = Array[StringName]([&"pianist_drunk"])
+participants = Array[ExtResource("2_cp4xu")]([SubResource("Resource_fahsi"), SubResource("Resource_2xhpp")])
+max_delay_minutes = 10

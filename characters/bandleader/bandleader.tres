@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/bandleader/bandleader.dialogue" id="1_v37ki"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/bandleader/bandleader.glb" id="2_idrdc"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_saxgf"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_sg7i8"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_xkhef"]
+
+[sub_resource type="Resource" id="Resource_6ykcb"]
+script = ExtResource("3_saxgf")
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_nt7ad"]
+script = ExtResource("3_saxgf")
+start_minute = 328
+spot_id = &"hall.attente_6"
+activity = &"arrive"
+
+[sub_resource type="Resource" id="Resource_7pjpe"]
+script = ExtResource("3_saxgf")
+start_minute = 360
+spot_id = &"salle_de_bal.estrade_trompette"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_1ybi5"]
+script = ExtResource("3_saxgf")
+start_minute = 450
+spot_id = &"loge.repos_4"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_6k6ir"]
+script = ExtResource("3_saxgf")
+start_minute = 540
+spot_id = &"cuisine.table_5"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_7ncf0"]
+script = ExtResource("3_saxgf")
+start_minute = 622
+spot_id = &"salon.trio_trompette"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_q5uj6"]
+script = ExtResource("3_saxgf")
+start_minute = 656
+spot_id = &"cuisine.table_5"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_hmhi6"]
+script = ExtResource("3_saxgf")
+start_minute = 776
+spot_id = &"salle_de_bal.estrade_trompette"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_66bwm"]
+script = ExtResource("3_saxgf")
+start_minute = 853
+spot_id = &"loge.repos_4"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_8ujev"]
+script = ExtResource("3_saxgf")
+start_minute = 868
+spot_id = &"salle_de_bal.estrade_trompette"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_iwj2j"]
+script = ExtResource("4_sg7i8")
+entries = Array[ExtResource("3_saxgf")]([SubResource("Resource_6ykcb"), SubResource("Resource_nt7ad"), SubResource("Resource_7pjpe"), SubResource("Resource_1ybi5"), SubResource("Resource_6k6ir"), SubResource("Resource_7ncf0"), SubResource("Resource_q5uj6"), SubResource("Resource_hmhi6"), SubResource("Resource_66bwm"), SubResource("Resource_8ujev")])
+
+[resource]
+script = ExtResource("5_xkhef")
+character_id = &"bandleader"
+name_key = "NPC_BANDLEADER"
+model = ExtResource("2_idrdc")
+body_color = Color(0.8, 0.78, 0.7, 1)
+schedule = SubResource("Resource_iwj2j")
+dialogue = ExtResource("1_v37ki")
+intro_memory = &"person_bandleader"
+voice_pitch = 0.92

@@ -1,0 +1,8 @@
+~ start
+guest_notary: Maître Fontaine, notaire de la famille. Rien ne se fait ici sans mon paraphe. [ID:FONTAINE_GREETING]
+- Lui demander ce qu'il fait aux Aubiers [ID:FONTAINE_ASK_INFO]
+	guest_notary: Monsieur Vasseur a changé son testament le mois dernier. Je n'en dirai pas plus. Secret professionnel. [ID:FONTAINE_INFO]
+	=> start
+- Prendre congé [ID:FONTAINE_ASK_LEAVE]
+	guest_notary: Mes hommages. [ID:FONTAINE_LEAVE]
+=> END

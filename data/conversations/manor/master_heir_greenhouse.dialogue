@@ -1,0 +1,5 @@
+~ start
+master: Quitte ces gens, Julien. Tu ne sais pas ce qu'ils font. [ID:CONV_GREENHOUSE_01]
+heir: Ce sont vos amis, papa. Depuis vingt ans. [ID:CONV_GREENHOUSE_02]
+master: Justement. Et ce soir, s'ils te tendent un [b]papier[/b] à lire, ne le lis pas. [#memory=heir_reads_signal] [ID:CONV_GREENHOUSE_03]
+=> END

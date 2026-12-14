@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bknowst16lcmg"
+path="res://.godot/imported/maid_guests.dialogue-46c4e04ed136c97f21a67b02f2298f3d.tres"
+
+[deps]
+
+source_file="res://characters/maid_guests/maid_guests.dialogue"
+dest_files=["res://.godot/imported/maid_guests.dialogue-46c4e04ed136c97f21a67b02f2298f3d.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Conversation" format=3]
+
+[ext_resource type="Resource" path="res://data/conversations/manor/breakfast_talk.dialogue" id="1_voapv"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="2_cafte"]
+
+[resource]
+script = ExtResource("2_cafte")
+conversation_id = &"breakfast_talk"
+start_flag = &"event.breakfast_talk.done"
+dialogue = ExtResource("1_voapv")

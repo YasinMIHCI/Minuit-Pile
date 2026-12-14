@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cunotfxuivjpb"
+path="res://.godot/imported/master_valet_ring.dialogue-2861a7de44a3a350d743e1c4cbf3ea73.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/master_valet_ring.dialogue"
+dest_files=["res://.godot/imported/master_valet_ring.dialogue-2861a7de44a3a350d743e1c4cbf3ea73.tres"]
+
+[params]
+
+defaults=true

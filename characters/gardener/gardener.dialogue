@@ -1,0 +1,9 @@
+~ start
+gardener: Faites attention aux massifs, monsieur, ça a mis trois ans à pousser. [ID:AUGUSTE_GREETING]
+- Lui demander ce qu'il a vu dans le parc [ID:AUGUSTE_ASK_INFO]
+	do learn("wife_affair")
+	gardener: Madame et le député, au kiosque, à cinq heures. Tous les jours, ou presque. Moi, je taille. [ID:AUGUSTE_INFO]
+	=> start
+- Prendre congé [ID:AUGUSTE_ASK_LEAVE]
+	gardener: Bonne journée. [ID:AUGUSTE_LEAVE]
+=> END

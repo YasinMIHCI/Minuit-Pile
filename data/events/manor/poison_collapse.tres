@@ -1,26 +1,23 @@
 [gd_resource type="Resource" script_class="WorldEvent" format=3]
 
-[ext_resource type="Script" path="res://systems/events/world_event.gd" id="1_event"]
-[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_participant"]
-[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="3_effect"]
-[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="4_set_flag"]
-[ext_resource type="Script" path="res://systems/events/end_loop_effect.gd" id="5_end_loop"]
-[ext_resource type="Script" path="res://systems/events/ending_effect.gd" id="6_ending"]
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_73nj7"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_s1pso"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_mnvlt"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_3ctqf"]
 
-[sub_resource type="Resource" id="Effect_0"]
-script = ExtResource("4_set_flag")
+[sub_resource type="Resource" id="Resource_2jhgv"]
+script = ExtResource("2_s1pso")
 flag = &"master_collapsed"
 
-[sub_resource type="Resource" id="Effect_1"]
-script = ExtResource("5_end_loop")
-reason = 4
-delay_seconds = 6.0
+[sub_resource type="Resource" id="Resource_t3n0m"]
+script = ExtResource("2_s1pso")
+flag = &"master_dead"
 
 [resource]
-script = ExtResource("1_event")
+script = ExtResource("4_3ctqf")
 event_id = &"poison_collapse"
 trigger_minute = 903
 required_flags = Array[StringName]([&"master_poisoned"])
-forbidden_flags = Array[StringName]([&"master_shot"])
+forbidden_flags = Array[StringName]([&"master_dead"])
 max_delay_minutes = 0
-effects = Array[ExtResource("3_effect")]([SubResource("Effect_0"), SubResource("Effect_1")])
+effects = Array[ExtResource("1_73nj7")]([SubResource("Resource_2jhgv"), SubResource("Resource_t3n0m")])

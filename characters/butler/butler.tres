@@ -1,91 +1,198 @@
 [gd_resource type="Resource" script_class="CharacterDef" format=3]
 
-[ext_resource type="Script" path="res://npc/character_def.gd" id="1_def"]
-[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="2_schedule"]
-[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_entry"]
-[ext_resource type="Resource" path="res://characters/butler/butler.dialogue" id="4_dialogue"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/man_in_suit/man_in_suit.glb" id="5_model"]
+[ext_resource type="Resource" path="res://characters/butler/butler.dialogue" id="1_faa1x"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/butler/butler.glb" id="2_8xd4m"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_2ee04"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_6u0th"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_n585n"]
 
-[sub_resource type="Resource" id="Entry_00"]
-script = ExtResource("3_entry")
-start_minute = 540
+[sub_resource type="Resource" id="Resource_leabc"]
+script = ExtResource("3_2ee04")
 spot_id = &"cour.perron_gauche"
 activity = &"welcome"
 
-[sub_resource type="Resource" id="Entry_01"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_rw5ag"]
+script = ExtResource("3_2ee04")
+start_minute = 20
+spot_id = &"salle_a_manger.service"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_2lrlb"]
+script = ExtResource("3_2ee04")
+start_minute = 60
+spot_id = &"hall.horloge_2"
+activity = &"wind_clock"
+
+[sub_resource type="Resource" id="Resource_k4ujk"]
+script = ExtResource("3_2ee04")
+start_minute = 75
+spot_id = &"office.argenterie"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_xy3ul"]
+script = ExtResource("3_2ee04")
+start_minute = 105
+spot_id = &"salon.gueridon"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_dhnb0"]
+script = ExtResource("3_2ee04")
+start_minute = 155
+spot_id = &"hall.accueil_3"
+activity = &"welcome"
+
+[sub_resource type="Resource" id="Resource_ffl54"]
+script = ExtResource("3_2ee04")
+start_minute = 180
+spot_id = &"salon.service"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_8x5nc"]
+script = ExtResource("3_2ee04")
+start_minute = 210
+spot_id = &"salle_a_manger.service"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_x8xxl"]
+script = ExtResource("3_2ee04")
+start_minute = 300
+spot_id = &"office.table"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_whric"]
+script = ExtResource("3_2ee04")
+start_minute = 308
+spot_id = &"cour.grille"
+activity = &"wait"
+
+[sub_resource type="Resource" id="Resource_m045j"]
+script = ExtResource("3_2ee04")
+start_minute = 340
+spot_id = &"hall.accueil_3"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_4rast"]
+script = ExtResource("3_2ee04")
+start_minute = 370
+spot_id = &"cave.vins"
+activity = &"fetch"
+
+[sub_resource type="Resource" id="Resource_r4b1p"]
+script = ExtResource("3_2ee04")
+start_minute = 380
+spot_id = &"office.table"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_iohrc"]
+script = ExtResource("3_2ee04")
+start_minute = 475
+spot_id = &"bureau.visiteur"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_ie2w3"]
+script = ExtResource("3_2ee04")
+start_minute = 505
+spot_id = &"office.table"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_e4rbm"]
+script = ExtResource("3_2ee04")
+start_minute = 540
+spot_id = &"couloir_etage.milieu"
+activity = &"check"
+
+[sub_resource type="Resource" id="Resource_or48y"]
+script = ExtResource("3_2ee04")
 start_minute = 555
 spot_id = &"office.table"
 activity = &"work"
 
-[sub_resource type="Resource" id="Entry_02"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_jllut"]
+script = ExtResource("3_2ee04")
 start_minute = 622
 spot_id = &"salon.centre"
 activity = &"serve"
 
-[sub_resource type="Resource" id="Entry_03"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_2k3kf"]
+script = ExtResource("3_2ee04")
 start_minute = 652
 spot_id = &"salle_a_manger.service"
 activity = &"serve"
 
-[sub_resource type="Resource" id="Entry_04"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_gox1e"]
+script = ExtResource("3_2ee04")
 start_minute = 712
 spot_id = &"office.table"
 activity = &"work"
 
-[sub_resource type="Resource" id="Entry_05"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_sqcew"]
+script = ExtResource("3_2ee04")
 start_minute = 740
 spot_id = &"fumoir.bar_service"
 activity = &"serve"
 
-[sub_resource type="Resource" id="Entry_06"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_minm6"]
+script = ExtResource("3_2ee04")
 start_minute = 772
 spot_id = &"salle_de_bal.buffet_2"
 activity = &"serve"
 
-[sub_resource type="Resource" id="Entry_07"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_46nsh"]
+script = ExtResource("3_2ee04")
+start_minute = 848
+spot_id = &"hall.horloge_2"
+activity = &"wind_clock"
+required_flags = Array[StringName]([&"event.clock_winding.cancelled"])
+
+[sub_resource type="Resource" id="Resource_ny7ps"]
+script = ExtResource("3_2ee04")
 start_minute = 866
 spot_id = &"salle_de_bal.pied_estrade_2"
 activity = &"wait"
+forbidden_flags = Array[StringName]([&"butler_dead"])
 
-[sub_resource type="Resource" id="Entry_08"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_ybw74"]
+script = ExtResource("3_2ee04")
 start_minute = 885
 spot_id = &"salle_de_bal.porte"
 activity = &"wait"
+forbidden_flags = Array[StringName]([&"butler_dead"])
 
-[sub_resource type="Resource" id="Entry_09"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_hpcii"]
+script = ExtResource("3_2ee04")
 start_minute = 900
 spot_id = &"salle_de_bal.pied_estrade"
 activity = &"panic"
 required_flags = Array[StringName]([&"master_shot"])
+forbidden_flags = Array[StringName]([&"butler_dead"])
 
-[sub_resource type="Resource" id="Entry_10"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_aym6j"]
+script = ExtResource("3_2ee04")
 start_minute = 903
 spot_id = &"salle_de_bal.pupitre_2"
 activity = &"help"
 required_flags = Array[StringName]([&"master_collapsed"])
+forbidden_flags = Array[StringName]([&"butler_dead"])
 
-[sub_resource type="Resource" id="Schedule_day"]
-script = ExtResource("2_schedule")
-entries = Array[ExtResource("3_entry")]([SubResource("Entry_00"), SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10")])
+[sub_resource type="Resource" id="Resource_hs2bx"]
+script = ExtResource("3_2ee04")
+start_minute = 852
+spot_id = &"hall.escalier"
+activity = &"dead"
+required_flags = Array[StringName]([&"butler_dead"])
+
+[sub_resource type="Resource" id="Resource_r8uip"]
+script = ExtResource("4_6u0th")
+entries = Array[ExtResource("3_2ee04")]([SubResource("Resource_leabc"), SubResource("Resource_rw5ag"), SubResource("Resource_2lrlb"), SubResource("Resource_k4ujk"), SubResource("Resource_xy3ul"), SubResource("Resource_dhnb0"), SubResource("Resource_ffl54"), SubResource("Resource_8x5nc"), SubResource("Resource_x8xxl"), SubResource("Resource_whric"), SubResource("Resource_m045j"), SubResource("Resource_4rast"), SubResource("Resource_r4b1p"), SubResource("Resource_iohrc"), SubResource("Resource_ie2w3"), SubResource("Resource_e4rbm"), SubResource("Resource_or48y"), SubResource("Resource_jllut"), SubResource("Resource_2k3kf"), SubResource("Resource_gox1e"), SubResource("Resource_sqcew"), SubResource("Resource_minm6"), SubResource("Resource_46nsh"), SubResource("Resource_ny7ps"), SubResource("Resource_ybw74"), SubResource("Resource_hpcii"), SubResource("Resource_aym6j"), SubResource("Resource_hs2bx")])
 
 [resource]
-script = ExtResource("1_def")
+script = ExtResource("5_n585n")
 character_id = &"butler"
 name_key = "NPC_BUTLER"
-model = ExtResource("5_model")
+model = ExtResource("2_8xd4m")
 body_color = Color(0.08, 0.08, 0.09, 1)
-schedule = SubResource("Schedule_day")
-dialogue = ExtResource("4_dialogue")
+schedule = SubResource("Resource_r8uip")
+dialogue = ExtResource("1_faa1x")
 intro_memory = &"person_butler"
 voice_pitch = 0.8
 is_staff = true

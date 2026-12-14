@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_ymky0"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_7vq0s"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_1e23d"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_kr3am"]
+
+[sub_resource type="Resource" id="Resource_m6xs4"]
+script = ExtResource("2_7vq0s")
+flag = &"wife_dead"
+
+[sub_resource type="Resource" id="Resource_26gcu"]
+script = ExtResource("3_1e23d")
+character_id = &"wife"
+spot_query = "serre"
+
+[sub_resource type="Resource" id="Resource_hi741"]
+script = ExtResource("3_1e23d")
+character_id = &"chauffeur"
+spot_query = "serre"
+
+[resource]
+script = ExtResource("4_kr3am")
+event_id = &"wife_killed"
+trigger_minute = 875
+required_flags = Array[StringName]([&"wife_knows_plot"])
+participants = Array[ExtResource("3_1e23d")]([SubResource("Resource_26gcu"), SubResource("Resource_hi741")])
+max_delay_minutes = 6
+effects = Array[ExtResource("1_ymky0")]([SubResource("Resource_m6xs4")])

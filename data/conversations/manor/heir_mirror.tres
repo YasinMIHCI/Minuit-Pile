@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Conversation" format=3]
+
+[ext_resource type="Resource" path="res://data/conversations/manor/heir_mirror.dialogue" id="1_g12tj"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="2_ufnji"]
+
+[resource]
+script = ExtResource("2_ufnji")
+conversation_id = &"heir_mirror"
+start_flag = &"event.heir_mirror.done"
+dialogue = ExtResource("1_g12tj")

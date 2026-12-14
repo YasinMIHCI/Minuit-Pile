@@ -36,9 +36,9 @@ Les portes du palier (`etage_est`, `etage_ouest`) étaient fermées à clé dans
 Le joueur ne sait pas enjamber une marche : sous chaque escalier, une **pente invisible** posée sur le nez des marches le fait monter en glissant (le grand escalier de la tranche ne se montait pas, c'est corrigé). Toutes les pentes font moins de 40°.
 - **Grand escalier** : celui qui existe (hall → palier), 20 marches.
 - **Escalier de service** : cage `escalier_service` [14,-26,18,-20] sur deux niveaux. Porte depuis le couloir de service [18,-21]. Première volée de 8 marches vers le nord (x 16 → 18), palier à 1,8 m au fond, deuxième volée de 12 marches vers le sud (x 14 → 16), arrivée par une arcade [15,-20] dans la branche nord du couloir des invités.
-- **Passage secret bibliothèque ↔ bureau** : cage `passage_bibliotheque` [-7.5,-20,-6,-11] sur deux niveaux. Entrée côté bibliothèque [-7.5,-11.6], une volée droite de 20 marches vers le nord, palier à 4,5 m, sortie dans le bureau [-7.5,-19.4].
+- **Passage secret bibliothèque ↔ bureau** : cage `passage_bibliotheque` [-7.5,-20,-6,-11] sur deux niveaux. Entrée côté bibliothèque [-7.5,-11.7], une volée droite de 20 marches vers le nord, palier à 4,5 m, sortie dans le bureau [-7.5,-19.3].
   La bibliothèque devient une pièce en L : [-16,-20,-7.5,-8] + [-7.5,-11,-6,-8]. Sa porte vers la salle de bal passe en [-6,-9.5]. Le rayonnage au livre (*Les Misérables*) passe sur le mur x = -7,5 ; le spot `bibliotheque.rayonnage` est devant l'entrée du passage.
-- Les deux entrées de passage secret sont pour l'instant des **ouvertures sans porte** ; les portes cachées (rayonnage pivotant, panneau de l'office) et la règle « on ne les voit qu'une fois qu'on connaît leur existence » viennent à l'étape 7.3.
+- Les portes cachées des deux passages sont décrites plus bas (étape 7.3).
 
 *Écart avec le brouillon* : le passage s'arrêtait à z = -13, mais une volée de 4,5 m de haut en 5 m de long faisait une pente trop raide (plus de 45°, on ne la monte pas). Il descend donc jusqu'à z = -11 et le couloir de la famille prend la forme d'un L pour garder la porte du bureau.
 
@@ -46,6 +46,37 @@ Le joueur ne sait pas enjamber une marche : sous chaque escalier, une **pente in
 - `cave` [6,-20,28,-9.5] : sous l'est de la salle de bal (les caisses sous l'estrade, pour la fin « Le Massacre »), la loge, le couloir de service, l'office et la cuisine. Casiers à bouteilles au nord-ouest, caisses sous l'estrade, chaudière et caisse de charbon sous la cuisine, un établi.
 - **Passage secret cave ↔ office** : cage `passage_office` [20,-9.5,28,-8] sur deux niveaux. Entrée dans l'office [20.7,-9.5], palier, volée de 14 marches vers l'est, sortie dans la cave [26.2,-9.5]. L'office devient [20,-14,28,-9.5] (son grand meuble passe en [26.6,-9.9], l'arcade du couloir de service en [20,-11.6]).
 - **Accès normal** : la descente de cave depuis la cour de service, cage `descente_cave` [28,-14.5,30,-8.5]. Porte fermée à clé en haut [29,-8.5] (clé `cellar_key`, au tableau de l'office, avec celles de la loge et de la chambre noire) ; 12 marches vers le nord ; en bas, une ouverture vers la cave [28,-13.6]. La fenêtre de l'office [28,-11] a disparu.
+
+## Les passages secrets et les zones privées (étape 7.3)
+**Les portes cachées** (en violet sur les plans en image). Chaque passage a une porte à chaque bout. On ne peut la viser (« E : Ouvrir ») qu'une fois qu'on connaît le souvenir du passage ; avant, c'est un meuble ou un mur comme les autres. Les personnages ne les ouvrent pas en passant.
+| Porte | Où | Ce qu'on voit | Elle s'ouvre… | Souvenir |
+|---|---|---|---|---|
+| `passage_bibliotheque` | bibliothèque [-7.5,-11.7], mur est | un petit rayonnage encastré | vers la bibliothèque (on le tire) | `passage_library_study` |
+| `passage_bureau` | bureau [-7.5,-19.3], mur est | un petit rayonnage encastré | vers le bureau, contre le mur nord | `passage_library_study` |
+| `passage_office` | office [20.7,-9.5], mur sud | rien : un panneau du mur, au ras, de la couleur du mur | vers le passage (on le pousse) | `passage_cellar_office` |
+| `passage_cave` | cave [26.2,-9.5], mur sud | rien : un panneau du mur de la cave | vers le passage (on le pousse) | `passage_cellar_office` |
+
+Le sens d'ouverture est choisi pour ne jamais boucher l'escalier du passage. Les spots `bibliotheque.rayonnage` (-9,0 ; -12,9) et `bureau.bibliotheque` (-9,0 ; -18,3) ont reculé, hors du chemin du rayonnage qui pivote.
+
+**Comment on apprend l'existence des passages** (`docs/indices.md` §3) :
+- *Bastide*, quand on lui parle du maître (« Parler de… » → Monsieur) : « C'est par là qu'il monte à son bureau, quand il ne veut croiser personne. » → passage de la bibliothèque.
+- *Le vieux plan des Aubiers (1858)*, un grand registre ouvert sur la table de la bibliothèque (-11,7 ; -14,15) → les deux passages.
+- Plus tard : Julien (étape 7.4) et suivre Bastide à 15h00 (étape 7.5).
+
+**Les personnages n'y marchent pas, pour l'instant** : les deux cages (pièces marquées `"secret"` dans le plan) sont retirées de leur zone de marche. Quand l'histoire en aura besoin (Bastide à 15h00, Victor si on lui montre le passage : étapes 7.5 et 7.8), on leur ouvrira un chemin à eux seuls.
+
+**Les zones privées.** On y est raccompagné si un domestique, ou l'occupant de la pièce, t'y voit (pas de jauge de suspicion) :
+| Pièce | Qui ne veut pas du détective (en plus des domestiques) | On est ramené… |
+|---|---|---|
+| `bureau` | le maître | au hall |
+| `chambre_maitre` | le maître | dans le couloir de la famille |
+| `chambre_madame`, `chambre_julien` | Hélène (`wife`), Julien (`heir`) | dans le couloir de la famille |
+| `salle_de_bains` (de la famille) | le maître, Hélène, Julien | dans le couloir de la famille |
+| les six chambres des invités | leur occupant (`deputy`, `diplomat`, `banker`, `doctor`, `journalist`, `photographer`) | dans le couloir des invités |
+| `cave` | (les domestiques seulement) | au hall |
+| déjà là : `cuisine`, `office` ; `chambre_noire` (Victor) | | au hall ; dans le couloir de service |
+
+Le message dit maintenant où l'on est ramené (« … te raccompagne poliment jusqu'au hall », « … te reconduit poliment dans le couloir »). Le débarras et la salle de bains des invités ne sont pas privés. Les identifiants `wife`, `heir`, `deputy`, `banker`, `diplomat` arrivent avec leurs personnages à l'étape 7.4, `doctor` à l'étape 7.6.
 
 ## Les spots
 Tous ceux de `docs/chronologie.md` §1, plus quelques-uns pour aller et venir :
@@ -70,5 +101,8 @@ Tous ceux de `docs/chronologie.md` §1, plus quelques-uns pour aller et venir :
 9. **Images** : un plan SVG par niveau.
 10. **Nouveaux meubles en blocs** : lit, armoire, coffre-fort, baignoire, chaudière, casier à bouteilles.
 11. **Pentes invisibles** sous les escaliers (voir plus haut).
+12. **Portes secrètes** (étape 7.3) : `ManorPlan.secret_door` ; une porte peut présenter son autre face (`flip`), avoir un sens d'ouverture (`swing`), une matière de panneau (`panel_mat`) et un souvenir obligatoire (`memory`). Les portes secrètes n'ont pas de chambranle.
+13. **Pièces `secret`** : retirées de la zone de marche des personnages (`ManorBuilder.closed_areas`).
+14. **Angles des murs** : un mur dépassait d'une demi-épaisseur à chaque bout, si bien que dans certains angles deux faces de couleurs différentes se superposaient (un trait de la mauvaise couleur, par exemple crème dans la bibliothèque). Maintenant il s'arrête 2 mm avant la face du mur voisin, et ne dépasse pas du tout là où un autre mur continue sur la même ligne.
 
 Corrigé en chemin, ailleurs dans le jeu : une porte s'ouvrait toute seule quand un personnage passait à moins de 1,6 m **à n'importe quel étage** (les invités du salon ouvraient les chambres du dessus), et un personnage pouvait se croire arrivé en passant sous son spot de l'étage. Les deux tiennent maintenant compte de la hauteur.

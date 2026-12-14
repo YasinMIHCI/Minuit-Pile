@@ -117,8 +117,8 @@ func test_the_main_scene_starts_the_day_at_six_pm() -> void:
 	var manor := (load(MAIN_SCENE) as PackedScene).instantiate()
 	add_child_autofree(manor)
 	await wait_process_frames(2)
-	assert_eq(Clock.day_start_minute, 540, "les boucles commencent à 18h00")
-	assert_gte(Clock.minute, 540)
+	assert_eq(Clock.day_start_minute, 0, "les boucles commencent à 9h00")
+	assert_gte(Clock.minute, 0)
 	assert_not_null(manor.get_node_or_null(^"Player"))
 	assert_not_null(manor.get_node_or_null(^"EventDirector"))
 

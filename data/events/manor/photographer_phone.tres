@@ -1,22 +1,18 @@
 [gd_resource type="Resource" script_class="WorldEvent" format=3]
 
-[ext_resource type="Script" path="res://systems/events/world_event.gd" id="1_event"]
-[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_participant"]
-[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="3_effect"]
-[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="4_set_flag"]
-[ext_resource type="Script" path="res://systems/events/end_loop_effect.gd" id="5_end_loop"]
-[ext_resource type="Script" path="res://systems/events/ending_effect.gd" id="6_ending"]
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_c8luu"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_63sa1"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_crbn2"]
 
-[sub_resource type="Resource" id="Participant_0"]
-script = ExtResource("2_participant")
+[sub_resource type="Resource" id="Resource_tyixb"]
+script = ExtResource("2_63sa1")
 character_id = &"photographer"
 spot_query = "hall.telephone"
-if_absent = 0
 
 [resource]
-script = ExtResource("1_event")
+script = ExtResource("3_crbn2")
 event_id = &"photographer_phone"
 trigger_minute = 602
 forbidden_flags = Array[StringName]([&"photographer.saw_shot"])
-participants = Array[ExtResource("2_participant")]([SubResource("Participant_0")])
+participants = Array[ExtResource("2_63sa1")]([SubResource("Resource_tyixb")])
 max_delay_minutes = 8

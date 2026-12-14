@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dl35atem4eljc"
+path="res://.godot/imported/deputy_master_study.dialogue-916cbc099cc5d4fccd1b9d1cf309a662.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/deputy_master_study.dialogue"
+dest_files=["res://.godot/imported/deputy_master_study.dialogue-916cbc099cc5d4fccd1b9d1cf309a662.tres"]
+
+[params]
+
+defaults=true

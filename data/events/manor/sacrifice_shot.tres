@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_u1ecd"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_mmujr"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_516et"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_82ses"]
+
+[sub_resource type="Resource" id="Resource_yhela"]
+script = ExtResource("2_mmujr")
+flag = &"detective_dead"
+
+[sub_resource type="Resource" id="Resource_jxdxf"]
+script = ExtResource("3_516et")
+character_id = &"singer"
+spot_query = "salle_de_bal.galerie_balustrade"
+if_absent = 1
+
+[resource]
+script = ExtResource("4_82ses")
+event_id = &"sacrifice_shot"
+trigger_minute = 900
+required_flags = Array[StringName]([&"singer_armed", &"detective_shields_master"])
+forbidden_flags = Array[StringName]([&"singer_convinced", &"cellar_rigged"])
+participants = Array[ExtResource("3_516et")]([SubResource("Resource_jxdxf")])
+max_delay_minutes = 0
+effects = Array[ExtResource("1_u1ecd")]([SubResource("Resource_yhela")])

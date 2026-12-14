@@ -6,6 +6,19 @@ journalist: Simone Arnaud, pages mondaines d'Élégances. Et vous êtes ? … La
 - Lui demander ce qu'elle pense du maître [ID:SIMONE_ASK_MASTER]
 	journalist: Un homme qui a beaucoup à se faire pardonner. Je me demande s'il en est capable. [ID:SIMONE_MASTER]
 	=> start
+- Lui proposer de fuir avec le dossier, maintenant [if knows("dossier_handover") and flag("event.library_handover.done") /] [ID:SIMONE_ASK_FLEE]
+	journalist: Partir ? Sans attendre minuit ? [ID:SIMONE_FLEE_01]
+	journalist: … Vous avez raison. S'ils me prennent ce dossier, personne ne saura jamais rien. Ma voiture est dans la cour. [ID:SIMONE_FLEE_02]
+	do set_flag("fled_with_simone")
+	do set_flag("detective_left")
+	do set_flag("beacon_link_broken")
+	do ending("fuite")
+	=> END
+- Lui confier ta montre jusqu'à minuit et quart [if flag("ring_needle_disarmed") and not flag("beacon_link_broken") /] [ID:SIMONE_ASK_WATCH]
+	journalist: Votre montre ? … Je la garde. Quoi qu'il arrive, monsieur Lacombe. [ID:SIMONE_WATCH]
+	do set_flag("watch_given_ally")
+	do set_flag("beacon_link_broken")
+	=> start
 - Parler de… [#topics] [ID:SIMONE_ASK_TOPICS]
 	=> start
 - Prendre congé [ID:SIMONE_ASK_LEAVE]

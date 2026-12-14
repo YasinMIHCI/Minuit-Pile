@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_jvhjp"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_oub23"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_fndn7"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_c5x74"]
+
+[sub_resource type="Resource" id="Resource_0woou"]
+script = ExtResource("2_oub23")
+flag = &"deputy_jacket_on_chair"
+value = false
+
+[sub_resource type="Resource" id="Resource_6ri2r"]
+script = ExtResource("3_fndn7")
+character_id = &"deputy"
+spot_query = "fumoir"
+
+[resource]
+script = ExtResource("4_c5x74")
+event_id = &"deputy_takes_jacket"
+trigger_minute = 375
+required_flags = Array[StringName]([&"deputy_jacket_on_chair"])
+participants = Array[ExtResource("3_fndn7")]([SubResource("Resource_6ri2r")])
+max_delay_minutes = 10
+effects = Array[ExtResource("1_jvhjp")]([SubResource("Resource_0woou")])

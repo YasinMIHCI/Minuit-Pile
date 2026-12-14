@@ -37,6 +37,8 @@ const VOICE_CLEAR_CUTOFF: float = 6000.0
 const VOICE_MUFFLED_CUTOFF: float = 700.0
 ## Activités où le personnage est allongé par terre (mort, effondré).
 const LYING_ACTIVITIES: Array[StringName] = [&"dead", &"collapsed"]
+## Activité d'un personnage qui n'est pas au manoir (pas encore arrivé, ou reparti) : caché.
+const AWAY_ACTIVITY: StringName = &"away"
 ## Vitesse de course quand il panique, en mètres par seconde réelle.
 const PANIC_SPEED: float = 3.6
 
@@ -56,6 +58,10 @@ var _last_plan: NpcPlan
 ## Fait jouer les animations du modèle (absent si le personnage est une capsule).
 var animator: CharacterAnimator
 var _lying: bool = false
+var _away: bool = false
+## La place assise du spot visé (recherchée une fois par spot).
+var _seat: NpcSeat
+var _seat_spot: StringName = &"-"
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _body_mesh: MeshInstance3D = $Visual/Body
@@ -90,6 +96,8 @@ func _physics_process(delta: float) -> void:
 		_apply_full(plan, delta)
 	_update_state(plan)
 	_update_pose()
+	if animator != null and animator.uses_shared_library():
+		animator.drive(state, get_activity(), character.character_id, character.is_staff, _find_seat(plan), delta)
 	_update_label()
 
 
@@ -388,9 +396,22 @@ func _build_visual() -> void:
 	animator = CharacterAnimator.new()
 	animator.name = &"Animator"
 	add_child(animator)
-	if animator.setup(model):
+	if animator.setup(model) and not animator.uses_shared_library():
 		state_changed.connect(func(new_state: State) -> void: animator.play_for(new_state, get_activity()))
 		animator.play_for(state, get_activity())
+	elif animator.uses_shared_library():
+		animator.play_for(state, get_activity())
+
+
+## La place assise du spot où il est arrivé (null s'il marche ou si le spot n'en a pas).
+func _find_seat(plan: NpcPlan) -> NpcSeat:
+	if state == State.WALK or plan == null:
+		return null
+	var spot_id := plan.get_spot_id()
+	if spot_id != _seat_spot:
+		_seat_spot = spot_id
+		_seat = NpcSeat.find_near(get_tree(), plan.target_position)
+	return _seat if is_instance_valid(_seat) else null
 
 
 ## Vrai s'il est allongé par terre (mort ou effondré).
@@ -398,14 +419,26 @@ func is_lying() -> bool:
 	return _lying
 
 
+## Vrai s'il n'est pas au manoir (arrivé au bout de l'avenue avec l'activité « away »).
+func is_away() -> bool:
+	return _away
+
+
 ## Couche le personnage quand son activité le demande. On ne lui parle plus, on ne le heurte plus.
+## Le cache quand il n'est pas au manoir.
 func _update_pose() -> void:
+	var away := _last_plan != null and _last_plan.arrived and get_activity() == AWAY_ACTIVITY
+	if away != _away:
+		_away = away
+		visible = not away
+		($CollisionShape3D as CollisionShape3D).disabled = away or _lying
+		($Interactable as Interactable).enabled = not away and not _lying
 	var lying := state == State.ACTIVITY and LYING_ACTIVITIES.has(get_activity())
 	if lying == _lying:
 		return
 	_lying = lying
-	($CollisionShape3D as CollisionShape3D).disabled = lying
-	($Interactable as Interactable).enabled = not lying
+	($CollisionShape3D as CollisionShape3D).disabled = lying or _away
+	($Interactable as Interactable).enabled = not lying and not _away
 	# Sans animation de chute, on couche le modèle (ou la capsule) sur le sol.
 	if animator == null or not animator.has_lying_animation():
 		_visual.rotation.x = -PI / 2.0 if lying else 0.0

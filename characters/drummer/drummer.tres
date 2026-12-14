@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/drummer/drummer.dialogue" id="1_g5tjk"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/drummer/drummer.glb" id="2_t6rfy"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_7mfel"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_21oph"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_ke5ot"]
+
+[sub_resource type="Resource" id="Resource_3qu4y"]
+script = ExtResource("3_7mfel")
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_clook"]
+script = ExtResource("3_7mfel")
+start_minute = 328
+spot_id = &"cour.perron_bas"
+activity = &"arrive"
+
+[sub_resource type="Resource" id="Resource_tdq4c"]
+script = ExtResource("3_7mfel")
+start_minute = 360
+spot_id = &"salle_de_bal.estrade_batterie"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_mi25t"]
+script = ExtResource("3_7mfel")
+start_minute = 450
+spot_id = &"jardin.massif"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_jqoq7"]
+script = ExtResource("3_7mfel")
+start_minute = 555
+spot_id = &"cuisine.table"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_qe6x4"]
+script = ExtResource("3_7mfel")
+start_minute = 622
+spot_id = &"loge.repos_2"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_qanep"]
+script = ExtResource("3_7mfel")
+start_minute = 776
+spot_id = &"salle_de_bal.estrade_batterie"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_85gmb"]
+script = ExtResource("3_7mfel")
+start_minute = 853
+spot_id = &"jardin.banc_2"
+activity = &"smoke"
+
+[sub_resource type="Resource" id="Resource_6mfam"]
+script = ExtResource("3_7mfel")
+start_minute = 868
+spot_id = &"salle_de_bal.estrade_batterie"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_t4d5a"]
+script = ExtResource("4_21oph")
+entries = Array[ExtResource("3_7mfel")]([SubResource("Resource_3qu4y"), SubResource("Resource_clook"), SubResource("Resource_tdq4c"), SubResource("Resource_mi25t"), SubResource("Resource_jqoq7"), SubResource("Resource_qe6x4"), SubResource("Resource_qanep"), SubResource("Resource_85gmb"), SubResource("Resource_6mfam")])
+
+[resource]
+script = ExtResource("5_ke5ot")
+character_id = &"drummer"
+name_key = "NPC_DRUMMER"
+model = ExtResource("2_t6rfy")
+body_color = Color(0.82, 0.8, 0.76, 1)
+schedule = SubResource("Resource_t4d5a")
+dialogue = ExtResource("1_g5tjk")
+intro_memory = &"person_drummer"
+voice_pitch = 1.02

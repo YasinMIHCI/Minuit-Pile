@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_ogxu1"]
+
+[resource]
+script = ExtResource("1_ogxu1")
+memory_id = &"wife_affair"
+title_key = "MEM_WIFE_AFFAIR_TITLE"
+text_key = "MEM_WIFE_AFFAIR_TEXT"
+characters = Array[StringName]([&"wife", &"deputy"])
+room = "jardin"
+minute = 480

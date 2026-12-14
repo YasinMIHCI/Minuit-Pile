@@ -1,0 +1,4 @@
+~ start
+photographer: Monsieur le député. [b]Tout est en place[/b]. [#memory=photographer_is_horloger] [ID:CONV_ALLSET_01]
+deputy: Je sais. Disparaissez. [ID:CONV_ALLSET_02]
+=> END

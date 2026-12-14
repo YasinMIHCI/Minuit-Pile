@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_q8d7q"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_ygp54"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_ota35"]
+
+[sub_resource type="Resource" id="Resource_8l2k5"]
+script = ExtResource("2_ygp54")
+character_id = &"photographer"
+spot_query = "fumoir"
+
+[sub_resource type="Resource" id="Resource_snf20"]
+script = ExtResource("2_ygp54")
+character_id = &"deputy"
+spot_query = "fumoir"
+
+[resource]
+script = ExtResource("3_ota35")
+event_id = &"photographer_all_set"
+trigger_minute = 320
+participants = Array[ExtResource("2_ygp54")]([SubResource("Resource_8l2k5"), SubResource("Resource_snf20")])
+max_delay_minutes = 6

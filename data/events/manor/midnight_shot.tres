@@ -1,39 +1,36 @@
 [gd_resource type="Resource" script_class="WorldEvent" format=3]
 
-[ext_resource type="Script" path="res://systems/events/world_event.gd" id="1_event"]
-[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_participant"]
-[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="3_effect"]
-[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="4_set_flag"]
-[ext_resource type="Script" path="res://systems/events/end_loop_effect.gd" id="5_end_loop"]
-[ext_resource type="Script" path="res://systems/events/ending_effect.gd" id="6_ending"]
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_4xpg2"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_at7bs"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_5dndx"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_aeb3h"]
 
-[sub_resource type="Resource" id="Participant_0"]
-script = ExtResource("2_participant")
+[sub_resource type="Resource" id="Resource_he7m0"]
+script = ExtResource("2_at7bs")
+flag = &"master_shot"
+
+[sub_resource type="Resource" id="Resource_eqdtc"]
+script = ExtResource("2_at7bs")
+flag = &"master_dead"
+
+[sub_resource type="Resource" id="Resource_w8tp5"]
+script = ExtResource("3_5dndx")
 character_id = &"singer"
 spot_query = "salle_de_bal.galerie_balustrade"
 if_absent = 1
 
-[sub_resource type="Resource" id="Participant_1"]
-script = ExtResource("2_participant")
+[sub_resource type="Resource" id="Resource_awa40"]
+script = ExtResource("3_5dndx")
 character_id = &"master"
 spot_query = "salle_de_bal.pupitre"
 if_absent = 1
 
-[sub_resource type="Resource" id="Effect_0"]
-script = ExtResource("4_set_flag")
-flag = &"master_shot"
-
-[sub_resource type="Resource" id="Effect_1"]
-script = ExtResource("5_end_loop")
-reason = 0
-delay_seconds = 7.0
-
 [resource]
-script = ExtResource("1_event")
+script = ExtResource("4_aeb3h")
 event_id = &"midnight_shot"
 trigger_minute = 900
 required_flags = Array[StringName]([&"singer_armed"])
-forbidden_flags = Array[StringName]([&"singer_convinced"])
-participants = Array[ExtResource("2_participant")]([SubResource("Participant_0"), SubResource("Participant_1")])
+forbidden_flags = Array[StringName]([&"singer_convinced", &"detective_shields_master", &"cellar_rigged"])
+participants = Array[ExtResource("3_5dndx")]([SubResource("Resource_w8tp5"), SubResource("Resource_awa40")])
 max_delay_minutes = 0
-effects = Array[ExtResource("3_effect")]([SubResource("Effect_0"), SubResource("Effect_1")])
+effects = Array[ExtResource("1_4xpg2")]([SubResource("Resource_he7m0"), SubResource("Resource_eqdtc")])

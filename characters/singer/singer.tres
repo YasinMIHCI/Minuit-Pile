@@ -1,106 +1,177 @@
 [gd_resource type="Resource" script_class="CharacterDef" format=3]
 
-[ext_resource type="Script" path="res://npc/character_def.gd" id="1_def"]
-[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="2_schedule"]
-[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_entry"]
-[ext_resource type="Resource" path="res://characters/singer/singer.dialogue" id="4_dialogue"]
+[ext_resource type="Resource" path="res://characters/singer/singer.dialogue" id="1_6b1r3"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/singer/singer.glb" id="2_02dbu"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_gklrx"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_x3wef"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_rwfio"]
 
-[sub_resource type="Resource" id="Entry_00"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_kort2"]
+script = ExtResource("3_gklrx")
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_6kh7x"]
+script = ExtResource("3_gklrx")
+start_minute = 328
+spot_id = &"hall.attente_2"
+activity = &"arrive"
+
+[sub_resource type="Resource" id="Resource_cl3w6"]
+script = ExtResource("3_gklrx")
+start_minute = 345
+spot_id = &"hall.horloge"
+activity = &"hide"
+
+[sub_resource type="Resource" id="Resource_0xu26"]
+script = ExtResource("3_gklrx")
+start_minute = 360
+spot_id = &"salle_de_bal.estrade"
+activity = &"sing"
+
+[sub_resource type="Resource" id="Resource_kfchk"]
+script = ExtResource("3_gklrx")
+start_minute = 360
+spot_id = &"hall.horloge"
+activity = &"hide"
+forbidden_flags = Array[StringName]([&"event.revolver_hidden.done"])
+
+[sub_resource type="Resource" id="Resource_0vvhr"]
+script = ExtResource("3_gklrx")
+start_minute = 450
+spot_id = &"loge.miroir"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_1vx6x"]
+script = ExtResource("3_gklrx")
 start_minute = 540
 spot_id = &"cuisine.table"
 activity = &"eat"
 
-[sub_resource type="Resource" id="Entry_01"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_5t087"]
+script = ExtResource("3_gklrx")
 start_minute = 552
 spot_id = &"jardin.fontaine"
 activity = &"talk"
 
-[sub_resource type="Resource" id="Entry_02"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_dh4su"]
+script = ExtResource("3_gklrx")
 start_minute = 588
 spot_id = &"loge.miroir"
 activity = &"prepare"
 
-[sub_resource type="Resource" id="Entry_03"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_bfpq6"]
+script = ExtResource("3_gklrx")
 start_minute = 622
 spot_id = &"salon.chant"
 activity = &"sing"
 
-[sub_resource type="Resource" id="Entry_04"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_e8apj"]
+script = ExtResource("3_gklrx")
 start_minute = 656
 spot_id = &"loge.miroir"
 activity = &"rest"
 
-[sub_resource type="Resource" id="Entry_05"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_f18he"]
+script = ExtResource("3_gklrx")
 start_minute = 776
 spot_id = &"salle_de_bal.estrade"
 activity = &"sing"
 
-[sub_resource type="Resource" id="Entry_06"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_hgve5"]
+script = ExtResource("3_gklrx")
 start_minute = 853
 spot_id = &"loge.miroir"
 activity = &"prepare"
 
-[sub_resource type="Resource" id="Entry_07"]
-script = ExtResource("3_entry")
-start_minute = 860
+[sub_resource type="Resource" id="Resource_535xl"]
+script = ExtResource("3_gklrx")
+start_minute = 853
+spot_id = &"jardin.fontaine"
+activity = &"smoke"
+required_flags = Array[StringName]([&"event.italian_song.done"])
+
+[sub_resource type="Resource" id="Resource_5rrcj"]
+script = ExtResource("3_gklrx")
+start_minute = 870
 spot_id = &"hall.horloge"
 activity = &"take_revolver"
-forbidden_flags = Array[StringName]([&"singer_convinced"])
+forbidden_flags = Array[StringName]([&"singer_convinced", &"singer_dead"])
 
-[sub_resource type="Resource" id="Entry_08"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_yscyx"]
+script = ExtResource("3_gklrx")
 start_minute = 872
 spot_id = &"salle_de_bal.galerie_coin"
 activity = &"wait"
 required_flags = Array[StringName]([&"singer_armed"])
-forbidden_flags = Array[StringName]([&"singer_convinced"])
+forbidden_flags = Array[StringName]([&"singer_convinced", &"singer_dead"])
 
-[sub_resource type="Resource" id="Entry_09"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_mgfik"]
+script = ExtResource("3_gklrx")
 start_minute = 872
 spot_id = &"salle_de_bal.pied_estrade"
 activity = &"distraught"
 required_flags = Array[StringName]([&"singer_found_nothing"])
+forbidden_flags = Array[StringName]([&"singer_dead"])
 
-[sub_resource type="Resource" id="Entry_10"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_0xj3w"]
+script = ExtResource("3_gklrx")
 start_minute = 884
 spot_id = &"salle_de_bal.pied_estrade"
 activity = &"listen"
 required_flags = Array[StringName]([&"singer_convinced"])
+forbidden_flags = Array[StringName]([&"singer_dead"])
 
-[sub_resource type="Resource" id="Entry_11"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_co0h5"]
+script = ExtResource("3_gklrx")
+start_minute = 886
+spot_id = &"hall.horloge"
+activity = &"take_revolver"
+required_flags = Array[StringName]([&"singer_targets_photographer"])
+forbidden_flags = Array[StringName]([&"singer_dead"])
+
+[sub_resource type="Resource" id="Resource_ensp8"]
+script = ExtResource("3_gklrx")
+start_minute = 890
+spot_id = &"salle_de_bal.galerie_balustrade"
+activity = &"aim"
+required_flags = Array[StringName]([&"singer_armed_victor"])
+forbidden_flags = Array[StringName]([&"singer_dead"])
+
+[sub_resource type="Resource" id="Resource_2bjm6"]
+script = ExtResource("3_gklrx")
 start_minute = 893
 spot_id = &"salle_de_bal.galerie_balustrade"
 activity = &"aim"
 required_flags = Array[StringName]([&"singer_armed"])
-forbidden_flags = Array[StringName]([&"singer_convinced"])
+forbidden_flags = Array[StringName]([&"singer_convinced", &"singer_dead"])
 
-[sub_resource type="Resource" id="Entry_12"]
-script = ExtResource("3_entry")
+[sub_resource type="Resource" id="Resource_d4i8t"]
+script = ExtResource("3_gklrx")
 start_minute = 900
 spot_id = &"salle_de_bal.galerie_coin"
 activity = &"panic"
 required_flags = Array[StringName]([&"master_shot"])
+forbidden_flags = Array[StringName]([&"singer_dead"])
 
-[sub_resource type="Resource" id="Schedule_day"]
-script = ExtResource("2_schedule")
-entries = Array[ExtResource("3_entry")]([SubResource("Entry_00"), SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12")])
+[sub_resource type="Resource" id="Resource_yjqh3"]
+script = ExtResource("3_gklrx")
+start_minute = 864
+spot_id = &"jardin.fontaine"
+activity = &"dead"
+required_flags = Array[StringName]([&"singer_dead"])
+
+[sub_resource type="Resource" id="Resource_34qke"]
+script = ExtResource("4_x3wef")
+entries = Array[ExtResource("3_gklrx")]([SubResource("Resource_kort2"), SubResource("Resource_6kh7x"), SubResource("Resource_cl3w6"), SubResource("Resource_0xu26"), SubResource("Resource_kfchk"), SubResource("Resource_0vvhr"), SubResource("Resource_1vx6x"), SubResource("Resource_5t087"), SubResource("Resource_dh4su"), SubResource("Resource_bfpq6"), SubResource("Resource_e8apj"), SubResource("Resource_f18he"), SubResource("Resource_hgve5"), SubResource("Resource_535xl"), SubResource("Resource_5rrcj"), SubResource("Resource_yscyx"), SubResource("Resource_mgfik"), SubResource("Resource_0xj3w"), SubResource("Resource_co0h5"), SubResource("Resource_ensp8"), SubResource("Resource_2bjm6"), SubResource("Resource_d4i8t"), SubResource("Resource_yjqh3")])
 
 [resource]
-script = ExtResource("1_def")
+script = ExtResource("5_rwfio")
 character_id = &"singer"
 name_key = "NPC_SINGER"
+model = ExtResource("2_02dbu")
 body_color = Color(0.62, 0.08, 0.13, 1)
-schedule = SubResource("Schedule_day")
-dialogue = ExtResource("4_dialogue")
+schedule = SubResource("Resource_34qke")
+dialogue = ExtResource("1_6b1r3")
 intro_memory = &"person_singer"
 voice_pitch = 1.35

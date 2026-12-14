@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_vpj5j"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_c4a5l"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_rwhti"]
+
+[sub_resource type="Resource" id="Resource_tbcls"]
+script = ExtResource("2_c4a5l")
+character_id = &"technician_2"
+spot_query = "salle_de_bal"
+
+[resource]
+script = ExtResource("3_rwhti")
+event_id = &"jeannot_reconnects"
+trigger_minute = 902
+required_flags = Array[StringName]([&"pocket.backup_disc"])
+forbidden_flags = Array[StringName]([&"master_dead"])
+participants = Array[ExtResource("2_c4a5l")]([SubResource("Resource_tbcls")])
+max_delay_minutes = 1

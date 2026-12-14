@@ -1,0 +1,6 @@
+~ start
+deputy: Vous lirez le texte convenu, Édouard ? Mot pour mot ? [ID:CONV_STUDY_01]
+master: Je dirai ce qui doit être dit. Vous l'entendrez comme tout le monde. [ID:CONV_STUDY_02]
+deputy: Ne jouez pas à ça avec moi. Les [b]Horlogers[/b] n'aiment pas les montres qui retardent. [#memory=deputy_is_chief] [ID:CONV_STUDY_03]
+master: Alors qu'ils changent de montre. [#memory=master_turned] [ID:CONV_STUDY_04]
+=> END

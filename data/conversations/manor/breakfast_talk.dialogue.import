@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ctxjsp8hnu6xh"
+path="res://.godot/imported/breakfast_talk.dialogue-e8bf32017169e0aa6cc58f8625e4a8d8.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/breakfast_talk.dialogue"
+dest_files=["res://.godot/imported/breakfast_talk.dialogue-e8bf32017169e0aa6cc58f8625e4a8d8.tres"]
+
+[params]
+
+defaults=true

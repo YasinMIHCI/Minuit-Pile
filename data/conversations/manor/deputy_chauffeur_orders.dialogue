@@ -1,0 +1,5 @@
+~ start
+deputy: À onze heures, [b]la ligne[/b]. Paris ne doit rien entendre d'autre que nous. [#memory=phone_cut] [ID:CONV_ORDERS_01]
+chauffeur: Et après ? [ID:CONV_ORDERS_02]
+deputy: Après, tu gardes l'entrée. Personne ne sort. [ID:CONV_ORDERS_03]
+=> END

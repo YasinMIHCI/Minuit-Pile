@@ -46,6 +46,9 @@ var dry_run_endings: Array[StringName] = []
 ## Les fins après lesquelles on rejoue la même boucle (rien n'a vraiment commencé).
 const ENDINGS_KEEPING_LOOP: Array[StringName] = [&"taxi"]
 
+## L'écran-titre, où mène « Menu principal ».
+const TITLE_SCENE: String = "res://ui/title_screen.tscn"
+
 ## Vrai pendant la séquence de fin de boucle.
 var is_ending: bool = false
 
@@ -100,7 +103,11 @@ func show_ending(ending_id: StringName) -> void:
 	add_child(screen)
 	var back_to_loop: bool = await screen.play(ending_id)
 	if not back_to_loop:
-		get_tree().quit()
+		# Retour à l'écran-titre (les souvenirs et les fins vues restent dans la sauvegarde).
+		get_tree().paused = false
+		screen.queue_free()
+		is_ending = false
+		get_tree().change_scene_to_file(TITLE_SCENE)
 		return
 	if ENDINGS_KEEPING_LOOP.has(ending_id):
 		restart_current_loop()

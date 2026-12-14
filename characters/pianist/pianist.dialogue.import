@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://unnvvlthi50d"
+path="res://.godot/imported/pianist.dialogue-d7ecfd43ca9fd587c93dd835822f88c0.tres"
+
+[deps]
+
+source_file="res://characters/pianist/pianist.dialogue"
+dest_files=["res://.godot/imported/pianist.dialogue-d7ecfd43ca9fd587c93dd835822f88c0.tres"]
+
+[params]
+
+defaults=true

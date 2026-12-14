@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_p4nlu"]
+
+[resource]
+script = ExtResource("1_p4nlu")
+memory_id = &"told_photographer_accusation"
+title_key = "MEM_TOLD_PHOTOGRAPHER_ACCUSATION_TITLE"
+text_key = "MEM_TOLD_PHOTOGRAPHER_ACCUSATION_TEXT"
+category = 2
+characters = Array[StringName]([&"photographer"])

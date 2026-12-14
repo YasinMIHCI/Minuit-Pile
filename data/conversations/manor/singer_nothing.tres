@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="Conversation" format=3]
 
-[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="1_conversation"]
-[ext_resource type="Resource" path="res://data/conversations/manor/singer_nothing.dialogue" id="2_dialogue"]
+[ext_resource type="Resource" path="res://data/conversations/manor/singer_nothing.dialogue" id="1_s71x8"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="2_sgfmg"]
 
 [resource]
-script = ExtResource("1_conversation")
+script = ExtResource("2_sgfmg")
 conversation_id = &"singer_nothing"
 start_flag = &"singer_found_nothing"
-dialogue = ExtResource("2_dialogue")
+dialogue = ExtResource("1_s71x8")

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://wdk13kouq7by"
+path="res://.godot/imported/deputy.dialogue-2259ef9f429813c47cfb2d3bbd081665.tres"
+
+[deps]
+
+source_file="res://characters/deputy/deputy.dialogue"
+dest_files=["res://.godot/imported/deputy.dialogue-2259ef9f429813c47cfb2d3bbd081665.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bbo8fr8tb0itm"
+path="res://.godot/imported/kitchen_maid.dialogue-7b491c65c915ee69b300842d95e90d57.tres"
+
+[deps]
+
+source_file="res://characters/kitchen_maid/kitchen_maid.dialogue"
+dest_files=["res://.godot/imported/kitchen_maid.dialogue-7b491c65c915ee69b300842d95e90d57.tres"]
+
+[params]
+
+defaults=true

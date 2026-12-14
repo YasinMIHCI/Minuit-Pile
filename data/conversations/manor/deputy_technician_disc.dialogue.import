@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bfxkhn3xcdrfd"
+path="res://.godot/imported/deputy_technician_disc.dialogue-f4d96e36018faafa66f921eede9a1c61.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/deputy_technician_disc.dialogue"
+dest_files=["res://.godot/imported/deputy_technician_disc.dialogue-f4d96e36018faafa66f921eede9a1c61.tres"]
+
+[params]
+
+defaults=true

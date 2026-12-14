@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://l0sj2um7mexh"
+path="res://.godot/imported/wife_deputy_kiosk.dialogue-0efd8d905bdefc32e5a755de43ad3e43.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/wife_deputy_kiosk.dialogue"
+dest_files=["res://.godot/imported/wife_deputy_kiosk.dialogue-0efd8d905bdefc32e5a755de43ad3e43.tres"]
+
+[params]
+
+defaults=true

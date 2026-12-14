@@ -35,6 +35,10 @@ static func from_standard(standard: BaseMaterial3D) -> ShaderMaterial:
 	var gloss := gloss_for(standard.roughness, standard.metallic)
 	if gloss > 0.0:
 		material.set_shader_parameter(&"gloss", snappedf(gloss, 0.01))
+	# Ce qui brille tout seul (ampoules, verre des lustres, cadrans éclairés) garde sa lumière.
+	if standard.emission_enabled:
+		material.set_shader_parameter(&"emission", standard.emission)
+		material.set_shader_parameter(&"emission_energy", standard.emission_energy_multiplier)
 	return material
 
 

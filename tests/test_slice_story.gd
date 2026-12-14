@@ -5,7 +5,7 @@ extends GutTest
 
 const SHOT_MINUTE: int = 900
 const COLLAPSE_MINUTE: int = 903
-const SLICE_END_MINUTE: int = 904
+const DAY_END_MINUTE: int = 915
 
 var _model: TimelineModel
 
@@ -20,8 +20,8 @@ func before_each() -> void:
 
 
 func test_reads_the_real_manor() -> void:
-	assert_eq(_model.day_start_minute, 540, "la soirée commence à 18h00")
-	assert_eq(_model.characters.size(), 9)
+	assert_eq(_model.day_start_minute, 0, "la journée commence à 9h00")
+	assert_eq(_model.characters.size(), 31, "les dix principaux et les figurants")
 	assert_gt(_model.events.size(), 15)
 
 
@@ -77,15 +77,15 @@ func test_telling_victor_about_the_revolver_makes_him_take_it() -> void:
 	assert_eq(_model.loop_end_minute, COLLAPSE_MINUTE)
 
 
-func test_disarming_the_needle_and_taking_the_revolver_reaches_the_slice_end() -> void:
+func test_disarming_the_needle_and_taking_the_revolver_reaches_the_end_of_the_day() -> void:
 	_model.player_flags[&"pocket.revolver"] = 800
 	_model.player_flags[&"ring_needle_disarmed"] = 860
 	_model.simulate()
 	assert_false(_done(&"ring_needle"), "plus d'aiguille à 23h40")
 	assert_false(_done(&"poison_collapse"))
-	assert_true(_done(&"backup_disc"), "le signal passe quand même : à suivre")
-	assert_true(_done(&"slice_end"))
-	assert_eq(_model.loop_end_minute, SLICE_END_MINUTE)
+	assert_true(_done(&"backup_disc"), "le signal passe quand même")
+	assert_eq(_model.loop_end_minute, DAY_END_MINUTE, "le maître est vivant à minuit et quart")
+	assert_eq(_model.ending_id, &"coupable", "mais le disque a diffusé le signal")
 
 
 func test_disarming_after_the_prick_is_too_late() -> void:
@@ -168,6 +168,9 @@ func test_never_two_characters_on_the_same_spot() -> void:
 		{&"singer_convinced": 850},
 		{&"photographer.relives": 0},
 		{&"photographer.relives": 0, &"photographer.saw_shot": 0, &"photographer.knows_singer": 0},
+		{&"pocket.ledger": 700, &"door.cave.unlocked": 600, &"wife_knows_plot": 800, &"heir_refuses": 800},
+		{&"event.clock_winding.cancelled": 70, &"photographer.knows_accusation": 0, &"doctor_stays": 600},
+		{&"singer_convinced": 850, &"singer_targets_photographer": 851, &"ring_needle_disarmed": 860},
 	]
 	for scenario: Dictionary in scenarios:
 		_model.player_flags.clear()
@@ -177,7 +180,8 @@ func test_never_two_characters_on_the_same_spot() -> void:
 		var stays: Array[Array] = []
 		for def: CharacterDef in _model.characters:
 			for bar: TimelineModel.Bar in _model.get_bars(def.character_id):
-				if bar.end > bar.arrival:
+				# Ceux qui ne sont pas au manoir attendent tous au bout de l'avenue, cachés.
+				if bar.end > bar.arrival and bar.activity != &"away":
 					stays.append([def.character_id, bar.spot_id, bar.arrival, bar.end])
 		for i: int in stays.size():
 			for j: int in range(i + 1, stays.size()):
@@ -187,6 +191,175 @@ func test_never_two_characters_on_the_same_spot() -> void:
 					continue
 				var overlap := float(a[2]) < float(b[3]) and float(b[2]) < float(a[3])
 				assert_false(overlap, "%s et %s ensemble à %s (%s, %s)" % [a[0], b[0], a[1], GameClock.format_time(int(maxf(a[2], b[2]))), scenario])
+
+
+# --- Phase 7 : la journée entière, les autres victimes et les fins -----------------------------
+
+func test_the_day_starts_at_nine_with_the_household() -> void:
+	_model.simulate()
+	assert_true(_done(&"breakfast_talk"), "le petit-déjeuner à 9h20")
+	assert_true(_done(&"clock_winding"), "Bastide remonte l'horloge à 10h")
+	assert_true(_done(&"deputy_master_study"), "le député chez le maître à 11h")
+	assert_true(_done(&"deputy_banker_smoking_room"), "le fumoir à 14h")
+	assert_true(_done(&"photographer_all_set"), "« Tout est en place »")
+	assert_true(_done(&"telegram_delivered"), "le télégramme du député")
+	assert_true(_done(&"revolver_hidden"), "Lucia cache son revolver à 14h45")
+	assert_true(_done(&"ledger_stored"), "le banquier range son registre")
+	assert_true(_done(&"diplomat_phone"))
+	assert_true(_done(&"wife_deputy_kiosk"))
+	assert_true(_done(&"master_valet_ring"))
+	assert_true(_done(&"telegram_burnt"), "le télégramme brûlé à 18h15")
+	assert_true(_done(&"deputy_technician_disc"))
+	assert_true(_done(&"phone_line_cut"), "Morel coupe la ligne à 22h40")
+	assert_false(_done(&"banker_suicide"), "le registre est toujours là")
+	assert_false(_done(&"italian_song"), "la cave est restée fermée")
+
+
+func test_every_scheduled_event_happens_in_a_quiet_day() -> void:
+	# Sans le joueur, chaque événement sans condition a lieu (personne n'est en retard).
+	_model.simulate()
+	for event: WorldEvent in _model.events:
+		if event.trigger_minute < 0 or not event.required_flags.is_empty() or not event.forbidden_flags.is_empty():
+			continue
+		if event.participants.is_empty():
+			continue
+		assert_true(_done(event.event_id), "%s a lieu à l'heure" % event.event_id)
+
+
+func test_stealing_the_ledger_gets_the_banker_killed() -> void:
+	_model.player_flags[&"pocket.ledger"] = 700
+	_model.simulate()
+	assert_true(_done(&"banker_suicide"), "Morel le pend à 21h30")
+	assert_true(_model.flags.is_flag_set(&"banker_dead"))
+
+
+func test_an_open_cellar_gets_lucia_recognised_and_killed() -> void:
+	_model.player_flags[&"door.cave.unlocked"] = 600
+	_model.simulate()
+	assert_true(_done(&"pianist_drinks"), "Lulu boit à la cave")
+	assert_true(_done(&"italian_song"), "la chanson italienne à 22h30")
+	assert_true(_done(&"diplomat_warns_deputy"))
+	assert_true(_done(&"singer_killed"), "Morel étrangle Lucia à la fontaine")
+	assert_false(_done(&"midnight_shot"), "personne ne tire à minuit")
+	assert_eq(_model.loop_end_minute, COLLAPSE_MINUTE, "mais le poison tue quand même")
+
+
+func test_warning_helene_gets_her_killed() -> void:
+	_model.player_flags[&"wife_knows_plot"] = 800
+	_model.simulate()
+	assert_true(_done(&"wife_killed"))
+
+
+func test_julien_refusing_to_read_gets_him_pushed_unless_protected() -> void:
+	_model.player_flags[&"heir_refuses"] = 800
+	_model.simulate()
+	assert_true(_done(&"heir_pushed"), "le député le pousse de la galerie")
+	_model.player_flags[&"heir_protected"] = 801
+	_model.simulate()
+	assert_false(_done(&"heir_pushed"), "il reste près de son père")
+
+
+func test_holding_bastide_at_ten_makes_him_fall_at_night() -> void:
+	_model.player_flags[&"event.clock_winding.cancelled"] = 70
+	_model.simulate()
+	assert_true(_done(&"clock_winding_late"))
+	assert_true(_model.flags.is_flag_set(&"butler_dead"))
+
+
+func test_ending_la_voix_de_la_france() -> void:
+	_model.player_flags[&"pocket.revolver"] = 800
+	_model.player_flags[&"ring_needle_disarmed"] = 860
+	_model.player_flags[&"pocket.backup_disc"] = 870
+	_model.simulate()
+	assert_true(_done(&"jeannot_reconnects"), "Jeannot rebranche le micro du maître")
+	assert_false(_done(&"backup_disc"))
+	assert_eq(_model.loop_end_minute, DAY_END_MINUTE)
+	assert_eq(_model.ending_id, &"voix_de_la_france")
+
+
+func test_ending_minuit_pile_when_the_ring_is_removed() -> void:
+	_model.player_flags[&"ring_needle_disarmed"] = 860
+	_model.player_flags[&"ring_removed"] = 860
+	_model.player_flags[&"beacon_link_broken"] = 860
+	_model.simulate()
+	assert_true(_done(&"midnight_shot"))
+	assert_false(_done(&"shot_rewind"), "le lien est rompu : pas de retour en arrière")
+	assert_true(_done(&"definitive_death"))
+	assert_eq(_model.ending_id, &"minuit_pile")
+	assert_eq(_model.loop_end_minute, SHOT_MINUTE)
+
+
+func test_ending_massacre() -> void:
+	_model.player_flags[&"cellar_rigged"] = 850
+	_model.player_flags[&"beacon_link_broken"] = 860
+	_model.simulate()
+	assert_true(_done(&"cellar_explosion"))
+	assert_false(_done(&"midnight_shot"), "la cave saute avant la balle")
+	assert_eq(_model.ending_id, &"massacre")
+
+
+func test_the_explosion_without_breaking_the_link_rewinds_the_day() -> void:
+	_model.player_flags[&"cellar_rigged"] = 850
+	_model.simulate()
+	assert_true(_done(&"explosion_rewind"))
+	assert_eq(_model.ending_id, &"")
+
+
+func test_ending_sacrifice() -> void:
+	_model.player_flags[&"ring_needle_disarmed"] = 860
+	_model.player_flags[&"watch_given_ally"] = 870
+	_model.player_flags[&"beacon_link_broken"] = 870
+	_model.player_flags[&"detective_shields_master"] = 898
+	_model.simulate()
+	assert_true(_done(&"sacrifice_shot"))
+	assert_false(_done(&"midnight_shot"))
+	assert_true(_done(&"master_speech"), "le maître parle")
+	assert_eq(_model.ending_id, &"sacrifice")
+	assert_eq(_model.loop_end_minute, DAY_END_MINUTE)
+
+
+func test_shielding_the_master_with_the_watch_on_rewinds() -> void:
+	_model.player_flags[&"detective_shields_master"] = 898
+	_model.simulate()
+	assert_true(_done(&"detective_shot_rewind"))
+	assert_eq(_model.loop_end_minute, SHOT_MINUTE)
+
+
+func test_ending_oeil_pour_oeil() -> void:
+	_model.player_flags[&"singer_convinced"] = 850
+	_model.player_flags[&"singer_targets_photographer"] = 851
+	_model.player_flags[&"ring_needle_disarmed"] = 860
+	_model.simulate()
+	assert_true(_done(&"singer_takes_revolver_for_victor"))
+	assert_true(_done(&"photographer_shot"))
+	assert_false(_done(&"midnight_shot"))
+	assert_eq(_model.ending_id, &"oeil_pour_oeil")
+
+
+func test_ending_rules_for_the_dialogue_endings() -> void:
+	# Le Pacte et la Fuite se décident dans un dialogue ; EndingRules donne la même réponse.
+	var flags := FlagSet.new()
+	flags.set_flag(&"pact_accepted", true, 800)
+	flags.set_flag(&"watch_given", true, 800)
+	assert_eq(EndingRules.pick(flags), &"pacte")
+	flags = FlagSet.new()
+	flags.set_flag(&"detective_left", true, 800)
+	flags.set_flag(&"beacon_link_broken", true, 800)
+	flags.set_flag(&"fled_with_simone", true, 800)
+	assert_eq(EndingRules.pick(flags), &"fuite")
+	assert_has(EndingRules.epilogue_keys(&"fuite", flags), "EPILOGUE_FLED_WITH_SIMONE")
+	flags = FlagSet.new()
+	flags.set_flag(&"master_dead", true, 900)
+	assert_eq(EndingRules.pick(flags), &"", "le maître mort sans lien rompu : on recommence")
+
+
+func test_every_ending_has_its_texts() -> void:
+	TranslationServer.set_locale("fr")
+	for ending: StringName in EndingRules.ENDINGS:
+		var key := "ENDING_%s_TITLE" % String(ending).to_upper()
+		assert_ne(tr(key), key, "%s a un titre" % ending)
+	for victim: String in ["EPILOGUE_VICTOR_FREE", "EPILOGUE_SIMONE_DEAD", "EPILOGUE_LUCIA_DEAD"]:
+		assert_ne(tr(victim), victim)
 
 
 func _done(event_id: StringName) -> bool:

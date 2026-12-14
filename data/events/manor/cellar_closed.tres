@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_qaa5g"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_18vwj"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_cefu2"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_4j5y6"]
+
+[sub_resource type="Resource" id="Resource_ms6mu"]
+script = ExtResource("2_18vwj")
+flag = &"door.cave.locked"
+
+[sub_resource type="Resource" id="Resource_rh5pg"]
+script = ExtResource("2_18vwj")
+flag = &"door.cave.open"
+value = false
+
+[resource]
+script = ExtResource("4_4j5y6")
+event_id = &"cellar_closed"
+trigger_minute = 382
+forbidden_flags = Array[StringName]([&"door.cave.unlocked"])
+max_delay_minutes = 0
+effects = Array[ExtResource("1_qaa5g")]([SubResource("Resource_ms6mu"), SubResource("Resource_rh5pg")])

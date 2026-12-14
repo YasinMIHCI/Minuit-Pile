@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/gardener/gardener.dialogue" id="1_acis5"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/gardener/gardener.glb" id="2_rchb3"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_x6bp1"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_jtagd"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_rlh71"]
+
+[sub_resource type="Resource" id="Resource_c1t6c"]
+script = ExtResource("3_x6bp1")
+spot_id = &"jardin.massif"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_0vnod"]
+script = ExtResource("3_x6bp1")
+start_minute = 120
+spot_id = &"serre.allee"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_xdtth"]
+script = ExtResource("3_x6bp1")
+start_minute = 180
+spot_id = &"cuisine.table_4"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_fl4qi"]
+script = ExtResource("3_x6bp1")
+start_minute = 240
+spot_id = &"jardin.massif"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_la7o7"]
+script = ExtResource("3_x6bp1")
+start_minute = 360
+spot_id = &"cour.massif"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_kxud8"]
+script = ExtResource("3_x6bp1")
+start_minute = 480
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_xu0ks"]
+script = ExtResource("4_jtagd")
+entries = Array[ExtResource("3_x6bp1")]([SubResource("Resource_c1t6c"), SubResource("Resource_0vnod"), SubResource("Resource_xdtth"), SubResource("Resource_fl4qi"), SubResource("Resource_la7o7"), SubResource("Resource_kxud8")])
+
+[resource]
+script = ExtResource("5_rlh71")
+character_id = &"gardener"
+name_key = "NPC_GARDENER"
+model = ExtResource("2_rchb3")
+body_color = Color(0.3, 0.38, 0.2, 1)
+schedule = SubResource("Resource_xu0ks")
+dialogue = ExtResource("1_acis5")
+intro_memory = &"person_gardener"
+voice_pitch = 0.88
+is_staff = true

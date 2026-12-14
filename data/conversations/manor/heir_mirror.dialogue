@@ -1,0 +1,4 @@
+~ start
+heir: Il est minuit pile, mes amis… Il est minuit pile… [ID:CONV_MIRROR_01]
+heir: Et la France [b]se lève[/b]. Allez, Julien. Une phrase. Rien qu'une. [#memory=signal_phrase] [ID:CONV_MIRROR_02]
+=> END

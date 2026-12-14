@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_fcn4g"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_ig6fr"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_hwquw"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_5x30j"]
+
+[sub_resource type="Resource" id="Resource_lnf50"]
+script = ExtResource("2_ig6fr")
+flag = &"pianist_drunk"
+
+[sub_resource type="Resource" id="Resource_6fpbm"]
+script = ExtResource("3_hwquw")
+character_id = &"pianist"
+spot_query = "cave"
+
+[resource]
+script = ExtResource("4_5x30j")
+event_id = &"pianist_drinks"
+trigger_minute = 695
+required_flags = Array[StringName]([&"door.cave.unlocked"])
+participants = Array[ExtResource("3_hwquw")]([SubResource("Resource_6fpbm")])
+max_delay_minutes = 10
+effects = Array[ExtResource("1_fcn4g")]([SubResource("Resource_lnf50")])

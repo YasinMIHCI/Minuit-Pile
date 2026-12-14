@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_bfebk"]
+
+[resource]
+script = ExtResource("1_bfebk")
+memory_id = &"person_kitchen_maid"
+title_key = "MEM_PERSON_KITCHEN_MAID_TITLE"
+text_key = "MEM_PERSON_KITCHEN_MAID_TEXT"
+category = 0
+characters = Array[StringName]([&"kitchen_maid"])

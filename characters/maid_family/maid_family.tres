@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/maid_family/maid_family.dialogue" id="1_84s0l"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/maid_family/maid_family.glb" id="2_pgjva"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_7icn6"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_d54ti"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_n7tl8"]
+
+[sub_resource type="Resource" id="Resource_l7g0v"]
+script = ExtResource("3_7icn6")
+spot_id = &"chambre_madame.lit"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_e7mqb"]
+script = ExtResource("3_7icn6")
+start_minute = 60
+spot_id = &"couloir_famille.palier"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_dr2pi"]
+script = ExtResource("3_7icn6")
+start_minute = 180
+spot_id = &"office.table_4"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_fxj3n"]
+script = ExtResource("3_7icn6")
+start_minute = 535
+spot_id = &"chambre_madame.lit"
+activity = &"help"
+
+[sub_resource type="Resource" id="Resource_ruuex"]
+script = ExtResource("3_7icn6")
+start_minute = 630
+spot_id = &"office.table_4"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_dbw0g"]
+script = ExtResource("4_d54ti")
+entries = Array[ExtResource("3_7icn6")]([SubResource("Resource_l7g0v"), SubResource("Resource_e7mqb"), SubResource("Resource_dr2pi"), SubResource("Resource_fxj3n"), SubResource("Resource_ruuex")])
+
+[resource]
+script = ExtResource("5_n7tl8")
+character_id = &"maid_family"
+name_key = "NPC_MAID_FAMILY"
+model = ExtResource("2_pgjva")
+body_color = Color(0.22, 0.16, 0.2, 1)
+schedule = SubResource("Resource_dbw0g")
+dialogue = ExtResource("1_84s0l")
+intro_memory = &"person_maid_family"
+voice_pitch = 1.3
+is_staff = true

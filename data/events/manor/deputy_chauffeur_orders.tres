@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_a7fxp"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_6n41l"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_cngmr"]
+
+[sub_resource type="Resource" id="Resource_tddqw"]
+script = ExtResource("2_6n41l")
+character_id = &"deputy"
+spot_query = "cour"
+
+[sub_resource type="Resource" id="Resource_4eqf5"]
+script = ExtResource("2_6n41l")
+character_id = &"chauffeur"
+spot_query = "cour"
+
+[resource]
+script = ExtResource("3_cngmr")
+event_id = &"deputy_chauffeur_orders"
+trigger_minute = 770
+participants = Array[ExtResource("2_6n41l")]([SubResource("Resource_tddqw"), SubResource("Resource_4eqf5")])
+max_delay_minutes = 6

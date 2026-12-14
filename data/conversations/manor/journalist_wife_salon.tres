@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Conversation" format=3]
+
+[ext_resource type="Resource" path="res://data/conversations/manor/journalist_wife_salon.dialogue" id="1_2kh2j"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="2_5l0th"]
+
+[resource]
+script = ExtResource("2_5l0th")
+conversation_id = &"journalist_wife_salon"
+start_flag = &"event.journalist_wife_salon.done"
+dialogue = ExtResource("1_2kh2j")

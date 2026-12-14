@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/pianist/pianist.dialogue" id="1_q4iua"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/pianist/pianist.glb" id="2_c3mxo"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_2nvma"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_jgxxq"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_u1vpt"]
+
+[sub_resource type="Resource" id="Resource_4uf7a"]
+script = ExtResource("3_2nvma")
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_l6kid"]
+script = ExtResource("3_2nvma")
+start_minute = 328
+spot_id = &"hall.attente_5"
+activity = &"arrive"
+
+[sub_resource type="Resource" id="Resource_1qlhc"]
+script = ExtResource("3_2nvma")
+start_minute = 360
+spot_id = &"salle_de_bal.estrade_pianiste"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_dwva3"]
+script = ExtResource("3_2nvma")
+start_minute = 450
+spot_id = &"loge.repos_3"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_kds43"]
+script = ExtResource("3_2nvma")
+start_minute = 540
+spot_id = &"cuisine.banc_2"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_a2cll"]
+script = ExtResource("3_2nvma")
+start_minute = 622
+spot_id = &"salon.piano"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_2kbqv"]
+script = ExtResource("3_2nvma")
+start_minute = 656
+spot_id = &"cuisine.banc_2"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_7tiar"]
+script = ExtResource("3_2nvma")
+start_minute = 688
+spot_id = &"cave.vins"
+activity = &"drink"
+required_flags = Array[StringName]([&"door.cave.unlocked"])
+
+[sub_resource type="Resource" id="Resource_q5cpk"]
+script = ExtResource("3_2nvma")
+start_minute = 725
+spot_id = &"cuisine.banc_2"
+activity = &"drunk"
+required_flags = Array[StringName]([&"door.cave.unlocked"])
+
+[sub_resource type="Resource" id="Resource_6kne2"]
+script = ExtResource("3_2nvma")
+start_minute = 776
+spot_id = &"salle_de_bal.estrade_pianiste"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_fy8x0"]
+script = ExtResource("3_2nvma")
+start_minute = 853
+spot_id = &"loge.repos_3"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_40jxj"]
+script = ExtResource("3_2nvma")
+start_minute = 868
+spot_id = &"salle_de_bal.estrade_pianiste"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_i0cno"]
+script = ExtResource("4_jgxxq")
+entries = Array[ExtResource("3_2nvma")]([SubResource("Resource_4uf7a"), SubResource("Resource_l6kid"), SubResource("Resource_1qlhc"), SubResource("Resource_dwva3"), SubResource("Resource_kds43"), SubResource("Resource_a2cll"), SubResource("Resource_2kbqv"), SubResource("Resource_7tiar"), SubResource("Resource_q5cpk"), SubResource("Resource_6kne2"), SubResource("Resource_fy8x0"), SubResource("Resource_40jxj")])
+
+[resource]
+script = ExtResource("5_u1vpt")
+character_id = &"pianist"
+name_key = "NPC_PIANIST"
+model = ExtResource("2_c3mxo")
+body_color = Color(0.75, 0.7, 0.62, 1)
+schedule = SubResource("Resource_i0cno")
+dialogue = ExtResource("1_q4iua")
+intro_memory = &"person_pianist"
+voice_pitch = 1.12

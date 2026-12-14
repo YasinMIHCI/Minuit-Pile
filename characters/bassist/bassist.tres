@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/bassist/bassist.dialogue" id="1_qijpt"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/bassist/bassist.glb" id="2_jduxk"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_1i0ii"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_obvav"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_foxp8"]
+
+[sub_resource type="Resource" id="Resource_i8tkp"]
+script = ExtResource("3_1i0ii")
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_6dr4b"]
+script = ExtResource("3_1i0ii")
+start_minute = 328
+spot_id = &"hall.attente"
+activity = &"arrive"
+
+[sub_resource type="Resource" id="Resource_0p7el"]
+script = ExtResource("3_1i0ii")
+start_minute = 360
+spot_id = &"salle_de_bal.estrade_contrebasse"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_yhe2u"]
+script = ExtResource("3_1i0ii")
+start_minute = 450
+spot_id = &"loge.repos_5"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_am78w"]
+script = ExtResource("3_1i0ii")
+start_minute = 540
+spot_id = &"cuisine.table_6"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_3p4jf"]
+script = ExtResource("3_1i0ii")
+start_minute = 622
+spot_id = &"loge.repos_5"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_quykc"]
+script = ExtResource("3_1i0ii")
+start_minute = 776
+spot_id = &"salle_de_bal.estrade_contrebasse"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_bcjx6"]
+script = ExtResource("3_1i0ii")
+start_minute = 853
+spot_id = &"loge.repos_5"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_48hp3"]
+script = ExtResource("3_1i0ii")
+start_minute = 868
+spot_id = &"salle_de_bal.estrade_contrebasse"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_mr7c4"]
+script = ExtResource("4_obvav")
+entries = Array[ExtResource("3_1i0ii")]([SubResource("Resource_i8tkp"), SubResource("Resource_6dr4b"), SubResource("Resource_0p7el"), SubResource("Resource_yhe2u"), SubResource("Resource_am78w"), SubResource("Resource_3p4jf"), SubResource("Resource_quykc"), SubResource("Resource_bcjx6"), SubResource("Resource_48hp3")])
+
+[resource]
+script = ExtResource("5_foxp8")
+character_id = &"bassist"
+name_key = "NPC_BASSIST"
+model = ExtResource("2_jduxk")
+body_color = Color(0.78, 0.76, 0.7, 1)
+schedule = SubResource("Resource_mr7c4")
+dialogue = ExtResource("1_qijpt")
+intro_memory = &"person_bassist"
+voice_pitch = 0.82

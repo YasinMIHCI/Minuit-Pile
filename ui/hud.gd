@@ -31,6 +31,8 @@ func _ready() -> void:
 	Clock.wait_ended.connect(_on_wait_ended)
 	WorldState.flag_changed.connect(_on_flag_changed)
 	WorldState.flags_reset.connect(refresh_pocket)
+	Settings.changed.connect(_apply_settings)
+	_apply_settings()
 	Settings.changed.connect(refresh_pocket)
 	refresh_pocket()
 
@@ -41,6 +43,16 @@ func set_prompt(text: String) -> void:
 
 func get_prompt() -> String:
 	return _prompt.text
+
+
+## Accessibilité : un viseur plus gros, cerclé de noir, se voit sur tous les fonds.
+func _apply_settings() -> void:
+	var half := 6.0 if Settings.large_crosshair else 3.0
+	_crosshair.offset_left = -half
+	_crosshair.offset_top = -half
+	_crosshair.offset_right = half
+	_crosshair.offset_bottom = half
+	(_crosshair as ColorRect).color = Color(1.0, 0.9, 0.4, 1.0) if Settings.large_crosshair else Color(1, 1, 1, 0.75)
 
 
 func set_crosshair_visible(crosshair_visible: bool) -> void:

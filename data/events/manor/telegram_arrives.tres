@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_gj1ok"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_6vqwd"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_ed3yc"]
+
+[sub_resource type="Resource" id="Resource_dri4k"]
+script = ExtResource("2_6vqwd")
+character_id = &"butler"
+spot_query = "cour.grille"
+
+[resource]
+script = ExtResource("3_ed3yc")
+event_id = &"telegram_arrives"
+trigger_minute = 334
+participants = Array[ExtResource("2_6vqwd")]([SubResource("Resource_dri4k")])
+max_delay_minutes = 6

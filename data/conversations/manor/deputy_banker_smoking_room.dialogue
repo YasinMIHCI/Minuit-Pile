@@ -1,0 +1,5 @@
+~ start
+deputy: Le registre est à jour, Albert ? [ID:CONV_SMOKING_01]
+banker: Tout y est. Les armes, les camions, les hommes. Je le garde sur moi. [#memory=banker_ledger] [ID:CONV_SMOKING_02]
+deputy: Bien. À [b]l'aube[/b], tout sera en place. Le signal partira quoi qu'il arrive. [#memory=horlogers_exist] [ID:CONV_SMOKING_03]
+=> END

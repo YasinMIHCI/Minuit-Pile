@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bhktj035uvcuy"
+path="res://.godot/imported/cook.dialogue-82a90d253cd86daa933ce79283f5506c.tres"
+
+[deps]
+
+source_file="res://characters/cook/cook.dialogue"
+dest_files=["res://.godot/imported/cook.dialogue-82a90d253cd86daa933ce79283f5506c.tres"]
+
+[params]
+
+defaults=true

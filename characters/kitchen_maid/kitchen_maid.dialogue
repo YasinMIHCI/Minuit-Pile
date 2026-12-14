@@ -1,0 +1,8 @@
+~ start
+kitchen_maid: Oh ! Monsieur m'a fait peur. [ID:PAULETTE_GREETING]
+- Lui demander ce qu'elle a vu aujourd'hui [ID:PAULETTE_ASK_INFO]
+	kitchen_maid: Le photographe est venu dans la cuisine, ce soir. Il a jeté des papiers dans le fourneau. Il a dit que c'étaient des ratés. [ID:PAULETTE_INFO]
+	=> start
+- Prendre congé [ID:PAULETTE_ASK_LEAVE]
+	kitchen_maid: Bonne soirée, monsieur. [ID:PAULETTE_LEAVE]
+=> END

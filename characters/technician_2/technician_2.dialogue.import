@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bstyx4jssq2b7"
+path="res://.godot/imported/technician_2.dialogue-93e8c056e7c507df3bed847ade23a793.tres"
+
+[deps]
+
+source_file="res://characters/technician_2/technician_2.dialogue"
+dest_files=["res://.godot/imported/technician_2.dialogue-93e8c056e7c507df3bed847ade23a793.tres"]
+
+[params]
+
+defaults=true

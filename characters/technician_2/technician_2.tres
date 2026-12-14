@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/technician_2/technician_2.dialogue" id="1_65fi1"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/technician_2/technician_2.glb" id="2_kv3s4"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_6mfxr"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_msowx"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_erbow"]
+
+[sub_resource type="Resource" id="Resource_3ae7l"]
+script = ExtResource("3_6mfxr")
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_w8asj"]
+script = ExtResource("3_6mfxr")
+start_minute = 58
+spot_id = &"salle_de_bal.regie_4"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_gom50"]
+script = ExtResource("3_6mfxr")
+start_minute = 180
+spot_id = &"cuisine.table_6"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_0f3ls"]
+script = ExtResource("3_6mfxr")
+start_minute = 240
+spot_id = &"salle_de_bal.regie_4"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_tgyo4"]
+script = ExtResource("3_6mfxr")
+start_minute = 598
+spot_id = &"cuisine.table_2"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_lxbrw"]
+script = ExtResource("3_6mfxr")
+start_minute = 628
+spot_id = &"salle_de_bal.regie_4"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_qukdt"]
+script = ExtResource("3_6mfxr")
+start_minute = 853
+spot_id = &"cuisine.table_6"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_1g3bg"]
+script = ExtResource("3_6mfxr")
+start_minute = 868
+spot_id = &"salle_de_bal.regie_4"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_wsxho"]
+script = ExtResource("4_msowx")
+entries = Array[ExtResource("3_6mfxr")]([SubResource("Resource_3ae7l"), SubResource("Resource_w8asj"), SubResource("Resource_gom50"), SubResource("Resource_0f3ls"), SubResource("Resource_tgyo4"), SubResource("Resource_lxbrw"), SubResource("Resource_qukdt"), SubResource("Resource_1g3bg")])
+
+[resource]
+script = ExtResource("5_erbow")
+character_id = &"technician_2"
+name_key = "NPC_TECHNICIAN_2"
+model = ExtResource("2_kv3s4")
+body_color = Color(0.5, 0.48, 0.4, 1)
+schedule = SubResource("Resource_wsxho")
+dialogue = ExtResource("1_65fi1")
+intro_memory = &"person_technician_2"
+voice_pitch = 1.15

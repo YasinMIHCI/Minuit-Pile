@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bqr5ngcjy7aoi"
+path="res://.godot/imported/banker_phone_bank.dialogue-5ef4d79a4861f68ff8744bac93a01107.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/banker_phone_bank.dialogue"
+dest_files=["res://.godot/imported/banker_phone_bank.dialogue-5ef4d79a4861f68ff8744bac93a01107.tres"]
+
+[params]
+
+defaults=true

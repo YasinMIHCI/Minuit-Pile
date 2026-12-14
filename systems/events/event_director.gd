@@ -17,6 +17,8 @@ signal ending_requested(ending_id: StringName)
 enum Status { WAITING, PENDING, DONE, CANCELLED }
 
 const GROUP: StringName = &"event_director"
+## Nombre maximal de passes par minute (un événement peut en déclencher un autre).
+const MAX_PASSES_PER_MINUTE: int = 5
 
 @export var events: Array[WorldEvent] = []
 ## Faux dans les tests : une fin de boucle est seulement signalée, pas jouée.
@@ -53,9 +55,14 @@ func _ready() -> void:
 
 ## Examine tous les événements à cette minute. live = vrai si c'est l'instant présent
 ## (on regarde où sont vraiment les personnages), faux pour une minute rejouée.
+## Plusieurs passes : un événement peut en déclencher un autre à la même minute (un drapeau).
 func process_minute(minute: int, live: bool) -> void:
-	for event: WorldEvent in _sorted:
-		_process_event(event, minute, live)
+	for _pass: int in MAX_PASSES_PER_MINUTE:
+		var revision := WorldState.flags.revision
+		for event: WorldEvent in _sorted:
+			_process_event(event, minute, live)
+		if WorldState.flags.revision == revision:
+			break
 
 
 ## Rejoue toutes les minutes jusqu'à celle-ci (incluse).
@@ -85,6 +92,11 @@ func get_event(event_id: StringName) -> WorldEvent:
 
 func get_events() -> Array[WorldEvent]:
 	return _sorted.duplicate()
+
+
+## Utilisé par les effets : les drapeaux du monde (pour choisir une fin).
+func get_flags() -> FlagSet:
+	return WorldState.flags
 
 
 ## Utilisé par les effets : pose un drapeau à la minute de l'événement.

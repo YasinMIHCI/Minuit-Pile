@@ -34,7 +34,7 @@ Tout est une **[Proposition]** de Claude, à valider.
 | **Les notes de Simone** | Bibliothèque, dans *Les Misérables*, tome III, après 15h | `journalist_true_identity`, `horlogers_exist` (indice) |
 | **La carte de presse de Simone** | Sa chambre, poche de son manteau | `journalist_true_identity` |
 | **L'agenda du maître** | Tiroir du bureau : « 12 juin » entouré à chaque année | `safe_code` (à déduire) |
-| **Le vieux plan des Aubiers (1858)** | Bibliothèque, grand livre relié | `passage_library_study`, `passage_cellar_office` |
+| **Le vieux plan des Aubiers (1858)** | Bibliothèque, grand registre relié ouvert sur la table | `passage_library_study`, `passage_cellar_office` |
 | **La sacoche du docteur** | Sa chambre : digitaline pour le cœur du banquier | Fausse piste (voir §6) |
 | **La première page du carnet** | Dans le carnet du détective dès le début | `ring_from_photographer` |
 
@@ -86,7 +86,7 @@ Tout est une **[Proposition]** de Claude, à valider.
 ### Pour se déplacer
 | Id | Information | Chemins |
 |---|---|---|
-| `passage_library_study` | Le passage secret bibliothèque ↔ bureau | 1. Bastide (« Monsieur passe parfois par la bibliothèque ») · 2. Le vieux plan des Aubiers · 3. Julien (« on y jouait, enfants ») |
+| `passage_library_study` | Le passage secret bibliothèque ↔ bureau | 1. Bastide, quand on lui parle du maître (« c'est par là qu'il monte à son bureau, quand il ne veut croiser personne ») · 2. Le vieux plan des Aubiers · 3. Julien (« on y jouait, enfants ») |
 | `passage_cellar_office` | Le passage secret cave ↔ office | 1. Suivre Bastide à 15h00 (il l'emprunte avec sa caisse) · 2. Le vieux plan des Aubiers |
 | `keys_board` | Les clés de la cave et de la loge sont au tableau de l'office | 1. Voir Bastide s'en servir · 2. Mme Germaine (« tout est au tableau, chez M. Bastide ») |
 

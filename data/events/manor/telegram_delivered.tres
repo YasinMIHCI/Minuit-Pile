@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_g47ij"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_ps8ud"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_x70ee"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_lhn8g"]
+
+[sub_resource type="Resource" id="Resource_v0mgd"]
+script = ExtResource("2_ps8ud")
+flag = &"deputy_has_telegram"
+
+[sub_resource type="Resource" id="Resource_duvw8"]
+script = ExtResource("3_x70ee")
+character_id = &"butler"
+spot_query = "hall"
+
+[sub_resource type="Resource" id="Resource_43b85"]
+script = ExtResource("3_x70ee")
+character_id = &"deputy"
+spot_query = "hall"
+
+[resource]
+script = ExtResource("4_lhn8g")
+event_id = &"telegram_delivered"
+trigger_minute = 361
+required_flags = Array[StringName]([&"event.telegram_arrives.done"])
+participants = Array[ExtResource("3_x70ee")]([SubResource("Resource_duvw8"), SubResource("Resource_43b85")])
+max_delay_minutes = 8
+effects = Array[ExtResource("1_g47ij")]([SubResource("Resource_v0mgd")])

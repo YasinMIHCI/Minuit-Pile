@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_ghdk8"]
+
+[resource]
+script = ExtResource("1_ghdk8")
+memory_id = &"singer_recognized"
+title_key = "MEM_SINGER_RECOGNIZED_TITLE"
+text_key = "MEM_SINGER_RECOGNIZED_TEXT"
+characters = Array[StringName]([&"singer", &"diplomat"])
+room = "salle_de_bal"
+minute = 810

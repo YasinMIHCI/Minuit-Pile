@@ -1,0 +1,8 @@
+~ start
+chauffeur: Vous cherchez quelque chose, vous ? [ID:MOREL_GREETING]
+- Lui demander pour qui il travaille [ID:MOREL_ASK_INFO]
+	chauffeur: Pour monsieur le député. Je conduis, je répare, je me tais. Faites pareil. [ID:MOREL_INFO]
+	=> start
+- Prendre congé [ID:MOREL_ASK_LEAVE]
+	chauffeur: C'est ça. [ID:MOREL_LEAVE]
+=> END

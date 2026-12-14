@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_qsvmn"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_m2lry"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_4rpsh"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_v3241"]
+
+[sub_resource type="Resource" id="Resource_606t1"]
+script = ExtResource("2_m2lry")
+flag = &"butler_dead"
+
+[sub_resource type="Resource" id="Resource_x2yxh"]
+script = ExtResource("3_4rpsh")
+character_id = &"butler"
+spot_query = "hall.horloge_2"
+
+[resource]
+script = ExtResource("4_v3241")
+event_id = &"clock_winding_late"
+trigger_minute = 852
+required_flags = Array[StringName]([&"event.clock_winding.cancelled"])
+participants = Array[ExtResource("3_4rpsh")]([SubResource("Resource_x2yxh")])
+max_delay_minutes = 5
+effects = Array[ExtResource("1_qsvmn")]([SubResource("Resource_606t1")])

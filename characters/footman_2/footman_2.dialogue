@@ -1,0 +1,8 @@
+~ start
+footman_2: Monsieur désire que j'avance sa voiture ? [ID:LUCIEN_GREETING]
+- Lui demander qui est venu ce matin [ID:LUCIEN_ASK_INFO]
+	footman_2: Le docteur, en taxi. Puis la dame du journal, et les invités de onze heures et demie. L'orchestre arrive cet après-midi, par la cour. [ID:LUCIEN_INFO]
+	=> start
+- Prendre congé [ID:LUCIEN_ASK_LEAVE]
+	footman_2: Monsieur. [ID:LUCIEN_LEAVE]
+=> END

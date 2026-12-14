@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="Conversation" format=3]
 
-[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="1_conversation"]
-[ext_resource type="Resource" path="res://data/conversations/manor/singer_murmur.dialogue" id="2_dialogue"]
+[ext_resource type="Resource" path="res://data/conversations/manor/singer_murmur.dialogue" id="1_kw4em"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="2_ipmqc"]
 
 [resource]
-script = ExtResource("1_conversation")
+script = ExtResource("2_ipmqc")
 conversation_id = &"singer_murmur"
 start_flag = &"event.singer_takes_revolver.done"
-dialogue = ExtResource("2_dialogue")
+dialogue = ExtResource("1_kw4em")

@@ -1,0 +1,4 @@
+~ start
+singer: Mamma, son tanto felice… perché ritorno da te… [ID:CONV_SONG_01]
+diplomat: Cette voix… [b]Bellandi[/b]. La sœur du petit Bellandi. Ici. [#memory=singer_recognized] [ID:CONV_SONG_02]
+=> END

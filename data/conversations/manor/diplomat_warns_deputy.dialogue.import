@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b6kb5vv3r0gmp"
+path="res://.godot/imported/diplomat_warns_deputy.dialogue-528cde538453e09f1023ec4faee3f975.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/diplomat_warns_deputy.dialogue"
+dest_files=["res://.godot/imported/diplomat_warns_deputy.dialogue-528cde538453e09f1023ec4faee3f975.tres"]
+
+[params]
+
+defaults=true

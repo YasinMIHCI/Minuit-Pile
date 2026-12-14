@@ -90,6 +90,23 @@ func test_the_butler_model_can_walk_and_wait() -> void:
 	assert_string_contains(String(animator.get_current()).to_lower(), "idle")
 
 
+## Étape 7.11 : les animations partagées se choisissent selon l'état, l'activité et la place
+## assise (CharacterAnimator.choose_shared).
+func test_shared_animations_follow_state_activity_and_seat() -> void:
+	var seat := NpcSeat.new()
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.WALK, &"", &"butler", null, 1.2, true), &"walk", "un domestique marche")
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.WALK, &"", &"master", null, 1.2, false), &"walk_formal", "un invité marche avec allure")
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.WALK, &"serve", &"butler", null, 1.2, true), &"carry_walk", "il porte un plateau")
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.WALK, &"panic", &"master", null, 1.2, false), &"jog", "la panique fait courir")
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.ACTIVITY, &"eat", &"master", seat, 0.0, false), &"sit_talk", "à table, on parle assis")
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.ACTIVITY, &"read", &"master", seat, 0.0, false), &"sit", "assis pour lire")
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.TALK, &"", &"master", seat, 0.0, false), &"sit_talk", "retenu par le joueur, il reste assis")
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.ACTIVITY, &"phone", &"master", null, 0.0, false), &"phone", "au téléphone, debout")
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.ACTIVITY, &"dead", &"journalist", null, 0.0, false), &"death", "le corps")
+	assert_eq(CharacterAnimator.choose_shared(Npc.State.IDLE, &"", &"master", null, 0.0, false), &"idle", "rien à faire")
+	seat.free()
+
+
 # --- Outils du test -------------------------------------------------------------
 
 func _make_animation_player(names: PackedStringArray) -> AnimationPlayer:

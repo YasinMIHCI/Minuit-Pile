@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/maid_guests/maid_guests.dialogue" id="1_c2ys4"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/maid_guests/maid_guests.glb" id="2_a0q23"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_4vfuf"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_mkr4u"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_d7i8i"]
+
+[sub_resource type="Resource" id="Resource_exflt"]
+script = ExtResource("3_4vfuf")
+spot_id = &"office.table_3"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_82000"]
+script = ExtResource("3_4vfuf")
+start_minute = 60
+spot_id = &"couloir_etage.fond"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_104kt"]
+script = ExtResource("3_4vfuf")
+start_minute = 180
+spot_id = &"office.table_3"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_vwe14"]
+script = ExtResource("3_4vfuf")
+start_minute = 540
+spot_id = &"couloir_etage.milieu_2"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_tk36i"]
+script = ExtResource("3_4vfuf")
+start_minute = 630
+spot_id = &"office.table_3"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_170u0"]
+script = ExtResource("3_4vfuf")
+start_minute = 762
+spot_id = &"chambre_banquier.porte"
+activity = &"scream"
+required_flags = Array[StringName]([&"banker_dead"])
+
+[sub_resource type="Resource" id="Resource_eqn8j"]
+script = ExtResource("3_4vfuf")
+start_minute = 780
+spot_id = &"office.table_3"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_2m1w8"]
+script = ExtResource("4_mkr4u")
+entries = Array[ExtResource("3_4vfuf")]([SubResource("Resource_exflt"), SubResource("Resource_82000"), SubResource("Resource_104kt"), SubResource("Resource_vwe14"), SubResource("Resource_tk36i"), SubResource("Resource_170u0"), SubResource("Resource_eqn8j")])
+
+[resource]
+script = ExtResource("5_d7i8i")
+character_id = &"maid_guests"
+name_key = "NPC_MAID_GUESTS"
+model = ExtResource("2_a0q23")
+body_color = Color(0.18, 0.18, 0.25, 1)
+schedule = SubResource("Resource_2m1w8")
+dialogue = ExtResource("1_c2ys4")
+intro_memory = &"person_maid_guests"
+voice_pitch = 1.35
+is_staff = true

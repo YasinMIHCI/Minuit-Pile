@@ -1,0 +1,5 @@
+~ start
+deputy: Julien. Si ton père faiblit, tu prends le micro. [ID:CONV_DEPHEIR_01]
+deputy: Et tu lis. [b]Mot pour mot[/b]. Pas un de plus. [#memory=heir_reads_signal] [ID:CONV_DEPHEIR_02]
+heir: Oui, Gaston. [ID:CONV_DEPHEIR_03]
+=> END

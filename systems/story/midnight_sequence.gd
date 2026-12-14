@@ -78,7 +78,8 @@ func play_shot() -> void:
 	var photographer: Npc = npcs.get(flash_id)
 	_flash.global_position = (photographer.global_position if photographer != null else _gunshot.global_position) + Vector3.UP * 2.0
 	var tween := create_tween()
-	tween.tween_property(_flash, ^"light_energy", 9.0, 0.03)
+	# Accessibilité : sans flashs, l'éclair est très atténué.
+	tween.tween_property(_flash, ^"light_energy", 9.0 if Settings.flashes else 1.2, 0.03)
 	tween.tween_property(_flash, ^"light_energy", 0.0, 0.25)
 	get_tree().create_timer(0.35).timeout.connect(_crowd.play)
 	var player := get_tree().get_first_node_in_group(Player.GROUP) as Player

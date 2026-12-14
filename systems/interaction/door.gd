@@ -39,6 +39,8 @@ const NPC_OPEN_HEIGHT: float = 1.5
 @export var swing_direction: float = 1.0
 ## Pour un passage secret : on ne peut viser la porte qu'une fois ce souvenir connu.
 @export var required_memory: StringName = &""
+## Pour un panneau secret : la matière du panneau, celle du mur où il se cache (vide : celle de la scène).
+@export var panel_material: Material = null
 
 var _angle: float = 0.0
 
@@ -50,6 +52,9 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	if required_memory != &"":
 		_interactable.required_memory = required_memory
+	var panel_mesh := get_node_or_null(^"Hinge/Panel/Mesh") as MeshInstance3D
+	if panel_material != null and panel_mesh != null:
+		panel_mesh.material_override = panel_material
 	_interactable.interacted.connect(_on_interacted)
 	_interactable.alt_interacted.connect(_on_alt_interacted)
 	WorldState.flag_changed.connect(_on_flag_changed)
@@ -109,13 +114,21 @@ func toggle_lock() -> bool:
 		return false
 	if is_locked():
 		WorldState.set_flag(get_locked_flag(), false)
+		# Un drapeau positif, pour les emplois du temps (« si le joueur a ouvert la cave »).
+		WorldState.set_flag(get_unlocked_flag(), true)
 		_free_locked_in()
 	else:
 		if is_open():
 			WorldState.set_flag(get_open_flag(), false)
 		WorldState.set_flag(get_locked_flag(), true)
+		WorldState.set_flag(get_unlocked_flag(), false)
 		_lock_in_present_characters()
 	return true
+
+
+## Drapeau levé quand le joueur a déverrouillé la porte (« door.<id>.unlocked »).
+func get_unlocked_flag() -> StringName:
+	return StringName("door.%s.unlocked" % door_id)
 
 
 ## Vrai si le joueur peut verrouiller ou déverrouiller la porte (il a la clé).

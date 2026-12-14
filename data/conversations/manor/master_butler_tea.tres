@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Conversation" format=3]
+
+[ext_resource type="Resource" path="res://data/conversations/manor/master_butler_tea.dialogue" id="1_ihhrg"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="2_ue07f"]
+
+[resource]
+script = ExtResource("2_ue07f")
+conversation_id = &"master_butler_tea"
+start_flag = &"event.master_butler_tea.done"
+dialogue = ExtResource("1_ihhrg")

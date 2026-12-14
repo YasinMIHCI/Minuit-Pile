@@ -12,6 +12,11 @@ extends RefCounted
 ## Conventions : x vers l'est, z vers le sud, y vers le haut. Un meuble « regarde » vers -Z
 ## (comme les spots) ; « face » donne la direction : "N" (-Z), "S" (+Z), "E" (+X), "W" (-X),
 ## ou un point [x, z] à regarder.
+##
+## Étape 7.12 : les murs sont habillés (plinthes, cimaises, corniches à gradins, chambranles Art
+## déco, fenêtres à petits bois, rideaux) ; ces milliers de petites boîtes sont fusionnées en un
+## maillage par pièce et par matière (_trim). Les lampes ont un vrai luminaire (lustre, suspension,
+## lampadaire, lampe de bureau…) au lieu d'un simple globe.
 
 const CELL: float = 0.5
 const INTERIOR_THICKNESS: float = 0.3
@@ -19,6 +24,8 @@ const EXTERIOR_THICKNESS: float = 0.4
 const OUTSIDE: int = -1
 ## Épaisseur des plafonds et des planchers d'étage.
 const SLAB: float = 0.2
+## Ce qui manque à un mur pour atteindre la face du mur voisin, dans un angle (voir _build_run).
+const CORNER_GAP: float = 0.002
 const MATERIALS_DIR: String = "res://world/materials"
 const DOOR_SCENE: String = "res://world/props/door.tscn"
 ## Scripts chargés à la demande (pas de preload : ils utilisent des singletons comme Clock,
@@ -27,6 +34,23 @@ const SPOT_SCRIPT_PATH: String = "res://systems/schedule/spot.gd"
 const PRIVATE_ZONE_SCRIPT_PATH: String = "res://systems/stealth/private_zone.gd"
 ## Couleur des lampes du soir.
 const LAMP_COLOR: Color = Color(1.0, 0.82, 0.6)
+
+## Les murs sans moulures (cave, chambre noire, verre) ; le plâtre (pièces de service) n'a qu'une plinthe.
+const BARE_WALLS: Array[String] = ["cellar", "darkroom", "stone", "glass"]
+const SERVICE_WALLS: Array[String] = ["plaster"]
+## Les pièces à cimaise (une baguette à hauteur d'appui).
+const RAIL_WALLS: Array[String] = ["wall_dining", "wall_salon", "wall_smoke", "wall_cream", "wall_loge"]
+## La couleur des rideaux selon le papier peint (les autres pièces habillées : rouge).
+const CURTAINS: Dictionary[String, String] = {
+	"wall_salon": "curtain_green", "wall_library": "curtain_green",
+	"wall_ball": "curtain_gold", "wall_dining": "curtain_gold",
+}
+## Les luminaires (assets/models/props/light_*), et la hauteur de leur attache au-dessus de l'ampoule.
+const FIXTURE_TOPS: Dictionary[String, float] = {
+	"light_chandelier": 0.46, "light_pendant": 0.4, "light_enamel": 0.4,
+}
+## Au-delà de cette longueur de tige, on ne suspend pas le luminaire au plafond : il reste un globe.
+const MAX_ROD: float = 2.2
 
 ## Problèmes trouvés pendant la construction (ouverture hors d'un mur, spot dans une pièce inconnue…).
 var warnings: PackedStringArray = []
@@ -42,6 +66,11 @@ var _root: Node3D
 var _groups: Dictionary[String, Node3D] = {}
 var _bodies: Dictionary[String, StaticBody3D] = {}
 var _names: Dictionary[String, int] = {}
+## Les cases de chaque niveau (id du niveau → {case → pièce}), pour savoir où une pièce continue.
+var _level_cells: Dictionary[String, Dictionary] = {}
+## Les moulures en cours, par « pièce|matière ».
+var _trims: Dictionary[String, SurfaceTool] = {}
+var _trim_meshes: Dictionary[String, BoxMesh] = {}
 
 
 ## Construit le manoir. plan : le dictionnaire renvoyé par ManorPlan.get_plan().
@@ -63,6 +92,7 @@ func build(plan: Dictionary) -> Node3D:
 	for prop: Dictionary in _list("props"):
 		_build_prop(prop)
 	_build_lights()
+	_build_trims()
 	_build_ambient_probes()
 	for zone: Dictionary in _list("private_zones"):
 		_build_private_zone(zone)
@@ -422,15 +452,38 @@ class WallRun:
 	var after: int
 	var level: Dictionary  ## Le niveau du mur (cave, rez-de-chaussée, étage).
 	var holes: Array[Dictionary] = []
+	## Vrai si un autre mur continue sur la même ligne à ce bout (les pièces changent d'un côté).
+	var joined_start: bool = false
+	var joined_end: bool = false
 
 
 func _build_walls() -> void:
 	var runs: Array[WallRun] = []
 	for level: Dictionary in _levels():
-		runs.append_array(_find_runs(level))
+		var level_runs := _find_runs(level)
+		_mark_joins(level_runs)
+		runs.append_array(level_runs)
 	_attach_openings(runs)
 	for run: WallRun in runs:
 		_build_run(run)
+
+
+## Repère les murs qui se continuent bout à bout sur la même ligne. On ne les prolonge pas l'un
+## dans l'autre à leur jonction : leurs peaux, souvent de couleurs différentes, se superposeraient
+## (un trait de la mauvaise couleur dans l'angle). Le mur perpendiculaire de la jonction la ferme.
+static func _mark_joins(runs: Array[WallRun]) -> void:
+	var starts := {}
+	var ends := {}
+	for run: WallRun in runs:
+		starts[_join_key(run, run.start)] = true
+		ends[_join_key(run, run.end)] = true
+	for run: WallRun in runs:
+		run.joined_start = ends.has(_join_key(run, run.start))
+		run.joined_end = starts.has(_join_key(run, run.end))
+
+
+static func _join_key(run: WallRun, at: float) -> Vector3i:
+	return Vector3i(1 if run.vertical else 0, roundi(run.line / CELL), roundi(at / CELL))
 
 
 ## Les frontières entre pièces d'un niveau (seules les pièces qui occupent ce niveau comptent).
@@ -452,6 +505,7 @@ func _find_runs(level: Dictionary) -> Array[WallRun]:
 					cells[cell] = index
 			min_cell = Vector2i(mini(min_cell.x, c0.x), mini(min_cell.y, c0.y))
 			max_cell = Vector2i(maxi(max_cell.x, c1.x), maxi(max_cell.y, c1.y))
+	_level_cells[String(level["id"])] = cells
 	var runs: Array[WallRun] = []
 	if cells.is_empty():
 		return runs
@@ -563,9 +617,12 @@ func _build_run(run: WallRun) -> void:
 				base = minf(base, float(level["low"]))
 			"up":
 				top = maxf(top, float(level["high"]))
-	# Le mur dépasse d'une demi-épaisseur à chaque bout pour fermer les angles.
-	var start := run.start - thickness * 0.5
-	var end := run.end + thickness * 0.5
+	# Le mur dépasse d'une demi-épaisseur à chaque bout pour fermer les angles, moins 2 mm : son
+	# bout reste caché derrière la face du mur voisin. Sinon les deux faces, souvent de couleurs
+	# différentes, se superposent et l'angle montre une bande de la mauvaise couleur.
+	# Pas de dépassement là où un autre mur continue sur la même ligne (voir _mark_joins).
+	var start := run.start - (0.0 if run.joined_start else thickness * 0.5 - CORNER_GAP)
+	var end := run.end + (0.0 if run.joined_end else thickness * 0.5 - CORNER_GAP)
 	var cuts: Array[float] = [start, end]
 	for hole: Dictionary in run.holes:
 		cuts.append(clampf(float(hole["a"]), start, end))
@@ -591,6 +648,7 @@ func _build_run(run: WallRun) -> void:
 			_add_wall_piece(run, group, body, p, q, interval.x, interval.y, thickness)
 	for hole: Dictionary in run.holes:
 		_dress_opening(run, hole, thickness)
+	_build_run_trims(run, thickness)
 
 
 ## Retire l'intervalle [y0, y1] d'une liste d'intervalles pleins.
@@ -662,21 +720,11 @@ func _dress_opening(run: WallRun, hole: Dictionary, thickness: float) -> void:
 		var pane := Vector3(thickness * 0.15, y1 - y0, b - a) if run.vertical else Vector3(b - a, y1 - y0, thickness * 0.15)
 		var pane_center := Vector3(run.line, (y0 + y1) * 0.5, middle) if run.vertical else Vector3(middle, (y0 + y1) * 0.5, run.line)
 		add_box(group, "Window", pane_center, pane, "window_night")
-		var bar := Vector3(thickness * 0.3, y1 - y0, 0.06) if run.vertical else Vector3(0.06, y1 - y0, thickness * 0.3)
-		add_box(group, "WindowBar", pane_center, bar, "wood_dark")
-		var sill_size := Vector3(thickness + 0.1, 0.06, b - a + 0.1) if run.vertical else Vector3(b - a + 0.1, 0.06, thickness + 0.1)
-		add_box(group, "WindowSill", Vector3(pane_center.x, y0 - 0.03, pane_center.z), sill_size, "stone")
+		_dress_window(run, hole, thickness, room_id)
 		return
-	if kind in ["door", "french"] or bool(data.get("frame", false)):
-		var frame_material := String(data.get("frame_mat", "wood_dark"))
-		var depth := thickness + 0.06
-		for edge: float in [a - 0.05, b + 0.05]:
-			var post := Vector3(depth, y1 - y0, 0.1) if run.vertical else Vector3(0.1, y1 - y0, depth)
-			var post_center := Vector3(run.line, (y0 + y1) * 0.5, edge) if run.vertical else Vector3(edge, (y0 + y1) * 0.5, run.line)
-			add_box(group, "Frame", post_center, post, frame_material)
-		var lintel := Vector3(depth, 0.1, b - a + 0.2) if run.vertical else Vector3(b - a + 0.2, 0.1, depth)
-		var lintel_center := Vector3(run.line, y1 + 0.05, middle) if run.vertical else Vector3(middle, y1 + 0.05, run.line)
-		add_box(group, "Frame", lintel_center, lintel, frame_material)
+	# Les portes ont un chambranle, sauf les portes secrètes (« frame »: false) ; les arcades, si on le demande.
+	if bool(data.get("frame", kind in ["door", "french"])):
+		_dress_door_frame(run, hole, thickness, room_id, String(data.get("frame_mat", "wood_dark")))
 	if kind == "french":
 		# Porte-fenêtre ouverte : deux battants vitrés plaqués contre l'embrasure.
 		for side: float in [-1.0, 1.0]:
@@ -689,19 +737,257 @@ func _dress_opening(run: WallRun, hole: Dictionary, thickness: float) -> void:
 		_place_door(run, room_id, door, middle, y0)
 
 
+## Une boîte « le long du mur » : along (position sur le mur), y, offset (perpendiculaire au mur,
+## depuis sa ligne médiane) ; size_along, height, depth.
+func _wall_box(room_id: String, material_name: String, run: WallRun, along: float, y: float, offset: float, size_along: float, height: float, depth: float) -> void:
+	if size_along <= 0.001 or height <= 0.001:
+		return
+	if run.vertical:
+		_trim(room_id, material_name, Vector3(run.line + offset, y, along), Vector3(depth, height, size_along))
+	else:
+		_trim(room_id, material_name, Vector3(along, y, run.line + offset), Vector3(size_along, height, depth))
+
+
+## Le plafond le plus bas des pièces de part et d'autre d'un mur.
+func _lowest_ceiling(run: WallRun) -> float:
+	var result := INF
+	for index: int in [run.before, run.after]:
+		if index != OUTSIDE:
+			result = minf(result, _room_floor(index) + _room_height(index))
+	return result
+
+
+## Le chambranle Art déco d'une porte : montants sur des socles, linteau et couronnement à gradins.
+func _dress_door_frame(run: WallRun, hole: Dictionary, thickness: float, room_id: String, frame_material: String) -> void:
+	var a := float(hole["a"])
+	var b := float(hole["b"])
+	var y0 := float(hole["y0"])
+	var y1 := float(hole["y1"])
+	var middle := (a + b) * 0.5
+	var depth := thickness + 0.06
+	for edge: float in [a - 0.05, b + 0.05]:
+		_wall_box(room_id, frame_material, run, edge, (y0 + y1) * 0.5, 0.0, 0.1, y1 - y0, depth)
+		_wall_box(room_id, frame_material, run, edge, y0 + 0.11, 0.0, 0.14, 0.22, depth + 0.03)
+	_wall_box(room_id, frame_material, run, middle, y1 + 0.06, 0.0, b - a + 0.2, 0.12, depth)
+	# Le couronnement, s'il y a la place sous le plafond.
+	if y1 + 0.28 < _lowest_ceiling(run):
+		_wall_box(room_id, frame_material, run, middle, y1 + 0.145, 0.0, b - a + 0.34, 0.05, depth + 0.04)
+		_wall_box(room_id, frame_material, run, middle, y1 + 0.205, 0.0, (b - a) * 0.45, 0.07, depth)
+
+
+## Une fenêtre : cadre, meneaux, imposte à petits bois, appui de pierre ; des rideaux du côté de la
+## pièce si elle donne dehors.
+func _dress_window(run: WallRun, hole: Dictionary, thickness: float, room_id: String) -> void:
+	var a := float(hole["a"])
+	var b := float(hole["b"])
+	var y0 := float(hole["y0"])
+	var y1 := float(hole["y1"])
+	var width := b - a
+	var frame := 0.07
+	var frame_depth := thickness * 0.45
+	var wood := "molding"
+	_wall_box(room_id, wood, run, a + frame * 0.5, (y0 + y1) * 0.5, 0.0, frame, y1 - y0, frame_depth)
+	_wall_box(room_id, wood, run, b - frame * 0.5, (y0 + y1) * 0.5, 0.0, frame, y1 - y0, frame_depth)
+	_wall_box(room_id, wood, run, (a + b) * 0.5, y1 - frame * 0.5, 0.0, width, frame, frame_depth)
+	_wall_box(room_id, wood, run, (a + b) * 0.5, y0 + frame * 0.5, 0.0, width, frame, frame_depth)
+	# Les meneaux, l'imposte (le haut de la fenêtre) et ses petits bois.
+	var panes := 2 if width <= 1.6 else 3
+	var transom := y0 + (y1 - y0) * 0.72
+	_wall_box(room_id, wood, run, (a + b) * 0.5, transom, 0.0, width, 0.05, frame_depth * 0.8)
+	for i: int in range(1, panes):
+		_wall_box(room_id, wood, run, a + width * i / panes, (y0 + y1) * 0.5, 0.0, 0.05, y1 - y0, frame_depth * 0.8)
+	for i: int in panes:
+		_wall_box(room_id, wood, run, a + width * (i + 0.5) / panes, (transom + y1) * 0.5, 0.0, 0.025, y1 - transom, frame_depth * 0.6)
+	_wall_box(room_id, "stone", run, (a + b) * 0.5, y0 - 0.03, 0.0, width + 0.1, 0.06, thickness + 0.1)
+	_add_curtains(run, hole, thickness)
+
+
+## Les rideaux et leur lambrequin, côté pièce, pour une fenêtre qui donne dehors.
+func _add_curtains(run: WallRun, hole: Dictionary, thickness: float) -> void:
+	if (run.before == OUTSIDE) == (run.after == OUTSIDE):
+		return
+	var index := run.before if run.after == OUTSIDE else run.after
+	var wall := String(_rooms[index].get("wall_mat", "wall_cream"))
+	if wall in BARE_WALLS or wall in SERVICE_WALLS or bool(_rooms[index].get("secret", false)) or bool(_rooms[index].get("glass_walls", false)):
+		return
+	var fabric := String(CURTAINS.get(wall, "curtain_red"))
+	var room_id := String(_rooms[index]["id"])
+	var a := float(hole["a"])
+	var b := float(hole["b"])
+	var y0 := float(hole["y0"])
+	var y1 := float(hole["y1"])
+	var floor_y := _room_floor(index)
+	var ceiling := floor_y + _room_height(index)
+	# La place libre de part et d'autre (sans déborder sur une autre ouverture ni dans un angle).
+	var left_limit := run.start + thickness * 0.5 + 0.05
+	var right_limit := run.end - thickness * 0.5 - 0.05
+	for other: Dictionary in run.holes:
+		if other == hole:
+			continue
+		if float(other["b"]) <= a:
+			left_limit = maxf(left_limit, float(other["b"]) + 0.15)
+		elif float(other["a"]) >= b:
+			right_limit = minf(right_limit, float(other["a"]) - 0.15)
+	var left := minf(0.42, a + 0.08 - left_limit)
+	var right := minf(0.42, right_limit - (b - 0.08))
+	var direction := -1.0 if index == run.before else 1.0
+	var face := direction * thickness * 0.5
+	var top := minf(y1 + 0.32, ceiling - 0.24)
+	var bottom := floor_y + 0.02 if y0 - floor_y < 1.2 else y0 - 0.15
+	var panel_height := top - 0.1 - bottom
+	if panel_height < 0.5:
+		return
+	if left >= 0.2:
+		_wall_box(room_id, fabric, run, a + 0.08 - left * 0.5, bottom + panel_height * 0.5, face + direction * 0.09, left, panel_height, 0.06)
+	if right >= 0.2:
+		_wall_box(room_id, fabric, run, b - 0.08 + right * 0.5, bottom + panel_height * 0.5, face + direction * 0.09, right, panel_height, 0.06)
+	var p0 := a + 0.08 - maxf(left, 0.0) if left >= 0.2 else a - 0.06
+	var p1 := b - 0.08 + maxf(right, 0.0) if right >= 0.2 else b + 0.06
+	_wall_box(room_id, fabric, run, (p0 + p1) * 0.5, top - 0.12, face + direction * 0.075, p1 - p0 + 0.04, 0.24, 0.15)
+
+
+# --- Moulures --------------------------------------------------------------------------
+
+## Ajoute une boîte aux moulures d'une pièce (fusionnées à la fin par _build_trims).
+func _trim(room_id: String, material_name: String, center: Vector3, size: Vector3) -> void:
+	var key := room_id + "|" + material_name
+	var tool: SurfaceTool = _trims.get(key)
+	if tool == null:
+		tool = SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_trims[key] = tool
+	var size_key := _size_key(size)
+	var box: BoxMesh = _trim_meshes.get(size_key)
+	if box == null:
+		box = BoxMesh.new()
+		box.size = size
+		_trim_meshes[size_key] = box
+	tool.append_from(box, 0, Transform3D(Basis.IDENTITY, center))
+
+
+## Un seul maillage par pièce et par matière, sans ombre (des baguettes de quelques centimètres).
+func _build_trims() -> void:
+	var keys := _trims.keys()
+	keys.sort()
+	for key: String in keys:
+		var parts := key.split("|")
+		var mesh := _trims[key].commit()
+		mesh.surface_set_material(0, material(parts[1]))
+		var parent := _group(parts[0])
+		var instance := MeshInstance3D.new()
+		instance.name = _unique_name(parent, "Trims" + parts[1].to_pascal_case())
+		instance.mesh = mesh
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(instance)
+	_trims.clear()
+
+
+## La pièce de la case juste à côté d'un mur, du côté side (0 : avant, 1 : après), à la
+## position along sur sa ligne.
+func _cell_owner(run: WallRun, side: int, along: float) -> int:
+	var cells: Dictionary = _level_cells.get(String(run.level["id"]), {})
+	var offset := (-0.5 if side == 0 else 0.5) * CELL
+	var x := run.line + offset if run.vertical else along
+	var z := along if run.vertical else run.line + offset
+	return int(cells.get(Vector2i(floori(x / CELL), floori(z / CELL)), OUTSIDE))
+
+
+## Où s'arrête une moulure au bout d'un mur. Si la pièce continue au-delà du bout sans qu'un mur
+## continue sur la même ligne (le mur tourne : angle rentrant), elle déborde pour rejoindre la
+## moulure du mur suivant ; sinon elle s'arrête au bout, cachée dans le mur qui ferme la pièce.
+func _trim_end(run: WallRun, side: int, at_start: bool, thickness: float, depth: float) -> float:
+	var index := run.before if side == 0 else run.after
+	var at := run.start if at_start else run.end
+	var outward := -1.0 if at_start else 1.0
+	if _cell_owner(run, side, at + outward * CELL * 0.5) != index:
+		return at
+	if (run.joined_start if at_start else run.joined_end):
+		return at
+	return at + outward * (thickness * 0.5 + depth)
+
+
+## Les moulures d'un mur, de chaque côté qui donne sur une pièce habillée : la plinthe, la cimaise
+## et la corniche à deux gradins, interrompues par les ouvertures.
+func _build_run_trims(run: WallRun, thickness: float) -> void:
+	for side: int in 2:
+		var index := run.before if side == 0 else run.after
+		if index == OUTSIDE or bool(_rooms[index].get("secret", false)) or bool(_rooms[index].get("glass_walls", false)):
+			continue
+		if not bool(_rooms[index].get("trims", true)):
+			continue
+		var wall := String(_rooms[index].get("wall_mat", "wall_cream"))
+		if wall in BARE_WALLS:
+			continue
+		var floor_y := _room_floor(index)
+		var ceiling := floor_y + _room_height(index)
+		var low := float(run.level["low"])
+		var high := float(run.level["high"])
+		var room_id := String(_rooms[index]["id"])
+		var direction := -1.0 if side == 0 else 1.0
+		var face := direction * thickness * 0.5
+		# [bas, haut, profondeur, matière]
+		var strips: Array[Array] = []
+		if floor_y >= low - 0.01 and floor_y < high - 0.01:
+			strips.append([floor_y, floor_y + 0.16, 0.025, "wood_dark"])
+			if wall in RAIL_WALLS:
+				strips.append([floor_y + 0.92, floor_y + 0.98, 0.03, "wood_dark"])
+		if not wall in SERVICE_WALLS and ceiling > low + 0.01 and ceiling <= high + 0.01:
+			strips.append([ceiling - 0.2, ceiling - 0.12, 0.025, "molding"])
+			strips.append([ceiling - 0.12, ceiling, 0.055, "molding"])
+		for strip: Array in strips:
+			var y0 := float(strip[0])
+			var y1 := float(strip[1])
+			var depth := float(strip[2])
+			var spans: Array[Vector2] = [Vector2(_trim_end(run, side, true, thickness, depth), _trim_end(run, side, false, thickness, depth))]
+			for hole: Dictionary in run.holes:
+				if float(hole["y1"]) <= y0 or float(hole["y0"]) >= y1:
+					continue
+				var data: Dictionary = hole["data"]
+				var kind := String(data.get("kind", "arch"))
+				var pad := 0.1 if bool(data.get("frame", kind in ["door", "french"])) else 0.0
+				spans = _subtract(spans, float(hole["a"]) - pad, float(hole["b"]) + pad)
+			for span: Vector2 in spans:
+				if span.y - span.x < 0.02:
+					continue
+				_wall_box(room_id, String(strip[3]), run, (span.x + span.y) * 0.5, (y0 + y1) * 0.5, face + direction * depth * 0.5, span.y - span.x, y1 - y0, depth)
+
+
+## Les volumes où les personnages ne marchent jamais : les pièces « secret » du plan (les passages
+## secrets). On les retire de leur zone de marche ; seul le joueur y passe.
+static func closed_areas(plan: Dictionary) -> Array[AABB]:
+	var areas: Array[AABB] = []
+	for room: Dictionary in plan.get("rooms", []):
+		if not bool(room.get("secret", false)):
+			continue
+		var floor_y := float(room.get("floor", 0.0))
+		var height := float(room.get("height", 4.5))
+		for rect: Rect2 in rects_of(room):
+			areas.append(AABB(Vector3(rect.position.x, floor_y - 0.3, rect.position.y), Vector3(rect.size.x, height + 0.3, rect.size.y)))
+	return areas
+
+
 func _place_door(run: WallRun, room_id: String, door: Dictionary, middle: float, y0: float) -> void:
 	var scene := load(String(door.get("scene", DOOR_SCENE))) as PackedScene
 	var instance := scene.instantiate() as Node3D
 	instance.name = StringName("Door" + String(door.get("id", "x")).to_pascal_case())
 	instance.position = Vector3(run.line, y0, middle) if run.vertical else Vector3(middle, y0, run.line)
-	instance.rotation_degrees.y = 90.0 if run.vertical else 0.0
+	# « flip » : la porte présente son autre face (un rayonnage qui doit se voir côté bibliothèque).
+	instance.rotation_degrees.y = (90.0 if run.vertical else 0.0) + (180.0 if bool(door.get("flip", false)) else 0.0)
 	instance.set(&"door_id", StringName(String(door.get("id", ""))))
 	instance.set(&"starts_open", bool(door.get("open", false)))
 	instance.set(&"starts_locked", bool(door.get("locked", false)))
 	instance.set(&"key_item", StringName(String(door.get("key", ""))))
 	instance.set(&"inside_room", String(door.get("inside_room", "")))
 	instance.set(&"inside_spot", StringName(String(door.get("inside_spot", ""))))
-	instance.set(&"swing_direction", float(door.get("swing", 1.0)))
+	if door.has("swing"):
+		instance.set(&"swing_direction", float(door["swing"]))
+	# Une porte secrète : invisible tant qu'on ne connaît pas son souvenir, et les personnages
+	# ne l'ouvrent pas en passant.
+	if door.has("memory"):
+		instance.set(&"required_memory", StringName(String(door["memory"])))
+		instance.set(&"opens_for_npcs", false)
+	if door.has("panel_mat"):
+		instance.set(&"panel_material", material(String(door["panel_mat"])))
 	_group(room_id).add_child(instance)
 
 
@@ -929,10 +1215,78 @@ func _build_lights() -> void:
 		omni.shadow_enabled = bool(light.get("shadow", false))
 		omni.shadow_blur = 2.0
 		parent.add_child(omni)
-		if bool(light.get("fixture", true)):
-			# Le lustre ou la lampe qu'on voit : un petit globe qui brille.
-			var fixture := add_sphere(parent, "Globe", omni.position, float(light.get("globe", 0.18)), "lamp_glow")
-			fixture.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_add_fixture(light, room_id, parent, omni.position)
+
+
+## Le luminaire qu'on voit autour d'une lampe. « fixture » : false (aucun), ou le nom d'un
+## luminaire ("chandelier", "pendant", "enamel", "floor_lamp", "desk_lamp", "bulb") ; sans
+## réglage, il se choisit selon la hauteur de la lampe et la pièce.
+func _add_fixture(light: Dictionary, room_id: String, parent: Node3D, bulb: Vector3) -> void:
+	var setting: Variant = light.get("fixture", true)
+	if setting is bool and not bool(setting):
+		return
+	var globe := float(light.get("globe", 0.18))
+	var index: int = _room_index.get(room_id, OUTSIDE)
+	var floor_y := _room_floor(index) if index != OUTSIDE else get_floor_of(room_id)
+	var ceiling := floor_y + _room_height(index) if index != OUTSIDE else INF
+	var wall := String(_rooms[index].get("wall_mat", "wall_cream")) if index != OUTSIDE else ""
+	var service := wall in SERVICE_WALLS or wall == "darkroom"
+	var bare := wall == "cellar" or (index != OUTSIDE and bool(_rooms[index].get("secret", false)))
+	var kind := String(setting) if setting is String else ""
+	if kind.is_empty():
+		var height := bulb.y - floor_y
+		if bare:
+			kind = "bulb"
+		elif height >= 2.4:
+			kind = "enamel" if service else ("chandelier" if globe >= 0.25 else "pendant")
+		elif height >= 1.2:
+			kind = "bulb" if service else "floor_lamp"
+		else:
+			kind = "bulb" if service else "desk_lamp"
+	var scale := 1.0
+	match kind:
+		"chandelier":
+			scale = clampf(globe / 0.3, 1.0, 1.7)
+		"pendant":
+			scale = clampf(globe / 0.15, 0.8, 1.3)
+		"floor_lamp":
+			scale = clampf((bulb.y - floor_y) / 1.55, 0.8, 1.2)
+	var model_id := "light_" + kind
+	# Suspendu au plafond par une tige (sauf si le plafond est trop loin : il reste un globe).
+	if FIXTURE_TOPS.has(model_id) or kind == "bulb":
+		var top: float = bulb.y + (float(FIXTURE_TOPS.get(model_id, 0.0)) * scale if kind != "bulb" else globe)
+		var rod := ceiling - top
+		if rod > MAX_ROD:
+			kind = "bulb"
+			model_id = "light_bulb"
+		elif rod > 0.02:
+			var rod_material := "brass" if kind in ["chandelier", "pendant"] else "ink"
+			_trim(room_id, rod_material, Vector3(bulb.x, top + rod * 0.5, bulb.z), Vector3(0.02, rod, 0.02))
+	if kind == "bulb":
+		var sphere := add_sphere(parent, "Globe", bulb, minf(globe, 0.12), "lamp_glow")
+		sphere.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return
+	var at := bulb
+	if kind == "floor_lamp":
+		at = Vector3(bulb.x, floor_y, bulb.z)
+	var fixture := add_model(parent, model_id.substr(6).to_pascal_case(), model_id, at, scale)
+	if fixture == null:
+		var sphere := add_sphere(parent, "Globe", bulb, globe, "lamp_glow")
+		sphere.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Pose un modèle de assets/models/props (null s'il n'existe pas), avec un nom unique dans parent.
+func add_model(parent: Node3D, base_name: String, model_id: String, at: Vector3, scale: float = 1.0) -> Node3D:
+	var path := BlockProps.MODEL_PATH % [model_id, model_id]
+	if not ResourceLoader.exists(path):
+		warnings.append("Modèle introuvable : %s" % path)
+		return null
+	var instance := (load(path) as PackedScene).instantiate() as Node3D
+	instance.name = _unique_name(parent, base_name)
+	instance.position = at
+	instance.scale = Vector3.ONE * scale
+	parent.add_child(instance)
+	return instance
 
 
 ## Une sonde par pièce : elle donne à l'intérieur une lumière d'ambiance chaude (les coins
@@ -976,6 +1330,7 @@ func _build_private_zone(data: Dictionary) -> void:
 		owners.append(StringName(String(owner_id)))
 	zone.set(&"owners", owners)
 	zone.set(&"escort_spot", StringName(String(data.get("escort", "salon.centre"))))
+	zone.set(&"escort_message_key", String(data.get("message", "ESCORTED_BY")))
 	var floor_y := float(room.get("floor", 0.0))
 	var height := float(room.get("height", 4.5))
 	var main := rect_of(room)

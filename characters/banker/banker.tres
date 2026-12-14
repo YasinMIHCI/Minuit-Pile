@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/banker/banker.dialogue" id="1_0lpfc"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/banker/banker.glb" id="2_eogkc"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_3huxb"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_yeo5n"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_w46co"]
+
+[sub_resource type="Resource" id="Resource_hgs78"]
+script = ExtResource("3_3huxb")
+spot_id = &"chambre_banquier.table"
+activity = &"count"
+
+[sub_resource type="Resource" id="Resource_ya58j"]
+script = ExtResource("3_3huxb")
+start_minute = 20
+spot_id = &"salle_a_manger.table_3"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_kh8kf"]
+script = ExtResource("3_3huxb")
+start_minute = 60
+spot_id = &"bibliotheque.fauteuil"
+activity = &"read"
+
+[sub_resource type="Resource" id="Resource_bxq63"]
+script = ExtResource("3_3huxb")
+start_minute = 118
+spot_id = &"salon.fauteuil_2"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_ooy18"]
+script = ExtResource("3_3huxb")
+start_minute = 180
+spot_id = &"salon.fauteuil_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_d5vhb"]
+script = ExtResource("3_3huxb")
+start_minute = 210
+spot_id = &"salle_a_manger.table_3"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_fyrho"]
+script = ExtResource("3_3huxb")
+start_minute = 300
+spot_id = &"fumoir.fauteuils_2"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_3ta7b"]
+script = ExtResource("3_3huxb")
+start_minute = 340
+spot_id = &"chambre_banquier.table"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_bxs8u"]
+script = ExtResource("3_3huxb")
+start_minute = 360
+spot_id = &"bibliotheque.fauteuil"
+activity = &"sleep"
+
+[sub_resource type="Resource" id="Resource_sxf6u"]
+script = ExtResource("3_3huxb")
+start_minute = 451
+spot_id = &"hall.telephone"
+activity = &"phone"
+
+[sub_resource type="Resource" id="Resource_t776k"]
+script = ExtResource("3_3huxb")
+start_minute = 480
+spot_id = &"fumoir.billard"
+activity = &"play"
+
+[sub_resource type="Resource" id="Resource_m5pka"]
+script = ExtResource("3_3huxb")
+start_minute = 540
+spot_id = &"chambre_banquier.table"
+activity = &"dress"
+
+[sub_resource type="Resource" id="Resource_851k5"]
+script = ExtResource("3_3huxb")
+start_minute = 622
+spot_id = &"salon.fauteuil_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_yc0g4"]
+script = ExtResource("3_3huxb")
+start_minute = 652
+spot_id = &"salle_a_manger.table_4"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_eudy2"]
+script = ExtResource("3_3huxb")
+start_minute = 712
+spot_id = &"fumoir.billard"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_jcqte"]
+script = ExtResource("3_3huxb")
+start_minute = 740
+spot_id = &"chambre_banquier.table"
+activity = &"rest"
+
+[sub_resource type="Resource" id="Resource_tw5qd"]
+script = ExtResource("3_3huxb")
+start_minute = 760
+spot_id = &"salle_de_bal.buffet_5"
+activity = &"drink"
+forbidden_flags = Array[StringName]([&"banker_dead"])
+
+[sub_resource type="Resource" id="Resource_152tx"]
+script = ExtResource("3_3huxb")
+start_minute = 884
+spot_id = &"salle_de_bal.assistance_8"
+activity = &"listen"
+forbidden_flags = Array[StringName]([&"banker_dead"])
+
+[sub_resource type="Resource" id="Resource_5v5oj"]
+script = ExtResource("3_3huxb")
+start_minute = 750
+spot_id = &"chambre_banquier.table"
+activity = &"dead"
+required_flags = Array[StringName]([&"banker_dead"])
+
+[sub_resource type="Resource" id="Resource_ixdh2"]
+script = ExtResource("4_yeo5n")
+entries = Array[ExtResource("3_3huxb")]([SubResource("Resource_hgs78"), SubResource("Resource_ya58j"), SubResource("Resource_kh8kf"), SubResource("Resource_bxq63"), SubResource("Resource_ooy18"), SubResource("Resource_d5vhb"), SubResource("Resource_fyrho"), SubResource("Resource_3ta7b"), SubResource("Resource_bxs8u"), SubResource("Resource_sxf6u"), SubResource("Resource_t776k"), SubResource("Resource_m5pka"), SubResource("Resource_851k5"), SubResource("Resource_yc0g4"), SubResource("Resource_eudy2"), SubResource("Resource_jcqte"), SubResource("Resource_tw5qd"), SubResource("Resource_152tx"), SubResource("Resource_5v5oj")])
+
+[resource]
+script = ExtResource("5_w46co")
+character_id = &"banker"
+name_key = "NPC_BANKER"
+model = ExtResource("2_eogkc")
+body_color = Color(0.36, 0.33, 0.2, 1)
+walk_speed = 2.2
+schedule = SubResource("Resource_ixdh2")
+dialogue = ExtResource("1_0lpfc")
+intro_memory = &"person_banker"
+voice_pitch = 0.9

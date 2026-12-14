@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://sp0bw0h74wqi"
+path="res://.godot/imported/doctor_banker_heart.dialogue-881f2b63bc6a7ce290d1e38a0f273a43.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/doctor_banker_heart.dialogue"
+dest_files=["res://.godot/imported/doctor_banker_heart.dialogue-881f2b63bc6a7ce290d1e38a0f273a43.tres"]
+
+[params]
+
+defaults=true

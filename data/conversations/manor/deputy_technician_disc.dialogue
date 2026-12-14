@@ -1,0 +1,4 @@
+~ start
+deputy: Marcel. S'il dévie d'un seul mot… [ID:CONV_DISC_01]
+technician: Je coupe son micro et je passe [b]le disque[/b]. Tout est prêt, monsieur le député. [#memory=backup_disc] [ID:CONV_DISC_02]
+=> END

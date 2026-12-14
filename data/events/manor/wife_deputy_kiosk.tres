@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_b2g3y"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_vwwg7"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_vog84"]
+
+[sub_resource type="Resource" id="Resource_kqukn"]
+script = ExtResource("2_vwwg7")
+character_id = &"wife"
+spot_query = "jardin"
+
+[sub_resource type="Resource" id="Resource_kxrda"]
+script = ExtResource("2_vwwg7")
+character_id = &"deputy"
+spot_query = "jardin"
+
+[resource]
+script = ExtResource("3_vog84")
+event_id = &"wife_deputy_kiosk"
+trigger_minute = 497
+participants = Array[ExtResource("2_vwwg7")]([SubResource("Resource_kqukn"), SubResource("Resource_kxrda")])
+max_delay_minutes = 8

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_spmdi"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_6fklr"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_ednfj"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_gth7g"]
+
+[sub_resource type="Resource" id="Resource_7euaf"]
+script = ExtResource("2_6fklr")
+flag = &"deputy_jacket_on_chair"
+
+[sub_resource type="Resource" id="Resource_beycv"]
+script = ExtResource("3_ednfj")
+character_id = &"deputy"
+spot_query = "hall.telephone"
+
+[resource]
+script = ExtResource("4_gth7g")
+event_id = &"deputy_phone_call"
+trigger_minute = 360
+participants = Array[ExtResource("3_ednfj")]([SubResource("Resource_beycv")])
+max_delay_minutes = 8
+effects = Array[ExtResource("1_spmdi")]([SubResource("Resource_7euaf")])

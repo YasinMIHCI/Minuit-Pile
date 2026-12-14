@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://gs4gonpykav6"
+path="res://.godot/imported/deputy_banker_smoking_room.dialogue-d2cd37eb61b0a2359780814b0bf9cce7.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/deputy_banker_smoking_room.dialogue"
+dest_files=["res://.godot/imported/deputy_banker_smoking_room.dialogue-d2cd37eb61b0a2359780814b0bf9cce7.tres"]
+
+[params]
+
+defaults=true

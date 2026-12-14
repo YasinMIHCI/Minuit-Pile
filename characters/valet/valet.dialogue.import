@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cqyfo4i6b0dgy"
+path="res://.godot/imported/valet.dialogue-24c53ddb82164f36afa04924ebe84af7.tres"
+
+[deps]
+
+source_file="res://characters/valet/valet.dialogue"
+dest_files=["res://.godot/imported/valet.dialogue-24c53ddb82164f36afa04924ebe84af7.tres"]
+
+[params]
+
+defaults=true

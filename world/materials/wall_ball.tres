@@ -5,3 +5,6 @@
 [resource]
 shader = ExtResource("1_shader")
 shader_parameter/albedo = Color(0.93, 0.87, 0.72, 1)
+shader_parameter/pattern = 3
+shader_parameter/pattern_color = Color(0.8, 0.68, 0.42, 1)
+shader_parameter/pattern_scale = 1.8

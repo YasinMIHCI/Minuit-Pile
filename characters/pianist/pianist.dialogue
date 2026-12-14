@@ -1,0 +1,8 @@
+~ start
+pianist: Lulu, au piano. Vous n'auriez pas un petit remontant, par hasard ? [ID:LULU_GREETING]
+- Lui demander ce qu'il jouera ce soir [ID:LULU_ASK_INFO]
+	pianist: Le programme du patron : du swing, du français, rien d'italien. Max dit que ça ne plairait pas à tout le monde. [ID:LULU_INFO]
+	=> start
+- Prendre congé [ID:LULU_ASK_LEAVE]
+	pianist: À plus ! [ID:LULU_LEAVE]
+=> END

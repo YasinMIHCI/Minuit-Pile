@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b3ntlesnehu75"
+path="res://.godot/imported/master_butler_tea.dialogue-f2ce757421dea8d0af1b97af0ce906e4.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/master_butler_tea.dialogue"
+dest_files=["res://.godot/imported/master_butler_tea.dialogue-f2ce757421dea8d0af1b97af0ce906e4.tres"]
+
+[params]
+
+defaults=true

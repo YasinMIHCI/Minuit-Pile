@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_8bd63"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_fclg6"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_rjmqo"]
+
+[sub_resource type="Resource" id="Resource_ydpcf"]
+script = ExtResource("2_fclg6")
+character_id = &"heir"
+spot_query = "bibliotheque.fenetre"
+
+[resource]
+script = ExtResource("3_rjmqo")
+event_id = &"heir_rehearsal"
+trigger_minute = 316
+participants = Array[ExtResource("2_fclg6")]([SubResource("Resource_ydpcf")])
+max_delay_minutes = 8

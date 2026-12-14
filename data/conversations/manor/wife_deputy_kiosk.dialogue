@@ -1,0 +1,6 @@
+~ start
+wife: Gaston… Ce soir, j'ai peur. Édouard est si étrange. [ID:CONV_KIOSK_01]
+deputy: Chut, ma chère. Rien ne sera dit. [b]Rien[/b]. [#memory=wife_affair] [ID:CONV_KIOSK_02]
+wife: Vous me le promettez ? [ID:CONV_KIOSK_03]
+deputy: Je vous le promets. Demain, la France sera à nous. [#memory=deputy_is_chief] [ID:CONV_KIOSK_04]
+=> END

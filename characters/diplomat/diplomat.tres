@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/diplomat/diplomat.dialogue" id="1_jnn7g"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/diplomat/diplomat.glb" id="2_tnx56"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_lelsb"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_fdmfi"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_l43ew"]
+
+[sub_resource type="Resource" id="Resource_pov3b"]
+script = ExtResource("3_lelsb")
+spot_id = &"chambre_diplomate.fenetre"
+activity = &"write"
+
+[sub_resource type="Resource" id="Resource_vvh2h"]
+script = ExtResource("3_lelsb")
+start_minute = 20
+spot_id = &"salle_a_manger.table_4"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_lapr4"]
+script = ExtResource("3_lelsb")
+start_minute = 60
+spot_id = &"serre.orchidees_2"
+activity = &"walk"
+
+[sub_resource type="Resource" id="Resource_yejku"]
+script = ExtResource("3_lelsb")
+start_minute = 120
+spot_id = &"jardin.fontaine"
+activity = &"walk"
+
+[sub_resource type="Resource" id="Resource_hcj1k"]
+script = ExtResource("3_lelsb")
+start_minute = 180
+spot_id = &"salon.fenetre"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_j8imk"]
+script = ExtResource("3_lelsb")
+start_minute = 210
+spot_id = &"salle_a_manger.table_4"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_cfx07"]
+script = ExtResource("3_lelsb")
+start_minute = 300
+spot_id = &"salon.fenetre"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_mstl5"]
+script = ExtResource("3_lelsb")
+start_minute = 390
+spot_id = &"bibliotheque.fauteuil_2"
+activity = &"read"
+
+[sub_resource type="Resource" id="Resource_kwou0"]
+script = ExtResource("3_lelsb")
+start_minute = 418
+spot_id = &"hall.telephone"
+activity = &"phone"
+
+[sub_resource type="Resource" id="Resource_jll7b"]
+script = ExtResource("3_lelsb")
+start_minute = 450
+spot_id = &"serre.orchidees"
+activity = &"walk"
+
+[sub_resource type="Resource" id="Resource_0d2qh"]
+script = ExtResource("3_lelsb")
+start_minute = 540
+spot_id = &"chambre_diplomate.fenetre"
+activity = &"dress"
+
+[sub_resource type="Resource" id="Resource_fvr42"]
+script = ExtResource("3_lelsb")
+start_minute = 622
+spot_id = &"salon.invites_4"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_v6xm8"]
+script = ExtResource("3_lelsb")
+start_minute = 652
+spot_id = &"salle_a_manger.table_7"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_fn2c6"]
+script = ExtResource("3_lelsb")
+start_minute = 712
+spot_id = &"fumoir.billard_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_unxmw"]
+script = ExtResource("3_lelsb")
+start_minute = 776
+spot_id = &"salle_de_bal.buffet_6"
+activity = &"watch"
+
+[sub_resource type="Resource" id="Resource_tx6yi"]
+script = ExtResource("3_lelsb")
+start_minute = 814
+spot_id = &"fumoir.fauteuils_2"
+activity = &"talk"
+required_flags = Array[StringName]([&"event.italian_song.done"])
+
+[sub_resource type="Resource" id="Resource_rbivd"]
+script = ExtResource("3_lelsb")
+start_minute = 840
+spot_id = &"salle_de_bal.buffet_6"
+activity = &"watch"
+
+[sub_resource type="Resource" id="Resource_gpxf2"]
+script = ExtResource("3_lelsb")
+start_minute = 884
+spot_id = &"salle_de_bal.assistance_9"
+activity = &"listen"
+
+[sub_resource type="Resource" id="Resource_mk4xs"]
+script = ExtResource("4_fdmfi")
+entries = Array[ExtResource("3_lelsb")]([SubResource("Resource_pov3b"), SubResource("Resource_vvh2h"), SubResource("Resource_lapr4"), SubResource("Resource_yejku"), SubResource("Resource_hcj1k"), SubResource("Resource_j8imk"), SubResource("Resource_cfx07"), SubResource("Resource_mstl5"), SubResource("Resource_kwou0"), SubResource("Resource_jll7b"), SubResource("Resource_0d2qh"), SubResource("Resource_fvr42"), SubResource("Resource_v6xm8"), SubResource("Resource_fn2c6"), SubResource("Resource_unxmw"), SubResource("Resource_tx6yi"), SubResource("Resource_rbivd"), SubResource("Resource_gpxf2")])
+
+[resource]
+script = ExtResource("5_l43ew")
+character_id = &"diplomat"
+name_key = "NPC_DIPLOMAT"
+model = ExtResource("2_tnx56")
+body_color = Color(0.15, 0.3, 0.22, 1)
+schedule = SubResource("Resource_mk4xs")
+dialogue = ExtResource("1_jnn7g")
+intro_memory = &"person_diplomat"
+voice_pitch = 0.95

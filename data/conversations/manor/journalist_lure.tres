@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="Conversation" format=3]
 
-[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="1_conversation"]
-[ext_resource type="Resource" path="res://data/conversations/manor/journalist_lure.dialogue" id="2_dialogue"]
+[ext_resource type="Resource" path="res://data/conversations/manor/journalist_lure.dialogue" id="1_kuw2e"]
+[ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="2_bn3t8"]
 
 [resource]
-script = ExtResource("1_conversation")
+script = ExtResource("2_bn3t8")
 conversation_id = &"journalist_lure"
 start_flag = &"event.journalist_lure.done"
-dialogue = ExtResource("2_dialogue")
+dialogue = ExtResource("1_kuw2e")

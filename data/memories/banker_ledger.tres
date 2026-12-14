@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_nveg7"]
+
+[resource]
+script = ExtResource("1_nveg7")
+memory_id = &"banker_ledger"
+title_key = "MEM_BANKER_LEDGER_TITLE"
+text_key = "MEM_BANKER_LEDGER_TEXT"
+category = 2
+characters = Array[StringName]([&"banker"])
+room = "chambre_banquier"

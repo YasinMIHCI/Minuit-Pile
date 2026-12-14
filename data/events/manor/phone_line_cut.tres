@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_lceus"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_bo0jx"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_1nf48"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_xrrtg"]
+
+[sub_resource type="Resource" id="Resource_dhwtx"]
+script = ExtResource("2_bo0jx")
+flag = &"phone_cut"
+
+[sub_resource type="Resource" id="Resource_68cao"]
+script = ExtResource("3_1nf48")
+character_id = &"chauffeur"
+spot_query = "cour.poteau"
+
+[resource]
+script = ExtResource("4_xrrtg")
+event_id = &"phone_line_cut"
+trigger_minute = 820
+participants = Array[ExtResource("3_1nf48")]([SubResource("Resource_68cao")])
+max_delay_minutes = 8
+effects = Array[ExtResource("1_lceus")]([SubResource("Resource_dhwtx")])

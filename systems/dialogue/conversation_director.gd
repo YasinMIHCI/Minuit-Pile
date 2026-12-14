@@ -77,7 +77,7 @@ func update() -> void:
 		var muffled := hearing == Hearing.MUFFLED
 		var understood := not muffled or has_access_through(find_door_between(world, listener.global_position, mouth))
 		if subtitles != null and not subtitle_shown:
-			subtitles.show_line(key, line.speaker, line.get_text(), muffled, understood)
+			subtitles.show_line(key, line.speaker, line.get_text(), muffled, understood, mouth)
 			subtitle_shown = true
 		if not _heard.has(key):
 			_heard[key] = true

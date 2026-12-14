@@ -1,0 +1,8 @@
+~ start
+maid_guests: Je fais les chambres des invités, monsieur. Vous cherchez la vôtre ? [ID:SUZANNE_GREETING]
+- Lui demander ce qu'elle a remarqué dans les chambres [ID:SUZANNE_ASK_INFO]
+	maid_guests: Monsieur Tessier garde une serviette de cuir sur sa table, il ne la quitte jamais. Et monsieur le député fait du feu en plein juin. [ID:SUZANNE_INFO]
+	=> start
+- Prendre congé [ID:SUZANNE_ASK_LEAVE]
+	maid_guests: Monsieur. [ID:SUZANNE_LEAVE]
+=> END

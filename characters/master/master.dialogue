@@ -21,6 +21,13 @@ master: Je vous écoute. [ID:VASSEUR_MENU]
 	=> proof
 - Déverrouiller la chevalière avec ta montre [if flag("master_trusts_detective") and knows("ring_unlock_method") and not flag("ring_needle_disarmed") /] [ID:VASSEUR_ASK_UNLOCK]
 	=> unlock
+- Retirer la chevalière et la garder [if flag("ring_needle_disarmed") and not flag("ring_removed") /] [ID:VASSEUR_ASK_REMOVE]
+	=> remove
+- Lui dire que Victor Lanier est un Horloger [if flag("master_trusts_detective") and (knows("photographer_is_horloger") or knows("hourglass_pin")) and not flag("photographer_named") /] [ID:VASSEUR_ASK_NAME_VICTOR]
+	master: Lanier ? L'homme du ministère qui m'a apporté la bague… Alors l'Agence elle-même est pourrie. [ID:VASSEUR_NAME_VICTOR_01]
+	master: Très bien. À minuit, je dirai son nom avec les autres. [ID:VASSEUR_NAME_VICTOR_02]
+	do set_flag("photographer_named")
+	=> menu
 - Lui arracher la chevalière [if (knows("ring_needle") or knows("ring_pricked")) and not flag("ring_needle_disarmed") /] [ID:VASSEUR_ASK_TEAR]
 	=> tear
 - Parler de… [#topics] [ID:VASSEUR_ASK_TOPICS]
@@ -49,6 +56,14 @@ Sous la pierre brille une aiguille, montée sur un minuscule mouvement d'horloge
 do set_flag("ring_needle_disarmed")
 do learn("ring_needle")
 master: Merci, Lacombe. Vous venez de me rendre quelques années, je crois. [ID:VASSEUR_UNLOCK_03]
+=> menu
+
+~ remove
+Deux pressions sur le poussoir de ta montre. La chevalière glisse du doigt du maître, et cette fois tu la gardes. [ID:VASSEUR_REMOVE_01]
+Le lien est rompu : ta montre ne suit plus la balise. Ce qui arrivera ce soir arrivera [b]pour de bon[/b]. [ID:VASSEUR_REMOVE_02]
+do set_flag("ring_removed")
+do set_flag("beacon_link_broken")
+master: Gardez-la, Lacombe. Je n'en veux plus. [ID:VASSEUR_REMOVE_03]
 => menu
 
 ~ tear

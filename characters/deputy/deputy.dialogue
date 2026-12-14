@@ -1,0 +1,37 @@
+~ start
+deputy: Mérindol, député de la Seine. Vous êtes l'homme du ministère ? Charmant. Ne vous perdez pas dans les couloirs. [ID:MERINDOL_GREETING]
+=> menu
+
+~ menu
+deputy: Je vous écoute, brièvement. [ID:MERINDOL_MENU]
+- Lui demander ce que dira le maître à minuit [ID:MERINDOL_ASK_SPEECH]
+	deputy: Le [b]texte convenu[/b]. Un hommage, quelques mots pour la France. Rien de plus. Édouard est un homme raisonnable. [ID:MERINDOL_SPEECH]
+	=> menu
+- Lui demander pourquoi il est là [ID:MERINDOL_ASK_WHY]
+	deputy: Je suis l'ami de la maison depuis vingt ans, monsieur. Et vous, depuis hier. [ID:MERINDOL_WHY]
+	=> menu
+- Parler de… [#topics] [ID:MERINDOL_ASK_TOPICS]
+	=> menu
+- Prendre congé [ID:MERINDOL_ASK_LEAVE]
+	deputy: Bonne soirée, Lacombe. Profitez-en. [ID:MERINDOL_LEAVE]
+=> END
+
+~ topic_telegram_dawn
+deputy: Vous lisez le courrier des autres ? Méfiez-vous, Lacombe. Les accidents arrivent vite, dans les vieilles maisons. [ID:MERINDOL_TOPIC_TELEGRAM]
+=> menu
+
+~ topic_deputy_is_chief
+deputy: Moi ? Un chef de bande ? Vous lisez trop de romans, mon vieux. [ID:MERINDOL_TOPIC_CHIEF]
+=> menu
+
+~ topic_wife_affair
+deputy: Hélène est une amie. Gardez vos insinuations pour vos rapports. [ID:MERINDOL_TOPIC_AFFAIR]
+=> menu
+
+~ topic_arms_in_cellar
+deputy: Du vin, Lacombe. La cave est pleine de vin. Buvez-en, ça vous calmera. [ID:MERINDOL_TOPIC_ARMS]
+=> menu
+
+~ topic_horlogers_exist
+deputy: Les Horlogers ? Une légende de journaliste. Il n'y a pas d'horlogers ici, seulement des amis de la France. [ID:MERINDOL_TOPIC_HORLOGERS]
+=> menu

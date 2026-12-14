@@ -1,0 +1,4 @@
+~ start
+heir: Mes amis… Non. Mesdames, messieurs, mes amis… [ID:CONV_REHEARSAL_01]
+heir: « Il est [b]minuit pile[/b], mes amis, et la France se lève ! » Voilà. Gaston dit qu'il faut le dire fort. [#memory=signal_phrase] [ID:CONV_REHEARSAL_02]
+=> END

@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/valet/valet.dialogue" id="1_jqwoq"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/valet/valet.glb" id="2_td3e2"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_e5uaw"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_iypyc"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_jvl1c"]
+
+[sub_resource type="Resource" id="Resource_wdvsp"]
+script = ExtResource("3_e5uaw")
+spot_id = &"chambre_maitre.armoire"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_rdcdj"]
+script = ExtResource("3_e5uaw")
+start_minute = 60
+spot_id = &"office.table_2"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_74sed"]
+script = ExtResource("3_e5uaw")
+start_minute = 180
+spot_id = &"cuisine.banc_2"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_8drcm"]
+script = ExtResource("3_e5uaw")
+start_minute = 225
+spot_id = &"chambre_maitre.armoire"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_b33wo"]
+script = ExtResource("3_e5uaw")
+start_minute = 300
+spot_id = &"office.table_2"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_hi8dm"]
+script = ExtResource("3_e5uaw")
+start_minute = 510
+spot_id = &"chambre_maitre.armoire"
+activity = &"help"
+
+[sub_resource type="Resource" id="Resource_jej7q"]
+script = ExtResource("3_e5uaw")
+start_minute = 570
+spot_id = &"office.table_2"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_oa5tt"]
+script = ExtResource("4_iypyc")
+entries = Array[ExtResource("3_e5uaw")]([SubResource("Resource_wdvsp"), SubResource("Resource_rdcdj"), SubResource("Resource_74sed"), SubResource("Resource_8drcm"), SubResource("Resource_b33wo"), SubResource("Resource_hi8dm"), SubResource("Resource_jej7q")])
+
+[resource]
+script = ExtResource("5_jvl1c")
+character_id = &"valet"
+name_key = "NPC_VALET"
+model = ExtResource("2_td3e2")
+body_color = Color(0.2, 0.2, 0.22, 1)
+schedule = SubResource("Resource_oa5tt")
+dialogue = ExtResource("1_jqwoq")
+intro_memory = &"person_valet"
+is_staff = true

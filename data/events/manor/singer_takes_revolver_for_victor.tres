@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_4a4vx"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_vcwgk"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_aoj5y"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_nhwu3"]
+
+[sub_resource type="Resource" id="Resource_5lx6v"]
+script = ExtResource("2_vcwgk")
+flag = &"singer_armed_victor"
+
+[sub_resource type="Resource" id="Resource_s65xb"]
+script = ExtResource("3_aoj5y")
+character_id = &"singer"
+spot_query = "hall.horloge"
+
+[resource]
+script = ExtResource("4_nhwu3")
+event_id = &"singer_takes_revolver_for_victor"
+trigger_minute = 887
+required_flags = Array[StringName]([&"singer_targets_photographer"])
+forbidden_flags = Array[StringName]([&"pocket.revolver", &"photographer.took_revolver"])
+participants = Array[ExtResource("3_aoj5y")]([SubResource("Resource_s65xb")])
+max_delay_minutes = 4
+effects = Array[ExtResource("1_4a4vx")]([SubResource("Resource_5lx6v")])

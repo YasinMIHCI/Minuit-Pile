@@ -1,0 +1,30 @@
+~ start
+diplomat: Comte Ricardi, consul d'Italie. Enchanté. Les orchidées de madame Vasseur sont un petit miracle. [ID:RICARDI_GREETING]
+=> menu
+
+~ menu
+diplomat: Signore ? [ID:RICARDI_MENU]
+- Lui demander ce qu'il pense de la France [ID:RICARDI_ASK_FRANCE]
+	diplomat: Le Duce aime la France. Il aime aussi l'ordre. Comme beaucoup de gens, dans cette maison. [ID:RICARDI_FRANCE]
+	=> menu
+- Parler de… [#topics] [ID:RICARDI_ASK_TOPICS]
+	=> menu
+- Prendre congé [ID:RICARDI_ASK_LEAVE]
+	diplomat: Arrivederci. [ID:RICARDI_LEAVE]
+=> END
+
+~ topic_diplomat_arms
+diplomat: Vous parlez italien, monsieur ? Alors vous savez qu'un consul parle de cargaisons comme un boulanger parle de pain. [ID:RICARDI_TOPIC_ARMS]
+=> menu
+
+~ topic_telegram_dawn
+diplomat: « R. » ? Il y a beaucoup de R. dans le monde, signore. Et beaucoup d'aubes. [ID:RICARDI_TOPIC_TELEGRAM]
+=> menu
+
+~ topic_singer_true_identity
+diplomat: Bellandi ? Un nom très commun, à Milan. Très commun. [ID:RICARDI_TOPIC_BELLANDI]
+=> menu
+
+~ topic_person_singer
+diplomat: Une jolie voix. Elle chante en français, pourtant elle a l'accent de Milan. Curieux. [ID:RICARDI_TOPIC_SINGER]
+=> menu

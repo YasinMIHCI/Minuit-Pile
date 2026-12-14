@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_ra0vi"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_llixv"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_78ib4"]
+
+[sub_resource type="Resource" id="Resource_m2cup"]
+script = ExtResource("2_llixv")
+character_id = &"master"
+spot_query = "bureau"
+
+[sub_resource type="Resource" id="Resource_luiyj"]
+script = ExtResource("2_llixv")
+character_id = &"butler"
+spot_query = "bureau"
+
+[resource]
+script = ExtResource("3_78ib4")
+event_id = &"master_butler_tea"
+trigger_minute = 480
+participants = Array[ExtResource("2_llixv")]([SubResource("Resource_m2cup"), SubResource("Resource_luiyj")])
+max_delay_minutes = 10

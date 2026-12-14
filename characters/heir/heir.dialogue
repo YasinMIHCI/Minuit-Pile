@@ -1,0 +1,47 @@
+~ start
+if flag("heir_refuses")
+	heir: Alors ? Qu'est-ce que je dois faire, maintenant ? [ID:JULIEN_GREETING_REFUSES]
+elif before("12:00")
+	heir: Encore un ami de papa ? Il est trop tôt pour les amis de papa. [ID:JULIEN_GREETING_MORNING]
+else
+	heir: Lacombe, c'est ça ? Le bar est par là. [ID:JULIEN_GREETING]
+=> menu
+
+~ menu
+heir: Quoi ? [ID:JULIEN_MENU]
+- Lui demander ce qu'il fera à minuit [ID:JULIEN_ASK_MIDNIGHT]
+	heir: Si papa flanche, c'est moi qui prends le micro. Une phrase, une seule, Gaston y tient : [ID:JULIEN_MIDNIGHT_01]
+	heir: « Il est [b]minuit pile[/b], mes amis, et la France se lève ! » Pas mal, non ? [ID:JULIEN_MIDNIGHT_02]
+	do learn("signal_phrase")
+	do learn("heir_reads_signal")
+	=> menu
+- Lui dire ce que déclenche cette phrase [if knows("signal_phrase") and (knows("telegram_dawn") or knows("arms_in_cellar") or knows("horlogers_exist")) and not flag("heir_refuses") /] [ID:JULIEN_ASK_TRUTH]
+	heir: Un signal ? Des fusils, à l'aube ? Vous êtes fou… [ID:JULIEN_TRUTH_01]
+	heir: Non. Gaston m'a menti, depuis le début. Je ne lirai rien. [b]Rien du tout[/b]. [ID:JULIEN_TRUTH_02]
+	do set_flag("heir_refuses")
+	=> menu
+- Lui dire de ne jamais rester seul avec Mérindol [if flag("heir_refuses") and not flag("heir_protected") /] [ID:JULIEN_ASK_PROTECT]
+	heir: Vous croyez qu'il… D'accord. Je reste près de papa, au pied de l'estrade. [ID:JULIEN_PROTECT]
+	do set_flag("heir_protected")
+	=> menu
+- Parler de… [#topics] [ID:JULIEN_ASK_TOPICS]
+	=> menu
+- Prendre congé [ID:JULIEN_ASK_LEAVE]
+	heir: C'est ça. [ID:JULIEN_LEAVE]
+=> END
+
+~ topic_banker_ledger
+heir: Tessier a payé mes dettes. Toutes. Gentil, Tessier. Un peu trop gentil, quand j'y pense. [ID:JULIEN_TOPIC_LEDGER]
+=> menu
+
+~ topic_person_master
+heir: Papa ? Il m'a dit de quitter « ces gens ». Ces gens, ce sont ses amis depuis vingt ans. [ID:JULIEN_TOPIC_MASTER]
+=> menu
+
+~ topic_deputy_is_chief
+heir: Gaston, le chef ? Le chef de quoi ? Il dit que la France a besoin d'ordre. Il le dit si bien… [ID:JULIEN_TOPIC_CHIEF]
+=> menu
+
+~ topic_master_turned
+heir: Papa veut tout balancer à la radio ? Alors c'est pour ça qu'il était si bizarre, à la serre. [ID:JULIEN_TOPIC_TURNED]
+=> menu

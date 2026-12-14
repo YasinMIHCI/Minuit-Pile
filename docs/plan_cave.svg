@@ -11,7 +11,7 @@
 <rect x="928.0" y="275.2" width="32.0" height="56.0" fill="#b89a78" stroke="#5a4028" stroke-width="1.0"/>
 <polyline points="944.0,280.8 944.0,325.6 947.8,318.6 944.0,325.6 940.2,318.6" fill="none" stroke="#3a2a18" stroke-width="1.5"/>
 <line x1="928.0" y1="252.8" x2="928.0" y2="272.0" stroke="#f0f0f0" stroke-width="6"/>
-<line x1="891.2" y1="328.0" x2="907.2" y2="328.0" stroke="#f0f0f0" stroke-width="6"/>
+<line x1="891.2" y1="328.0" x2="907.2" y2="328.0" stroke="#8a3ab9" stroke-width="6"/>
 <circle cx="624.0" cy="185.6" r="3" fill="#c03030"/>
 <circle cx="649.6" cy="256.0" r="3" fill="#c03030"/>
 <circle cx="880.0" cy="214.4" r="3" fill="#c03030"/>

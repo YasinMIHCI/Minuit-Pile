@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/footman_2/footman_2.dialogue" id="1_ijesg"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/footman_2/footman_2.glb" id="2_3if3t"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_raypb"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_3e1qi"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_oc1bn"]
+
+[sub_resource type="Resource" id="Resource_dyf26"]
+script = ExtResource("3_raypb")
+spot_id = &"salle_a_manger.service_3"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_ewghw"]
+script = ExtResource("3_raypb")
+start_minute = 60
+spot_id = &"cour.service"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_r6vc5"]
+script = ExtResource("3_raypb")
+start_minute = 180
+spot_id = &"salon.service_3"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_8h45v"]
+script = ExtResource("3_raypb")
+start_minute = 210
+spot_id = &"salle_a_manger.service_3"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_gl68f"]
+script = ExtResource("3_raypb")
+start_minute = 300
+spot_id = &"cour.service"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_nyykm"]
+script = ExtResource("3_raypb")
+start_minute = 622
+spot_id = &"salon.service_3"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_k1csr"]
+script = ExtResource("3_raypb")
+start_minute = 652
+spot_id = &"salle_a_manger.service_3"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_kct80"]
+script = ExtResource("3_raypb")
+start_minute = 712
+spot_id = &"salon.service_3"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_u1rqp"]
+script = ExtResource("3_raypb")
+start_minute = 772
+spot_id = &"salle_de_bal.porte"
+activity = &"serve"
+
+[sub_resource type="Resource" id="Resource_gebqa"]
+script = ExtResource("3_raypb")
+start_minute = 880
+spot_id = &"cour.perron"
+activity = &"wait"
+
+[sub_resource type="Resource" id="Resource_os17f"]
+script = ExtResource("4_3e1qi")
+entries = Array[ExtResource("3_raypb")]([SubResource("Resource_dyf26"), SubResource("Resource_ewghw"), SubResource("Resource_r6vc5"), SubResource("Resource_8h45v"), SubResource("Resource_gl68f"), SubResource("Resource_nyykm"), SubResource("Resource_k1csr"), SubResource("Resource_kct80"), SubResource("Resource_u1rqp"), SubResource("Resource_gebqa")])
+
+[resource]
+script = ExtResource("5_oc1bn")
+character_id = &"footman_2"
+name_key = "NPC_FOOTMAN_2"
+model = ExtResource("2_3if3t")
+body_color = Color(0.1, 0.2, 0.12, 1)
+schedule = SubResource("Resource_os17f")
+dialogue = ExtResource("1_ijesg")
+intro_memory = &"person_footman_2"
+voice_pitch = 1.08
+is_staff = true

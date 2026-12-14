@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cdyjqd5a447lo"
+path="res://.godot/imported/master_heir_greenhouse.dialogue-e64938e55e7a356ddb0ae31fb15cba1e.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/master_heir_greenhouse.dialogue"
+dest_files=["res://.godot/imported/master_heir_greenhouse.dialogue-e64938e55e7a356ddb0ae31fb15cba1e.tres"]
+
+[params]
+
+defaults=true

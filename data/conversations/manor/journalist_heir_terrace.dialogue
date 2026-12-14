@@ -1,0 +1,4 @@
+~ start
+journalist: On dit que monsieur Tessier a payé vos dettes, Julien. [ID:CONV_TERRACE_01]
+heir: Toutes ! Et Gaston m'a promis un siège de député. Si papa est souffrant, c'est [b]moi qui lirai[/b] son hommage. [#memory=heir_reads_signal] [ID:CONV_TERRACE_02]
+=> END

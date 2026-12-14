@@ -1,0 +1,5 @@
+~ start
+master: Ce soir, je perdrai tous mes amis, Honoré. [ID:CONV_TEA_01]
+butler: Monsieur en a beaucoup. [ID:CONV_TEA_02]
+master: Mais pas mon fils, j'espère. Pas [b]Julien[/b]. [#memory=master_turned] [ID:CONV_TEA_03]
+=> END

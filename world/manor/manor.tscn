@@ -6,61 +6,154 @@
 [ext_resource type="Script" path="res://systems/navigation/manor_navigation.gd" id="4_r"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="5_r"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="6_r"]
+[ext_resource type="Resource" path="res://characters/wife/wife.tres" id="7_4o3ul"]
 [ext_resource type="PackedScene" path="res://npc/npc.tscn" id="7_r"]
+[ext_resource type="Resource" path="res://characters/heir/heir.tres" id="8_p56k2"]
 [ext_resource type="Script" path="res://systems/events/event_director.gd" id="8_r"]
 [ext_resource type="Script" path="res://systems/events/world_event.gd" id="9_r"]
 [ext_resource type="Script" path="res://systems/dialogue/conversation_director.gd" id="10_r"]
+[ext_resource type="Resource" path="res://characters/valet/valet.tres" id="10_v1ugd"]
+[ext_resource type="Resource" path="res://characters/deputy/deputy.tres" id="11_8dewv"]
 [ext_resource type="Script" path="res://systems/dialogue/conversation.gd" id="11_r"]
+[ext_resource type="Resource" path="res://characters/banker/banker.tres" id="12_846km"]
 [ext_resource type="Script" path="res://systems/story/photographer_mind.gd" id="12_r"]
+[ext_resource type="Resource" path="res://characters/diplomat/diplomat.tres" id="13_i3qmk"]
 [ext_resource type="Script" path="res://systems/story/midnight_sequence.gd" id="13_r"]
 [ext_resource type="Script" path="res://systems/story/taxi_intro.gd" id="14_r"]
+[ext_resource type="Resource" path="res://characters/doctor/doctor.tres" id="15_4xfv5"]
 [ext_resource type="Resource" path="res://data/dialogues/taxi.dialogue" id="15_r"]
 [ext_resource type="Script" path="res://systems/story/approach_talk.gd" id="16_r"]
 [ext_resource type="Script" path="res://systems/story/room_witness.gd" id="17_r"]
+[ext_resource type="Resource" path="res://characters/guest_aviator/guest_aviator.tres" id="18_1uhv5"]
 [ext_resource type="Script" path="res://systems/dialogue/voice_source.gd" id="18_r"]
 [ext_resource type="Resource" path="res://characters/master/master.tres" id="19_r"]
+[ext_resource type="Resource" path="res://characters/guest_notary/guest_notary.tres" id="19_xu66w"]
 [ext_resource type="Resource" path="res://characters/photographer/photographer.tres" id="20_r"]
 [ext_resource type="Resource" path="res://characters/singer/singer.tres" id="21_r"]
+[ext_resource type="Resource" path="res://characters/technician_2/technician_2.tres" id="22_cpf2c"]
 [ext_resource type="Resource" path="res://characters/butler/butler.tres" id="22_r"]
+[ext_resource type="Resource" path="res://characters/chauffeur/chauffeur.tres" id="23_e4666"]
 [ext_resource type="Resource" path="res://characters/journalist/journalist.tres" id="23_r"]
 [ext_resource type="Resource" path="res://characters/technician/technician.tres" id="24_r"]
+[ext_resource type="Resource" path="res://characters/cook/cook.tres" id="24_rvrpr"]
 [ext_resource type="Resource" path="res://characters/saxophonist/saxophonist.tres" id="25_r"]
+[ext_resource type="Resource" path="res://characters/kitchen_maid/kitchen_maid.tres" id="25_ttabh"]
+[ext_resource type="Resource" path="res://characters/maid_guests/maid_guests.tres" id="26_8sknm"]
 [ext_resource type="Resource" path="res://characters/guest_marquise/guest_marquise.tres" id="26_r"]
+[ext_resource type="Resource" path="res://characters/maid_family/maid_family.tres" id="27_hc3rg"]
 [ext_resource type="Resource" path="res://characters/guest_general/guest_general.tres" id="27_r"]
 [ext_resource type="Resource" path="res://data/events/manor/mic_test.tres" id="28_r"]
+[ext_resource type="Resource" path="res://characters/footman_1/footman_1.tres" id="28_rtdm4"]
+[ext_resource type="Resource" path="res://characters/footman_2/footman_2.tres" id="29_ponw3"]
 [ext_resource type="Resource" path="res://data/events/manor/fountain_talk.tres" id="29_r"]
+[ext_resource type="Resource" path="res://characters/gardener/gardener.tres" id="30_15dpt"]
 [ext_resource type="Resource" path="res://data/events/manor/photographer_phone.tres" id="30_r"]
 [ext_resource type="Resource" path="res://data/events/manor/library_handover.tres" id="31_r"]
 [ext_resource type="Resource" path="res://data/events/manor/dossier_hidden.tres" id="32_r"]
+[ext_resource type="Resource" path="res://characters/pianist/pianist.tres" id="33_p6yp4"]
 [ext_resource type="Resource" path="res://data/events/manor/journalist_lure.tres" id="33_r"]
+[ext_resource type="Resource" path="res://characters/bandleader/bandleader.tres" id="34_iadmx"]
 [ext_resource type="Resource" path="res://data/events/manor/journalist_killed.tres" id="34_r"]
+[ext_resource type="Resource" path="res://characters/bassist/bassist.tres" id="35_lqo4r"]
 [ext_resource type="Resource" path="res://data/events/manor/photographer_takes_revolver.tres" id="35_r"]
+[ext_resource type="Resource" path="res://characters/drummer/drummer.tres" id="36_01s8e"]
 [ext_resource type="Resource" path="res://data/events/manor/master_takes_speech.tres" id="36_r"]
 [ext_resource type="Resource" path="res://data/events/manor/singer_takes_revolver.tres" id="37_r"]
 [ext_resource type="Resource" path="res://data/events/manor/singer_finds_nothing.tres" id="38_r"]
+[ext_resource type="Resource" path="res://data/events/manor/breakfast_talk.tres" id="39_h7epc"]
 [ext_resource type="Resource" path="res://data/events/manor/singer_finds_nothing_2.tres" id="39_r"]
+[ext_resource type="Resource" path="res://data/events/manor/clock_winding.tres" id="40_dtfm5"]
 [ext_resource type="Resource" path="res://data/events/manor/ring_needle.tres" id="40_r"]
+[ext_resource type="Resource" path="res://data/events/manor/deputy_master_study.tres" id="41_krnjy"]
 [ext_resource type="Resource" path="res://data/events/manor/midnight_shot.tres" id="41_r"]
+[ext_resource type="Resource" path="res://data/events/manor/doctor_banker_heart.tres" id="42_6mhtj"]
 [ext_resource type="Resource" path="res://data/events/manor/master_speech.tres" id="42_r"]
+[ext_resource type="Resource" path="res://data/events/manor/heir_rehearsal.tres" id="43_0wwva"]
 [ext_resource type="Resource" path="res://data/events/manor/backup_disc.tres" id="43_r"]
+[ext_resource type="Resource" path="res://data/events/manor/deputy_banker_smoking_room.tres" id="44_l04jh"]
 [ext_resource type="Resource" path="res://data/events/manor/poison_collapse.tres" id="44_r"]
-[ext_resource type="Resource" path="res://data/events/manor/slice_end.tres" id="45_r"]
+[ext_resource type="Resource" path="res://data/events/manor/photographer_all_set.tres" id="45_5yttl"]
+[ext_resource type="Resource" path="res://data/events/manor/telegram_arrives.tres" id="46_cghbb"]
 [ext_resource type="Resource" path="res://data/events/manor/day_end.tres" id="46_r"]
+[ext_resource type="Resource" path="res://data/events/manor/telegram_delivered.tres" id="47_df8b0"]
 [ext_resource type="Resource" path="res://data/conversations/manor/master_mic_test.tres" id="47_r"]
+[ext_resource type="Resource" path="res://data/events/manor/revolver_hidden.tres" id="48_k7bb2"]
 [ext_resource type="Resource" path="res://data/conversations/manor/fountain_talk.tres" id="48_r"]
+[ext_resource type="Resource" path="res://data/events/manor/ledger_stored.tres" id="49_j2etn"]
 [ext_resource type="Resource" path="res://data/conversations/manor/photographer_phone.tres" id="49_r"]
+[ext_resource type="Resource" path="res://data/events/manor/cellar_opened.tres" id="50_8w5bw"]
 [ext_resource type="Resource" path="res://data/conversations/manor/library_handover.tres" id="50_r"]
+[ext_resource type="Resource" path="res://data/events/manor/cellar_closed.tres" id="51_fov6p"]
 [ext_resource type="Resource" path="res://data/conversations/manor/journalist_lure.tres" id="51_r"]
 [ext_resource type="Resource" path="res://data/conversations/manor/master_mutter.tres" id="52_r"]
+[ext_resource type="Resource" path="res://data/events/manor/deputy_phone_call.tres" id="52_s04p3"]
+[ext_resource type="Resource" path="res://data/events/manor/deputy_takes_jacket.tres" id="53_7sn73"]
 [ext_resource type="Resource" path="res://data/conversations/manor/ring_complaint.tres" id="53_r"]
 [ext_resource type="Resource" path="res://data/conversations/manor/singer_murmur.tres" id="54_r"]
+[ext_resource type="Resource" path="res://data/events/manor/master_heir_greenhouse.tres" id="54_u0nyu"]
+[ext_resource type="Resource" path="res://data/events/manor/diplomat_phone.tres" id="55_ovhb6"]
 [ext_resource type="Resource" path="res://data/conversations/manor/singer_nothing.tres" id="55_r"]
+[ext_resource type="Resource" path="res://data/events/manor/journalist_wife_salon.tres" id="56_j70uk"]
 [ext_resource type="Resource" path="res://data/conversations/manor/master_speech.tres" id="56_r"]
+[ext_resource type="Resource" path="res://data/events/manor/banker_phone_bank.tres" id="57_oltfq"]
 [ext_resource type="Resource" path="res://data/conversations/manor/radio_signal.tres" id="57_r"]
+[ext_resource type="Resource" path="res://data/events/manor/wife_deputy_kiosk.tres" id="58_qx6w0"]
 [ext_resource type="Resource" path="res://data/events/manor/photographer_phone_again.tres" id="58_r"]
+[ext_resource type="Resource" path="res://data/events/manor/master_butler_tea.tres" id="59_cwxkd"]
 [ext_resource type="Resource" path="res://data/events/manor/photographer_burns_papers.tres" id="59_r"]
 [ext_resource type="Resource" path="res://data/conversations/manor/photographer_phone_again.tres" id="60_r"]
+[ext_resource type="Resource" path="res://data/events/manor/journalist_heir_terrace.tres" id="60_rs5ev"]
+[ext_resource type="Resource" path="res://data/events/manor/master_valet_ring.tres" id="61_1hky5"]
 [ext_resource type="Script" path="res://systems/memory/deduction.gd" id="61_r"]
+[ext_resource type="Resource" path="res://data/events/manor/telegram_burnt.tres" id="62_yfmq3"]
+[ext_resource type="Resource" path="res://data/events/manor/heir_mirror.tres" id="64_q88tj"]
+[ext_resource type="Resource" path="res://data/events/manor/pianist_drinks.tres" id="69_qpw8g"]
+[ext_resource type="Resource" path="res://data/events/manor/banker_suicide.tres" id="72_er3ro"]
+[ext_resource type="Resource" path="res://data/events/manor/deputy_heir_smoking_room.tres" id="73_rgit8"]
+[ext_resource type="Resource" path="res://data/events/manor/deputy_chauffeur_orders.tres" id="74_by2vo"]
+[ext_resource type="Resource" path="res://data/events/manor/deputy_technician_disc.tres" id="76_r512q"]
+[ext_resource type="Resource" path="res://data/events/manor/italian_song.tres" id="78_sdsnu"]
+[ext_resource type="Resource" path="res://data/events/manor/diplomat_warns_deputy.tres" id="79_o7ta1"]
+[ext_resource type="Resource" path="res://data/events/manor/phone_line_cut.tres" id="80_cgt7m"]
+[ext_resource type="Resource" path="res://data/events/manor/clock_winding_late.tres" id="82_pmvti"]
+[ext_resource type="Resource" path="res://data/events/manor/singer_killed.tres" id="84_33d1r"]
+[ext_resource type="Resource" path="res://data/events/manor/wife_killed.tres" id="88_32itv"]
+[ext_resource type="Resource" path="res://data/events/manor/heir_pushed.tres" id="90_tuevc"]
+[ext_resource type="Resource" path="res://data/events/manor/singer_takes_revolver_for_victor.tres" id="91_pp4wh"]
+[ext_resource type="Resource" path="res://data/events/manor/cellar_explosion.tres" id="92_j4e3j"]
+[ext_resource type="Resource" path="res://data/events/manor/sacrifice_shot.tres" id="94_nrqv2"]
+[ext_resource type="Resource" path="res://data/events/manor/photographer_shot.tres" id="95_7poi4"]
+[ext_resource type="Resource" path="res://data/events/manor/jeannot_reconnects.tres" id="98_3djoi"]
+[ext_resource type="Resource" path="res://data/events/manor/shot_rewind.tres" id="100_h2p3i"]
+[ext_resource type="Resource" path="res://data/events/manor/explosion_rewind.tres" id="101_wxfqo"]
+[ext_resource type="Resource" path="res://data/events/manor/collapse_rewind.tres" id="102_ik3vq"]
+[ext_resource type="Resource" path="res://data/events/manor/detective_shot_rewind.tres" id="103_ug2ib"]
+[ext_resource type="Resource" path="res://data/events/manor/definitive_death.tres" id="104_limci"]
+[ext_resource type="Resource" path="res://data/conversations/manor/breakfast_talk.tres" id="108_qva3r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/deputy_master_study.tres" id="109_ymhrq"]
+[ext_resource type="Resource" path="res://data/conversations/manor/doctor_banker_heart.tres" id="110_rmvkm"]
+[ext_resource type="Resource" path="res://data/conversations/manor/heir_rehearsal.tres" id="111_lng5g"]
+[ext_resource type="Resource" path="res://data/conversations/manor/deputy_banker_smoking_room.tres" id="112_d1wni"]
+[ext_resource type="Resource" path="res://data/conversations/manor/photographer_all_set.tres" id="113_asqa4"]
+[ext_resource type="Resource" path="res://data/conversations/manor/deputy_phone_call.tres" id="114_iff6k"]
+[ext_resource type="Resource" path="res://data/conversations/manor/master_heir_greenhouse.tres" id="115_ko25j"]
+[ext_resource type="Resource" path="res://data/conversations/manor/diplomat_phone.tres" id="116_mffyj"]
+[ext_resource type="Resource" path="res://data/conversations/manor/journalist_wife_salon.tres" id="117_5dfyb"]
+[ext_resource type="Resource" path="res://data/conversations/manor/banker_phone_bank.tres" id="118_s411r"]
+[ext_resource type="Resource" path="res://data/conversations/manor/wife_deputy_kiosk.tres" id="119_0ol7b"]
+[ext_resource type="Resource" path="res://data/conversations/manor/master_butler_tea.tres" id="120_g4t3g"]
+[ext_resource type="Resource" path="res://data/conversations/manor/journalist_heir_terrace.tres" id="121_wuso5"]
+[ext_resource type="Resource" path="res://data/conversations/manor/master_valet_ring.tres" id="122_cioyu"]
+[ext_resource type="Resource" path="res://data/conversations/manor/heir_mirror.tres" id="124_3olp4"]
+[ext_resource type="Resource" path="res://data/conversations/manor/deputy_heir_smoking_room.tres" id="129_hbf21"]
+[ext_resource type="Resource" path="res://data/conversations/manor/deputy_chauffeur_orders.tres" id="130_8fw8k"]
+[ext_resource type="Resource" path="res://data/conversations/manor/deputy_technician_disc.tres" id="132_ub7by"]
+[ext_resource type="Resource" path="res://data/conversations/manor/italian_song.tres" id="133_pd6lo"]
+[ext_resource type="Resource" path="res://data/conversations/manor/diplomat_warns_deputy.tres" id="134_hbubl"]
+[ext_resource type="Resource" path="res://data/conversations/manor/jeannot_reconnects.tres" id="141_ifdya"]
+[ext_resource type="Script" path="res://systems/story/player_presence.gd" id="152_skijg"]
+[ext_resource type="Script" path="res://systems/time/day_light.gd" id="200_daylight"]
+[ext_resource type="Script" path="res://systems/audio/ambience.gd" id="201_ambience"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
 sky_top_color = Color(0.015, 0.022, 0.06, 1)
@@ -92,110 +185,178 @@ fog_light_color = Color(0.05, 0.07, 0.12, 1)
 fog_density = 0.004
 fog_sky_affect = 0.3
 
-[node name="Manor" type="Node3D"]
+[node name="Manor" type="Node3D" unique_id=1115528558]
 
-[node name="DaySettings" type="Node" parent="."]
+[node name="DaySettings" type="Node" parent="." unique_id=264309573]
 script = ExtResource("1_r")
-start_minute = 540
 starting_memories = Array[StringName]([&"ring_from_photographer"])
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1766764316]
 environment = SubResource("Environment_night")
 
-[node name="Moon" type="DirectionalLight3D" parent="."]
-position = Vector3(0, 30, 0)
-rotation_degrees = Vector3(-48, -140, 0)
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1706691502]
+transform = Transform3D(-0.76604444, 0.47768432, -0.43010885, 0, 0.66913056, 0.74314487, 0.64278764, 0.569282, -0.51258373, 0, 30, 0)
 light_color = Color(0.62, 0.72, 1, 1)
 light_energy = 0.45
 shadow_enabled = true
 directional_shadow_max_distance = 70.0
 
-[node name="Building" parent="." instance=ExtResource("2_r")]
+[node name="DayLight" type="Node" parent="." unique_id=17991620]
+script = ExtResource("200_daylight")
 
-[node name="Navigation" type="NavigationRegion3D" parent="."]
+[node name="Ambience" type="Node" parent="." unique_id=186074719]
+script = ExtResource("201_ambience")
+
+[node name="Building" parent="." unique_id=817143779 instance=ExtResource("2_r")]
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=731388799]
 navigation_mesh = ExtResource("3_r")
 script = ExtResource("4_r")
 
-[node name="Characters" type="Node3D" parent="."]
+[node name="Characters" type="Node3D" parent="." unique_id=2144480253]
 
-[node name="Master" parent="Characters" instance=ExtResource("7_r")]
+[node name="Master" parent="Characters" unique_id=302448318 instance=ExtResource("7_r")]
 character = ExtResource("19_r")
 
-[node name="Photographer" parent="Characters" instance=ExtResource("7_r")]
-character = ExtResource("20_r")
+[node name="Wife" parent="Characters" unique_id=2067092584 instance=ExtResource("7_r")]
+character = ExtResource("7_4o3ul")
 
-[node name="Singer" parent="Characters" instance=ExtResource("7_r")]
-character = ExtResource("21_r")
+[node name="Heir" parent="Characters" unique_id=29316075 instance=ExtResource("7_r")]
+character = ExtResource("8_p56k2")
 
-[node name="Butler" parent="Characters" instance=ExtResource("7_r")]
+[node name="Butler" parent="Characters" unique_id=1355701674 instance=ExtResource("7_r")]
 character = ExtResource("22_r")
 
-[node name="Journalist" parent="Characters" instance=ExtResource("7_r")]
+[node name="Valet" parent="Characters" unique_id=1632486928 instance=ExtResource("7_r")]
+character = ExtResource("10_v1ugd")
+
+[node name="Deputy" parent="Characters" unique_id=1311575657 instance=ExtResource("7_r")]
+character = ExtResource("11_8dewv")
+
+[node name="Banker" parent="Characters" unique_id=108349645 instance=ExtResource("7_r")]
+character = ExtResource("12_846km")
+
+[node name="Diplomat" parent="Characters" unique_id=1935993872 instance=ExtResource("7_r")]
+character = ExtResource("13_i3qmk")
+
+[node name="Journalist" parent="Characters" unique_id=1550120573 instance=ExtResource("7_r")]
 character = ExtResource("23_r")
 
-[node name="Technician" parent="Characters" instance=ExtResource("7_r")]
-character = ExtResource("24_r")
+[node name="Doctor" parent="Characters" unique_id=680669133 instance=ExtResource("7_r")]
+character = ExtResource("15_4xfv5")
 
-[node name="Saxophonist" parent="Characters" instance=ExtResource("7_r")]
-character = ExtResource("25_r")
-
-[node name="GuestMarquise" parent="Characters" instance=ExtResource("7_r")]
+[node name="GuestMarquise" parent="Characters" unique_id=733992934 instance=ExtResource("7_r")]
 character = ExtResource("26_r")
 
-[node name="GuestGeneral" parent="Characters" instance=ExtResource("7_r")]
+[node name="GuestGeneral" parent="Characters" unique_id=526506213 instance=ExtResource("7_r")]
 character = ExtResource("27_r")
 
-[node name="EventDirector" type="Node" parent="."]
+[node name="GuestAviator" parent="Characters" unique_id=1788011996 instance=ExtResource("7_r")]
+character = ExtResource("18_1uhv5")
+
+[node name="GuestNotary" parent="Characters" unique_id=1264038262 instance=ExtResource("7_r")]
+character = ExtResource("19_xu66w")
+
+[node name="Photographer" parent="Characters" unique_id=652447877 instance=ExtResource("7_r")]
+character = ExtResource("20_r")
+
+[node name="Technician" parent="Characters" unique_id=1408945298 instance=ExtResource("7_r")]
+character = ExtResource("24_r")
+
+[node name="Technician2" parent="Characters" unique_id=685184855 instance=ExtResource("7_r")]
+character = ExtResource("22_cpf2c")
+
+[node name="Chauffeur" parent="Characters" unique_id=1663989889 instance=ExtResource("7_r")]
+character = ExtResource("23_e4666")
+
+[node name="Cook" parent="Characters" unique_id=343214850 instance=ExtResource("7_r")]
+character = ExtResource("24_rvrpr")
+
+[node name="KitchenMaid" parent="Characters" unique_id=114314147 instance=ExtResource("7_r")]
+character = ExtResource("25_ttabh")
+
+[node name="MaidGuests" parent="Characters" unique_id=667456062 instance=ExtResource("7_r")]
+character = ExtResource("26_8sknm")
+
+[node name="MaidFamily" parent="Characters" unique_id=771327159 instance=ExtResource("7_r")]
+character = ExtResource("27_hc3rg")
+
+[node name="Footman1" parent="Characters" unique_id=507566475 instance=ExtResource("7_r")]
+character = ExtResource("28_rtdm4")
+
+[node name="Footman2" parent="Characters" unique_id=1553309937 instance=ExtResource("7_r")]
+character = ExtResource("29_ponw3")
+
+[node name="Gardener" parent="Characters" unique_id=350358963 instance=ExtResource("7_r")]
+character = ExtResource("30_15dpt")
+
+[node name="Singer" parent="Characters" unique_id=1611854066 instance=ExtResource("7_r")]
+character = ExtResource("21_r")
+
+[node name="Saxophonist" parent="Characters" unique_id=1783426698 instance=ExtResource("7_r")]
+character = ExtResource("25_r")
+
+[node name="Pianist" parent="Characters" unique_id=1295962914 instance=ExtResource("7_r")]
+character = ExtResource("33_p6yp4")
+
+[node name="Bandleader" parent="Characters" unique_id=672421106 instance=ExtResource("7_r")]
+character = ExtResource("34_iadmx")
+
+[node name="Bassist" parent="Characters" unique_id=262425254 instance=ExtResource("7_r")]
+character = ExtResource("35_lqo4r")
+
+[node name="Drummer" parent="Characters" unique_id=217376157 instance=ExtResource("7_r")]
+character = ExtResource("36_01s8e")
+
+[node name="EventDirector" type="Node" parent="." unique_id=2128820620]
 script = ExtResource("8_r")
-events = Array[ExtResource("9_r")]([ExtResource("28_r"), ExtResource("29_r"), ExtResource("30_r"), ExtResource("58_r"), ExtResource("59_r"), ExtResource("31_r"), ExtResource("32_r"), ExtResource("33_r"), ExtResource("34_r"), ExtResource("35_r"), ExtResource("36_r"), ExtResource("37_r"), ExtResource("38_r"), ExtResource("39_r"), ExtResource("40_r"), ExtResource("41_r"), ExtResource("42_r"), ExtResource("43_r"), ExtResource("44_r"), ExtResource("45_r"), ExtResource("46_r")])
+events = Array[ExtResource("9_r")]([ExtResource("39_h7epc"), ExtResource("40_dtfm5"), ExtResource("41_krnjy"), ExtResource("42_6mhtj"), ExtResource("43_0wwva"), ExtResource("44_l04jh"), ExtResource("45_5yttl"), ExtResource("46_cghbb"), ExtResource("47_df8b0"), ExtResource("48_k7bb2"), ExtResource("49_j2etn"), ExtResource("50_8w5bw"), ExtResource("51_fov6p"), ExtResource("52_s04p3"), ExtResource("53_7sn73"), ExtResource("54_u0nyu"), ExtResource("55_ovhb6"), ExtResource("56_j70uk"), ExtResource("57_oltfq"), ExtResource("58_qx6w0"), ExtResource("59_cwxkd"), ExtResource("60_rs5ev"), ExtResource("61_1hky5"), ExtResource("62_yfmq3"), ExtResource("28_r"), ExtResource("64_q88tj"), ExtResource("29_r"), ExtResource("30_r"), ExtResource("58_r"), ExtResource("59_r"), ExtResource("69_qpw8g"), ExtResource("31_r"), ExtResource("32_r"), ExtResource("72_er3ro"), ExtResource("73_rgit8"), ExtResource("74_by2vo"), ExtResource("33_r"), ExtResource("76_r512q"), ExtResource("34_r"), ExtResource("78_sdsnu"), ExtResource("79_o7ta1"), ExtResource("80_cgt7m"), ExtResource("35_r"), ExtResource("82_pmvti"), ExtResource("36_r"), ExtResource("84_33d1r"), ExtResource("37_r"), ExtResource("38_r"), ExtResource("39_r"), ExtResource("88_32itv"), ExtResource("40_r"), ExtResource("90_tuevc"), ExtResource("91_pp4wh"), ExtResource("92_j4e3j"), ExtResource("41_r"), ExtResource("94_nrqv2"), ExtResource("95_7poi4"), ExtResource("42_r"), ExtResource("43_r"), ExtResource("98_3djoi"), ExtResource("44_r"), ExtResource("100_h2p3i"), ExtResource("101_wxfqo"), ExtResource("102_ik3vq"), ExtResource("103_ug2ib"), ExtResource("104_limci"), ExtResource("46_r")])
 
-[node name="ConversationDirector" type="Node" parent="."]
+[node name="ConversationDirector" type="Node" parent="." unique_id=191143020]
 script = ExtResource("10_r")
-conversations = Array[ExtResource("11_r")]([ExtResource("47_r"), ExtResource("48_r"), ExtResource("49_r"), ExtResource("60_r"), ExtResource("50_r"), ExtResource("51_r"), ExtResource("52_r"), ExtResource("53_r"), ExtResource("54_r"), ExtResource("55_r"), ExtResource("56_r"), ExtResource("57_r")])
+conversations = Array[ExtResource("11_r")]([ExtResource("108_qva3r"), ExtResource("109_ymhrq"), ExtResource("110_rmvkm"), ExtResource("111_lng5g"), ExtResource("112_d1wni"), ExtResource("113_asqa4"), ExtResource("114_iff6k"), ExtResource("115_ko25j"), ExtResource("116_mffyj"), ExtResource("117_5dfyb"), ExtResource("118_s411r"), ExtResource("119_0ol7b"), ExtResource("120_g4t3g"), ExtResource("121_wuso5"), ExtResource("122_cioyu"), ExtResource("47_r"), ExtResource("124_3olp4"), ExtResource("48_r"), ExtResource("49_r"), ExtResource("60_r"), ExtResource("50_r"), ExtResource("129_hbf21"), ExtResource("130_8fw8k"), ExtResource("51_r"), ExtResource("132_ub7by"), ExtResource("133_pd6lo"), ExtResource("134_hbubl"), ExtResource("52_r"), ExtResource("53_r"), ExtResource("54_r"), ExtResource("55_r"), ExtResource("56_r"), ExtResource("57_r"), ExtResource("141_ifdya")])
 
-[node name="Story" type="Node" parent="."]
+[node name="Story" type="Node" parent="." unique_id=1928476998]
 
-[node name="PhotographerMind" type="Node" parent="Story"]
+[node name="PhotographerMind" type="Node" parent="Story" unique_id=1467706270]
 script = ExtResource("12_r")
 
-[node name="MidnightSequence" type="Node" parent="Story"]
+[node name="MidnightSequence" type="Node" parent="Story" unique_id=1686241318]
 script = ExtResource("13_r")
 shot_memories = Array[StringName]([&"shot_from_gallery", &"mystery_who_shoots"])
 collapse_memories = Array[StringName]([&"master_died_without_bullet", &"mystery_why_collapse"])
 
-[node name="RadioVoice" type="Node3D" parent="Story"]
-position = Vector3(4, 2.2, -14)
+[node name="RadioVoice" type="Node3D" parent="Story" unique_id=296157025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.2, -14)
 script = ExtResource("18_r")
 voice_id = &"radio"
 
-[node name="TaxiIntro" type="Node3D" parent="Story"]
+[node name="TaxiIntro" type="Node3D" parent="Story" unique_id=1531508806]
 script = ExtResource("14_r")
 dialogue = ExtResource("15_r")
 
-[node name="PhotographerBriefing" type="Node" parent="Story"]
+[node name="PhotographerBriefing" type="Node" parent="Story" unique_id=904712594]
 script = ExtResource("16_r")
 character_id = &"photographer"
 cue = "briefing"
 radius = 6.0
-from_minute = 540
-to_minute = 600
+to_minute = 60
 done_flag = &"photographer.greeted"
 
-
-[node name="SimoneBody" type="Node" parent="Story"]
+[node name="SimoneBody" type="Node" parent="Story" unique_id=1671397147]
 script = ExtResource("17_r")
 room = "chambre_noire"
 flag = &"journalist_dead"
 memory_id = &"journalist_found_dead"
 
-[node name="HatboxSeen" type="Node" parent="Story"]
+[node name="HatboxSeen" type="Node" parent="Story" unique_id=169054841]
 script = ExtResource("17_r")
 room = "hall"
 flag = &"event.dossier_hidden.done"
 memory_id = &"dossier_in_hatbox"
 max_delay_minutes = 3
 
-[node name="SimoneBodyAgain" type="Node" parent="Story"]
+[node name="SimoneBodyAgain" type="Node" parent="Story" unique_id=1954384352]
 script = ExtResource("17_r")
 room = "chambre_noire"
 flag = &"journalist_dead"
@@ -203,20 +364,41 @@ memory_id = &"photographer_knew_dossier"
 required_memory = &"told_photographer_dossier"
 forbidden_flags = Array[StringName]([&"photographer.told_dossier"])
 
-[node name="VictorBurning" type="Node" parent="Story"]
+[node name="VictorBurning" type="Node" parent="Story" unique_id=1851208044]
 script = ExtResource("17_r")
 room = "cuisine"
 flag = &"event.photographer_burns_papers.done"
 memory_id = &"photographer_burning"
 max_delay_minutes = 6
 
-[node name="VictorRemembers" type="Node" parent="Story"]
+[node name="VictorRemembers" type="Node" parent="Story" unique_id=937138336]
 script = ExtResource("61_r")
 clue_memories = Array[StringName]([&"photographer_slip", &"photographer_phone_lucia", &"photographer_knew_dossier", &"photographer_burning"])
 memory_id = &"photographer_remembers"
 mystery_memory_id = &"mystery_victor_knows"
 
-[node name="Player" parent="." instance=ExtResource("5_r")]
-position = Vector3(0, -0.6, 41.5)
+[node name="Player" parent="." unique_id=1991194087 instance=ExtResource("5_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 41.5)
 
-[node name="PauseMenu" parent="." instance=ExtResource("6_r")]
+[node name="PauseMenu" parent="." unique_id=32531029 instance=ExtResource("6_r")]
+
+[node name="PlanStory" type="Node" parent="." unique_id=1635986896]
+
+[node name="VictorForce" type="Node" parent="PlanStory" unique_id=1651830904]
+script = ExtResource("16_r")
+character_id = &"photographer"
+cue = "force"
+radius = 3.0
+from_minute = 720
+to_minute = 880
+required_flags = Array[StringName]([&"photographer.knows_accusation"])
+forbidden_flags = Array[StringName]([&"pact_accepted"])
+done_flag = &"photographer.force_tried"
+
+[node name="ShieldTheMaster" type="Node" parent="PlanStory" unique_id=1435668443]
+script = ExtResource("152_skijg")
+spot_id = &"salle_de_bal.pied_estrade_2"
+radius = 2.5
+from_minute = 898
+to_minute = 900
+flag = &"detective_shields_master"

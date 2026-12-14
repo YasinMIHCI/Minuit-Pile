@@ -1,0 +1,4 @@
+~ start
+valet: Monsieur ne quitte jamais sa bague ? [ID:CONV_VALET_01]
+master: Le ministère l'exige, Firmin. Même pour dormir. Et d'ailleurs, elle [b]ne sort plus[/b]. [#memory=ring_lock] [ID:CONV_VALET_02]
+=> END

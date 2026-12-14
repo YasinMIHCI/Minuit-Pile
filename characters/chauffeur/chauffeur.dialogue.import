@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://d08ll870p30a5"
+path="res://.godot/imported/chauffeur.dialogue-b060d6e24f5dfa3f3599b0ccb8b2733f.tres"
+
+[deps]
+
+source_file="res://characters/chauffeur/chauffeur.dialogue"
+dest_files=["res://.godot/imported/chauffeur.dialogue-b060d6e24f5dfa3f3599b0ccb8b2733f.tres"]
+
+[params]
+
+defaults=true

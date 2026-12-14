@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/doctor/doctor.dialogue" id="1_s041x"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/doctor/doctor.glb" id="2_r5uh4"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_g5blw"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_4rk6x"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_ytwdf"]
+
+[sub_resource type="Resource" id="Resource_npbly"]
+script = ExtResource("3_g5blw")
+spot_id = &"avenue.arret"
+activity = &"away"
+
+[sub_resource type="Resource" id="Resource_8g5v5"]
+script = ExtResource("3_g5blw")
+start_minute = 105
+spot_id = &"hall.attente_3"
+activity = &"arrive"
+
+[sub_resource type="Resource" id="Resource_3ketm"]
+script = ExtResource("3_g5blw")
+start_minute = 118
+spot_id = &"salon.medecin"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_33nsn"]
+script = ExtResource("3_g5blw")
+start_minute = 180
+spot_id = &"salon.invites_5"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_bl5e1"]
+script = ExtResource("3_g5blw")
+start_minute = 210
+spot_id = &"salle_a_manger.table_6"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_3bulj"]
+script = ExtResource("3_g5blw")
+start_minute = 300
+spot_id = &"salon.invites_5"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_qbler"]
+script = ExtResource("3_g5blw")
+start_minute = 420
+spot_id = &"chambre_docteur.fauteuil"
+activity = &"sleep"
+
+[sub_resource type="Resource" id="Resource_ua51v"]
+script = ExtResource("3_g5blw")
+start_minute = 622
+spot_id = &"salon.medecin"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_jugwj"]
+script = ExtResource("3_g5blw")
+start_minute = 652
+spot_id = &"salle_a_manger.table_8"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_57lxa"]
+script = ExtResource("3_g5blw")
+start_minute = 712
+spot_id = &"salon.invites_5"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_n4fe4"]
+script = ExtResource("3_g5blw")
+start_minute = 776
+spot_id = &"salle_de_bal.chaise"
+activity = &"sit"
+
+[sub_resource type="Resource" id="Resource_f56d5"]
+script = ExtResource("3_g5blw")
+start_minute = 865
+spot_id = &"cour.grille"
+activity = &"leave"
+forbidden_flags = Array[StringName]([&"doctor_stays"])
+
+[sub_resource type="Resource" id="Resource_ugxpc"]
+script = ExtResource("3_g5blw")
+start_minute = 873
+spot_id = &"avenue.arret"
+activity = &"away"
+forbidden_flags = Array[StringName]([&"doctor_stays"])
+
+[sub_resource type="Resource" id="Resource_kdtke"]
+script = ExtResource("3_g5blw")
+start_minute = 884
+spot_id = &"salle_de_bal.assistance_10"
+activity = &"listen"
+required_flags = Array[StringName]([&"doctor_stays"])
+
+[sub_resource type="Resource" id="Resource_jsx3j"]
+script = ExtResource("4_4rk6x")
+entries = Array[ExtResource("3_g5blw")]([SubResource("Resource_npbly"), SubResource("Resource_8g5v5"), SubResource("Resource_3ketm"), SubResource("Resource_33nsn"), SubResource("Resource_bl5e1"), SubResource("Resource_3bulj"), SubResource("Resource_qbler"), SubResource("Resource_ua51v"), SubResource("Resource_jugwj"), SubResource("Resource_57lxa"), SubResource("Resource_n4fe4"), SubResource("Resource_f56d5"), SubResource("Resource_ugxpc"), SubResource("Resource_kdtke")])
+
+[resource]
+script = ExtResource("5_ytwdf")
+character_id = &"doctor"
+name_key = "NPC_DOCTOR"
+model = ExtResource("2_r5uh4")
+body_color = Color(0.5, 0.5, 0.52, 1)
+schedule = SubResource("Resource_jsx3j")
+dialogue = ExtResource("1_s041x")
+intro_memory = &"person_doctor"
+voice_pitch = 0.9

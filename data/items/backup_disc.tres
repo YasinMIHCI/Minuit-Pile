@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_def.gd" id="1_t0vsq"]
+
+[resource]
+script = ExtResource("1_t0vsq")
+item_id = &"backup_disc"
+name_key = "ITEM_BACKUP_DISC"
+owner_id = &"technician"

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dxcigfm276k48"
+path="res://.godot/imported/bassist.dialogue-e88e096b1224974712f47ae0fe698c22.tres"
+
+[deps]
+
+source_file="res://characters/bassist/bassist.dialogue"
+dest_files=["res://.godot/imported/bassist.dialogue-e88e096b1224974712f47ae0fe698c22.tres"]
+
+[params]
+
+defaults=true

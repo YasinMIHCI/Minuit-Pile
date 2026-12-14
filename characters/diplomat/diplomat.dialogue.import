@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://w6w7qrxchc2t"
+path="res://.godot/imported/diplomat.dialogue-3bb04fe7d7b6b20f2c1b873fced0e2a8.tres"
+
+[deps]
+
+source_file="res://characters/diplomat/diplomat.dialogue"
+dest_files=["res://.godot/imported/diplomat.dialogue-3bb04fe7d7b6b20f2c1b873fced0e2a8.tres"]
+
+[params]
+
+defaults=true

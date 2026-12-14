@@ -51,6 +51,10 @@ var player_flags: Dictionary[StringName, int] = {}
 var flags: FlagSet = FlagSet.new()
 ## Minute où la boucle se termine (meurtre de minuit...), -1 si jamais.
 var loop_end_minute: int = -1
+## La fin atteinte (« voix_de_la_france »…), vide si la journée n'est pas devenue définitive.
+var ending_id: StringName = &""
+## La raison de la fin de boucle (LoopManager.EndReason), -1 si aucune.
+var loop_end_reason: int = -1
 
 var _planners: Dictionary[StringName, NpcPlanner] = {}
 var _current_minute: int = 0
@@ -76,6 +80,8 @@ func load_project() -> void:
 func simulate() -> void:
 	flags = FlagSet.new()
 	loop_end_minute = -1
+	ending_id = &""
+	loop_end_reason = -1
 	for flag: StringName in player_flags:
 		flags.set_flag(flag, true, player_flags[flag])
 	_planners.clear()
@@ -178,15 +184,22 @@ func set_world_flag(flag: StringName, value: Variant, minute: int) -> void:
 
 
 ## Appelé par les effets d'événement (EndingEffect) : une fin arrête aussi la journée.
-func request_ending(_ending_id: StringName, _delay_seconds: float = 0.0) -> void:
+func request_ending(new_ending_id: StringName, _delay_seconds: float = 0.0) -> void:
 	if loop_end_minute < 0:
 		loop_end_minute = _current_minute
+		ending_id = new_ending_id
 
 
 ## Appelé par les effets d'événement (EndLoopEffect).
-func request_loop_end(_reason: int, _delay_seconds: float = 0.0) -> void:
+func request_loop_end(reason: int, _delay_seconds: float = 0.0) -> void:
 	if loop_end_minute < 0:
 		loop_end_minute = _current_minute
+		loop_end_reason = reason
+
+
+## Appelé par les effets d'événement (DayEndEffect).
+func get_flags() -> FlagSet:
+	return flags
 
 
 func _resolve_spot(spot_id: StringName) -> Variant:

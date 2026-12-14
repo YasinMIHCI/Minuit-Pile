@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dgqlnjeo5k8w8"
+path="res://.godot/imported/deputy_chauffeur_orders.dialogue-a50ca66d7dce42409edf57d05cf24e6e.tres"
+
+[deps]
+
+source_file="res://data/conversations/manor/deputy_chauffeur_orders.dialogue"
+dest_files=["res://.godot/imported/deputy_chauffeur_orders.dialogue-a50ca66d7dce42409edf57d05cf24e6e.tres"]
+
+[params]
+
+defaults=true

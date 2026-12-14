@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://5d0agkevfkur"
+path="res://.godot/imported/drummer.dialogue-b52d68679b08bc559976308b802a5183.tres"
+
+[deps]
+
+source_file="res://characters/drummer/drummer.dialogue"
+dest_files=["res://.godot/imported/drummer.dialogue-b52d68679b08bc559976308b802a5183.tres"]
+
+[params]
+
+defaults=true

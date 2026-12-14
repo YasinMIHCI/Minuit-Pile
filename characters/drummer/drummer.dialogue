@@ -1,0 +1,8 @@
+~ start
+drummer: Sam, batterie. Si vous voulez danser ce soir, dites-le-moi, je ralentirai. [ID:SAM_GREETING]
+- Lui demander ce qui se passe dans l'orchestre [ID:SAM_ASK_INFO]
+	drummer: Toni et Lucie parlent italien tout le temps, à la fontaine. Ils croient qu'on ne comprend pas. On ne comprend pas, d'ailleurs. [ID:SAM_INFO]
+	=> start
+- Prendre congé [ID:SAM_ASK_LEAVE]
+	drummer: Tchao. [ID:SAM_LEAVE]
+=> END

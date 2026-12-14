@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_8lu43"]
+
+[resource]
+script = ExtResource("1_8lu43")
+memory_id = &"person_diplomat"
+title_key = "MEM_PERSON_DIPLOMAT_TITLE"
+text_key = "MEM_PERSON_DIPLOMAT_TEXT"
+category = 0
+characters = Array[StringName]([&"diplomat"])

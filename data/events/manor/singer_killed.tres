@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_f8rkb"]
+[ext_resource type="Script" path="res://systems/events/set_flag_effect.gd" id="2_ewsgp"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_tkhb1"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_862v8"]
+
+[sub_resource type="Resource" id="Resource_k0xdj"]
+script = ExtResource("2_ewsgp")
+flag = &"singer_dead"
+
+[sub_resource type="Resource" id="Resource_omjpv"]
+script = ExtResource("3_tkhb1")
+character_id = &"singer"
+spot_query = "jardin"
+
+[sub_resource type="Resource" id="Resource_sdxg0"]
+script = ExtResource("3_tkhb1")
+character_id = &"chauffeur"
+spot_query = "jardin"
+
+[resource]
+script = ExtResource("4_862v8")
+event_id = &"singer_killed"
+trigger_minute = 864
+required_flags = Array[StringName]([&"event.italian_song.done"])
+participants = Array[ExtResource("3_tkhb1")]([SubResource("Resource_omjpv"), SubResource("Resource_sdxg0")])
+max_delay_minutes = 6
+effects = Array[ExtResource("1_f8rkb")]([SubResource("Resource_k0xdj")])

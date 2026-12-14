@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_d5qau"]
+[ext_resource type="Script" path="res://systems/events/end_loop_effect.gd" id="2_25pcb"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="3_kqkoh"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="4_yeykj"]
+
+[sub_resource type="Resource" id="Resource_1u60b"]
+script = ExtResource("2_25pcb")
+reason = 4
+delay_seconds = 6.0
+
+[resource]
+script = ExtResource("4_yeykj")
+event_id = &"collapse_rewind"
+trigger_flag = &"master_collapsed"
+forbidden_flags = Array[StringName]([&"beacon_link_broken"])
+max_delay_minutes = 0
+effects = Array[ExtResource("1_d5qau")]([SubResource("Resource_1u60b")])

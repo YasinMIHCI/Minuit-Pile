@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_w825s"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_0m1a2"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_swvyu"]
+
+[sub_resource type="Resource" id="Resource_1ckho"]
+script = ExtResource("2_0m1a2")
+character_id = &"heir"
+spot_query = "chambre_julien"
+
+[resource]
+script = ExtResource("3_swvyu")
+event_id = &"heir_mirror"
+trigger_minute = 570
+participants = Array[ExtResource("2_0m1a2")]([SubResource("Resource_1ckho")])
+max_delay_minutes = 10

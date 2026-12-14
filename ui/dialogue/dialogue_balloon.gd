@@ -167,6 +167,13 @@ func _show_line(line: DialogueLine) -> void:
 	var speaker := StringName(line.character)
 	_name_plate.visible = speaker != &""
 	_name_label.text = CharacterLibrary.get_display_name(speaker).to_upper()
+	# Options : vitesse d'écriture, fond opaque.
+	_text_label.seconds_per_step = SECONDS_PER_LETTER / maxf(Settings.text_speed, 0.1)
+	if Settings.subtitle_background:
+		var style := DecoStyle.night_panel(44.0, 30.0)
+		if style is StyleBoxFlat:
+			(style as StyleBoxFlat).bg_color = Color(0.0, 0.0, 0.0, 1.0)
+		_panel.add_theme_stylebox_override(&"panel", style)
 	_text_label.dialogue_line = line
 	_text_label.type_out()
 	_build_line_choices()

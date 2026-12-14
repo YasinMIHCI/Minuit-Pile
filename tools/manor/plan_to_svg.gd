@@ -2,6 +2,8 @@ extends SceneTree
 ## Dessine le plan du manoir (world/manor/manor_plan.gd) en images SVG, une par niveau :
 ## docs/plan_rdc.svg, docs/plan_etage.svg et docs/plan_cave.svg.
 ## Pièces, ouvertures, escaliers, spots (points) vus de dessus, nord en haut.
+## Couleurs des ouvertures : porte en brun, porte fermée à clé en rouge, porte secrète en violet,
+## arcade en blanc, fenêtre en bleu.
 ## Commande : <Godot_console.exe> --headless --path . -s res://tools/manor/plan_to_svg.gd
 
 ## La zone dessinée (le manoir et ses abords), en mètres.
@@ -151,6 +153,9 @@ func _opening(opening: Dictionary, _bottom: float) -> String:
 	var door: Dictionary = opening.get("door", {})
 	if bool(door.get("locked", false)):
 		color = "#d02020"
+	# Une porte secrète (on ne la voit qu'en connaissant son souvenir) : en violet.
+	if door.has("memory"):
+		color = "#8a3ab9"
 	# Une ouverture est dessinée comme un petit trait épais posé sur le mur.
 	var on_vertical_wall := _is_vertical(opening)
 	var a := at - (Vector2(0, width * 0.5) if on_vertical_wall else Vector2(width * 0.5, 0))

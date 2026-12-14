@@ -1,0 +1,5 @@
+~ start
+doctor: Votre pouls galope, Tessier. Vous prenez toujours vos gouttes ? [ID:CONV_HEART_01]
+banker: Trois gouttes de [b]digitaline[/b], matin et soir. Comme vous l'avez dit. [ID:CONV_HEART_02]
+doctor: Pas une de plus. À forte dose, ça arrête un cœur en quelques minutes. Et personne n'y voit rien. [#memory=poison_digitalis] [ID:CONV_HEART_03]
+=> END

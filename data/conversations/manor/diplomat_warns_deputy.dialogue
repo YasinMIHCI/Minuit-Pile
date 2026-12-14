@@ -1,0 +1,4 @@
+~ start
+diplomat: Mérindol. La chanteuse est une [b]Bellandi[/b]. La sœur de Paolo. [ID:CONV_WARN_01]
+deputy: Alors Morel s'en occupera. Pendant sa pause, à la fontaine. [#memory=singer_recognized] [ID:CONV_WARN_02]
+=> END

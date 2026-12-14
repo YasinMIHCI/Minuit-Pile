@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_pxd6q"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_wqelx"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_ffgie"]
+
+[sub_resource type="Resource" id="Resource_x6p30"]
+script = ExtResource("2_wqelx")
+character_id = &"deputy"
+spot_query = "salle_de_bal"
+
+[sub_resource type="Resource" id="Resource_3j3k4"]
+script = ExtResource("2_wqelx")
+character_id = &"technician"
+spot_query = "salle_de_bal"
+
+[resource]
+script = ExtResource("3_ffgie")
+event_id = &"deputy_technician_disc"
+trigger_minute = 793
+participants = Array[ExtResource("2_wqelx")]([SubResource("Resource_x6p30"), SubResource("Resource_3j3k4")])
+max_delay_minutes = 6

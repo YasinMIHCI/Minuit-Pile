@@ -1,0 +1,8 @@
+~ start
+cook: Pas dans mes jambes, monsieur ! J'ai quarante couverts ce soir ! [ID:GERMAINE_GREETING]
+- Lui demander ce qu'il y a au menu [ID:GERMAINE_ASK_INFO]
+	cook: Consommé, sole Dugléré, canard aux cerises et bombe glacée. Et du bordeaux que Bastide est allé chercher lui-même à la cave, s'il vous plaît. [ID:GERMAINE_INFO]
+	=> start
+- Prendre congé [ID:GERMAINE_ASK_LEAVE]
+	cook: Allez, ouste ! [ID:GERMAINE_LEAVE]
+=> END

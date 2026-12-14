@@ -14,3 +14,6 @@
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Téléchargements bruts (archives, packs) : on ne garde dans le dépôt que les fichiers nettoyés
+sources/downloads/

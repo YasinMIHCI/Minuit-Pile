@@ -1,0 +1,4 @@
+~ start
+technician_2: Marcel ! Le disque a disparu ? Tant pis, je rebranche le micro de monsieur ! [ID:CONV_RECONNECT_01]
+master: …et je les nommerai tous, un par un. Les [b]Horlogers[/b] ne sonneront pas ce matin. [#memory=horlogers_exist] [ID:CONV_RECONNECT_02]
+=> END

@@ -1,0 +1,9 @@
+~ start
+valet: Firmin, valet de monsieur. Monsieur cherche quelque chose ? [ID:FIRMIN_GREETING]
+- Lui demander si le maître quitte parfois sa bague [ID:FIRMIN_ASK_INFO]
+	do learn("ring_lock")
+	valet: Jamais, monsieur. Le ministère l'exige, même pour dormir. Je l'ai vu essayer, hier soir : elle ne voulait pas sortir. [ID:FIRMIN_INFO]
+	=> start
+- Prendre congé [ID:FIRMIN_ASK_LEAVE]
+	valet: Monsieur. [ID:FIRMIN_LEAVE]
+=> END

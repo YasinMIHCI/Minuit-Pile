@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_3c8vg"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_mvg1r"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_ls3ob"]
+
+[sub_resource type="Resource" id="Resource_04rft"]
+script = ExtResource("2_mvg1r")
+character_id = &"master"
+spot_query = "chambre_maitre"
+
+[sub_resource type="Resource" id="Resource_5p7ac"]
+script = ExtResource("2_mvg1r")
+character_id = &"valet"
+spot_query = "chambre_maitre"
+
+[resource]
+script = ExtResource("3_ls3ob")
+event_id = &"master_valet_ring"
+trigger_minute = 520
+participants = Array[ExtResource("2_mvg1r")]([SubResource("Resource_04rft"), SubResource("Resource_5p7ac")])
+max_delay_minutes = 10

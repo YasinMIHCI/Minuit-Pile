@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_yop8m"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_8gj6i"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_3ir72"]
+
+[sub_resource type="Resource" id="Resource_7ibyr"]
+script = ExtResource("2_8gj6i")
+character_id = &"journalist"
+spot_query = "terrasse"
+
+[sub_resource type="Resource" id="Resource_6bcaq"]
+script = ExtResource("2_8gj6i")
+character_id = &"heir"
+spot_query = "terrasse"
+
+[resource]
+script = ExtResource("3_3ir72")
+event_id = &"journalist_heir_terrace"
+trigger_minute = 510
+participants = Array[ExtResource("2_8gj6i")]([SubResource("Resource_7ibyr"), SubResource("Resource_6bcaq")])
+max_delay_minutes = 10

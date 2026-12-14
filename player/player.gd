@@ -72,6 +72,8 @@ func _ready() -> void:
 	_apply_height(stand_height)
 	_interactor.target_changed.connect(_on_target_changed)
 	_examine_view.closed.connect(_on_examine_closed)
+	_apply_settings()
+	Settings.changed.connect(_apply_settings)
 	_document_view.closed.connect(_on_examine_closed)
 	_code_lock_view.closed.connect(_on_examine_closed)
 	_wait_panel.stand_up_requested.connect(stand_up)
@@ -229,7 +231,15 @@ func start_dialogue(resource: DialogueResource, cue: String, context: DialogueCo
 
 ## Secoue la caméra (un coup de feu, une chute) : strength en mètres, qui s'éteint en une demi-seconde
 ## environ. Le regard du joueur ne bouge pas : seule l'image tremble.
+## Les réglages qui touchent la caméra (champ de vision).
+func _apply_settings() -> void:
+	_camera.fov = Settings.field_of_view
+
+
 func shake_camera(strength: float) -> void:
+	# Accessibilité : les secousses peuvent être coupées dans les options.
+	if not Settings.camera_shake:
+		return
 	_shake = maxf(_shake, strength)
 
 

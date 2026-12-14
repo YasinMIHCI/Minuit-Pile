@@ -1,0 +1,4 @@
+~ start
+diplomat: Pronto ? Sì, sono io. Il carico arriva [b]all'alba[/b]. Marsiglia. [#memory=diplomat_arms] [ID:CONV_DIPPHONE_01]
+diplomat: Sì. Dopo la mezzanotte, nessuno potrà fermarci. [ID:CONV_DIPPHONE_02]
+=> END

@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/wife/wife.dialogue" id="1_nlnua"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/wife/wife.glb" id="2_ydho8"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_tmegg"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_b02jc"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_p7v5o"]
+
+[sub_resource type="Resource" id="Resource_2n3fx"]
+script = ExtResource("3_tmegg")
+spot_id = &"chambre_madame.coiffeuse"
+activity = &"dress"
+
+[sub_resource type="Resource" id="Resource_4mlx6"]
+script = ExtResource("3_tmegg")
+start_minute = 20
+spot_id = &"salle_a_manger.table_1"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_iujvo"]
+script = ExtResource("3_tmegg")
+start_minute = 60
+spot_id = &"serre.orchidees"
+activity = &"walk"
+
+[sub_resource type="Resource" id="Resource_mi0lt"]
+script = ExtResource("3_tmegg")
+start_minute = 105
+spot_id = &"salon.canape_2"
+activity = &"write"
+
+[sub_resource type="Resource" id="Resource_npuu7"]
+script = ExtResource("3_tmegg")
+start_minute = 155
+spot_id = &"hall.accueil_2"
+activity = &"welcome"
+
+[sub_resource type="Resource" id="Resource_pmba8"]
+script = ExtResource("3_tmegg")
+start_minute = 180
+spot_id = &"salon.canape_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_nxlvx"]
+script = ExtResource("3_tmegg")
+start_minute = 210
+spot_id = &"salle_a_manger.table_1"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_1quq5"]
+script = ExtResource("3_tmegg")
+start_minute = 300
+spot_id = &"salon.canape_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_ua85g"]
+script = ExtResource("3_tmegg")
+start_minute = 360
+spot_id = &"terrasse.balustrade_2"
+activity = &"smoke"
+
+[sub_resource type="Resource" id="Resource_ark27"]
+script = ExtResource("3_tmegg")
+start_minute = 435
+spot_id = &"salon.canape_2"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_1pyc0"]
+script = ExtResource("3_tmegg")
+start_minute = 475
+spot_id = &"jardin.kiosque_2"
+activity = &"talk"
+
+[sub_resource type="Resource" id="Resource_m3yxb"]
+script = ExtResource("3_tmegg")
+start_minute = 510
+spot_id = &"chambre_madame.coiffeuse"
+activity = &"dress"
+
+[sub_resource type="Resource" id="Resource_577k8"]
+script = ExtResource("3_tmegg")
+start_minute = 622
+spot_id = &"salon.canape_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_4hyb7"]
+script = ExtResource("3_tmegg")
+start_minute = 652
+spot_id = &"salle_a_manger.table_1"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_y7hsg"]
+script = ExtResource("3_tmegg")
+start_minute = 712
+spot_id = &"salon.canape_2"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_l2hsp"]
+script = ExtResource("3_tmegg")
+start_minute = 776
+spot_id = &"salle_de_bal.piste_4"
+activity = &"dance"
+
+[sub_resource type="Resource" id="Resource_2jxi2"]
+script = ExtResource("3_tmegg")
+start_minute = 840
+spot_id = &"salle_de_bal.buffet_3"
+activity = &"drink"
+
+[sub_resource type="Resource" id="Resource_pkvjs"]
+script = ExtResource("3_tmegg")
+start_minute = 866
+spot_id = &"serre.banc"
+activity = &"confront"
+required_flags = Array[StringName]([&"wife_knows_plot"])
+
+[sub_resource type="Resource" id="Resource_45hv2"]
+script = ExtResource("3_tmegg")
+start_minute = 884
+spot_id = &"salle_de_bal.assistance_4"
+activity = &"listen"
+forbidden_flags = Array[StringName]([&"wife_dead"])
+
+[sub_resource type="Resource" id="Resource_h8lay"]
+script = ExtResource("3_tmegg")
+start_minute = 875
+spot_id = &"serre.banc"
+activity = &"dead"
+required_flags = Array[StringName]([&"wife_dead"])
+
+[sub_resource type="Resource" id="Resource_g02gw"]
+script = ExtResource("4_b02jc")
+entries = Array[ExtResource("3_tmegg")]([SubResource("Resource_2n3fx"), SubResource("Resource_4mlx6"), SubResource("Resource_iujvo"), SubResource("Resource_mi0lt"), SubResource("Resource_npuu7"), SubResource("Resource_pmba8"), SubResource("Resource_nxlvx"), SubResource("Resource_1quq5"), SubResource("Resource_ua85g"), SubResource("Resource_ark27"), SubResource("Resource_1pyc0"), SubResource("Resource_m3yxb"), SubResource("Resource_577k8"), SubResource("Resource_4hyb7"), SubResource("Resource_y7hsg"), SubResource("Resource_l2hsp"), SubResource("Resource_2jxi2"), SubResource("Resource_pkvjs"), SubResource("Resource_45hv2"), SubResource("Resource_h8lay")])
+
+[resource]
+script = ExtResource("5_p7v5o")
+character_id = &"wife"
+name_key = "NPC_WIFE"
+model = ExtResource("2_ydho8")
+body_color = Color(0.55, 0.42, 0.6, 1)
+schedule = SubResource("Resource_g02gw")
+dialogue = ExtResource("1_nlnua")
+intro_memory = &"person_wife"
+voice_pitch = 1.3

@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Resource" path="res://characters/chauffeur/chauffeur.dialogue" id="1_47au1"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/chauffeur/chauffeur.glb" id="2_jqccd"]
+[ext_resource type="Script" path="res://systems/schedule/schedule_entry.gd" id="3_kxwr3"]
+[ext_resource type="Script" path="res://systems/schedule/schedule.gd" id="4_0rmw4"]
+[ext_resource type="Script" path="res://npc/character_def.gd" id="5_elim7"]
+
+[sub_resource type="Resource" id="Resource_8jkb1"]
+script = ExtResource("3_kxwr3")
+spot_id = &"garage.etabli"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_2seac"]
+script = ExtResource("3_kxwr3")
+start_minute = 180
+spot_id = &"cuisine.banc_1"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_gqiwi"]
+script = ExtResource("3_kxwr3")
+start_minute = 225
+spot_id = &"garage.voiture"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_56j18"]
+script = ExtResource("3_kxwr3")
+start_minute = 300
+spot_id = &"cour.voitures_2"
+activity = &"smoke"
+
+[sub_resource type="Resource" id="Resource_1vjl6"]
+script = ExtResource("3_kxwr3")
+start_minute = 540
+spot_id = &"cuisine.banc_1"
+activity = &"eat"
+
+[sub_resource type="Resource" id="Resource_2den5"]
+script = ExtResource("3_kxwr3")
+start_minute = 585
+spot_id = &"garage.etabli"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_ssvfg"]
+script = ExtResource("3_kxwr3")
+start_minute = 740
+spot_id = &"chambre_banquier.porte"
+activity = &"wait"
+required_flags = Array[StringName]([&"pocket.ledger"])
+
+[sub_resource type="Resource" id="Resource_2kqlp"]
+script = ExtResource("3_kxwr3")
+start_minute = 748
+spot_id = &"cour.voitures_2"
+activity = &"wait"
+forbidden_flags = Array[StringName]([&"pocket.ledger"])
+
+[sub_resource type="Resource" id="Resource_1rfar"]
+script = ExtResource("3_kxwr3")
+start_minute = 758
+spot_id = &"cour.voitures_2"
+activity = &"wait"
+required_flags = Array[StringName]([&"pocket.ledger"])
+
+[sub_resource type="Resource" id="Resource_dh3pb"]
+script = ExtResource("3_kxwr3")
+start_minute = 785
+spot_id = &"garage.etabli"
+activity = &"wait"
+
+[sub_resource type="Resource" id="Resource_mqlnr"]
+script = ExtResource("3_kxwr3")
+start_minute = 805
+spot_id = &"cour.poteau"
+activity = &"work"
+
+[sub_resource type="Resource" id="Resource_74qhg"]
+script = ExtResource("3_kxwr3")
+start_minute = 830
+spot_id = &"jardin.fontaine_2"
+activity = &"wait"
+required_flags = Array[StringName]([&"event.italian_song.done"])
+
+[sub_resource type="Resource" id="Resource_wfdfv"]
+script = ExtResource("3_kxwr3")
+start_minute = 848
+spot_id = &"hall.entree"
+activity = &"guard"
+forbidden_flags = Array[StringName]([&"event.italian_song.done"])
+
+[sub_resource type="Resource" id="Resource_a8wkq"]
+script = ExtResource("3_kxwr3")
+start_minute = 864
+spot_id = &"serre.allee"
+activity = &"wait"
+required_flags = Array[StringName]([&"wife_knows_plot"])
+
+[sub_resource type="Resource" id="Resource_sd2ms"]
+script = ExtResource("3_kxwr3")
+start_minute = 880
+spot_id = &"hall.entree"
+activity = &"guard"
+
+[sub_resource type="Resource" id="Resource_8v4d1"]
+script = ExtResource("4_0rmw4")
+entries = Array[ExtResource("3_kxwr3")]([SubResource("Resource_8jkb1"), SubResource("Resource_2seac"), SubResource("Resource_gqiwi"), SubResource("Resource_56j18"), SubResource("Resource_1vjl6"), SubResource("Resource_2den5"), SubResource("Resource_ssvfg"), SubResource("Resource_2kqlp"), SubResource("Resource_1rfar"), SubResource("Resource_dh3pb"), SubResource("Resource_mqlnr"), SubResource("Resource_74qhg"), SubResource("Resource_wfdfv"), SubResource("Resource_a8wkq"), SubResource("Resource_sd2ms")])
+
+[resource]
+script = ExtResource("5_elim7")
+character_id = &"chauffeur"
+name_key = "NPC_CHAUFFEUR"
+model = ExtResource("2_jqccd")
+body_color = Color(0.12, 0.12, 0.1, 1)
+schedule = SubResource("Resource_8v4d1")
+dialogue = ExtResource("1_47au1")
+intro_memory = &"person_chauffeur"
+voice_pitch = 0.7
+is_staff = true

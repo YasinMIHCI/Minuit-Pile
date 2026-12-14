@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorldEvent" format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_effect.gd" id="1_kvmt2"]
+[ext_resource type="Script" path="res://systems/events/event_participant.gd" id="2_ovo3q"]
+[ext_resource type="Script" path="res://systems/events/world_event.gd" id="3_1qequ"]
+
+[sub_resource type="Resource" id="Resource_42jv1"]
+script = ExtResource("2_ovo3q")
+character_id = &"deputy"
+spot_query = "fumoir"
+
+[sub_resource type="Resource" id="Resource_xfe0x"]
+script = ExtResource("2_ovo3q")
+character_id = &"banker"
+spot_query = "fumoir"
+
+[resource]
+script = ExtResource("3_1qequ")
+event_id = &"deputy_banker_smoking_room"
+trigger_minute = 316
+participants = Array[ExtResource("2_ovo3q")]([SubResource("Resource_42jv1"), SubResource("Resource_xfe0x")])
+max_delay_minutes = 10

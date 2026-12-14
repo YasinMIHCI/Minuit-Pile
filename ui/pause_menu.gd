@@ -11,6 +11,7 @@ const LANGUAGE_NAME_KEYS: Dictionary[String, String] = {
 
 @onready var _resume_button: Button = %Resume
 @onready var _language_button: Button = %Language
+var _options: OptionsPanel
 
 
 func _ready() -> void:
@@ -22,12 +23,26 @@ func _ready() -> void:
 	_resume_button.pressed.connect(resume)
 	_language_button.pressed.connect(next_language)
 	(%Quit as Button).pressed.connect(_on_quit_pressed)
+	(%Options as Button).pressed.connect(open_options)
+	(%MainMenu as Button).pressed.connect(go_to_main_menu)
+	var options_center := CenterContainer.new()
+	options_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	options_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(options_center)
+	_options = OptionsPanel.new()
+	_options.visible = false
+	_options.closed.connect(func() -> void:
+		(%Box as Control).visible = true
+		_resume_button.grab_focus())
+	options_center.add_child(_options)
 	Settings.changed.connect(_refresh_language_button)
 	_refresh_language_button()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"pause"):
+		return
+	if _options.visible:
 		return
 	if visible:
 		resume()
@@ -66,6 +81,20 @@ func get_language_text() -> String:
 func _refresh_language_button() -> void:
 	var name_key: String = LANGUAGE_NAME_KEYS.get(Settings.locale, "LANGUAGE_NAME_FR")
 	_language_button.text = tr("PAUSE_LANGUAGE") % tr(name_key)
+
+
+## Ouvre les options (le menu pause se cache derrière).
+func open_options() -> void:
+	(%Box as Control).visible = false
+	_options.open()
+
+
+## Quitte la boucle en cours pour l'écran-titre. Rien n'est perdu : les souvenirs sont
+## déjà enregistrés, et la boucle reprendra à son début.
+func go_to_main_menu() -> void:
+	visible = false
+	get_tree().paused = false
+	get_tree().change_scene_to_file(LoopManager.TITLE_SCENE)
 
 
 func _on_quit_pressed() -> void:
