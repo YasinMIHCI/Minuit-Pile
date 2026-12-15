@@ -41,6 +41,21 @@ const LYING_ACTIVITIES: Array[StringName] = [&"dead", &"collapsed"]
 const AWAY_ACTIVITY: StringName = &"away"
 ## Vitesse de course quand il panique, en mètres par seconde réelle.
 const PANIC_SPEED: float = 3.6
+## Bruitages (Sfx) : on entend ses pas et ce qu'il fait (verres, couverts, casseroles)
+## seulement s'il est assez près de la caméra.
+const SOUND_DISTANCE: float = 12.0
+const STRIDE: float = 0.8
+const STEP_VOLUME_DB: float = -13.0
+const ACTIVITY_VOLUME_DB: float = -12.0
+## Le bruit de chaque activité qui en fait un, et l'intervalle entre deux bruits (secondes).
+const ACTIVITY_SOUNDS: Dictionary[StringName, StringName] = {
+	&"drink": &"glass_clink", &"aperitif": &"glass_clink", &"toast": &"glass_clink",
+	&"serve_drinks": &"glass_clink", &"tea": &"glass_clink", &"wait_tea": &"glass_clink",
+	&"eat": &"cutlery", &"serve_lunch": &"cutlery", &"serve_dinner": &"cutlery",
+	&"cook": &"pot", &"prepare": &"pot",
+}
+const ACTIVITY_SOUND_MIN_GAP: float = 4.0
+const ACTIVITY_SOUND_MAX_GAP: float = 11.0
 
 @export var character: CharacterDef
 
@@ -62,6 +77,9 @@ var _away: bool = false
 ## La place assise du spot visé (recherchée une fois par spot).
 var _seat: NpcSeat
 var _seat_spot: StringName = &"-"
+## Ce qu'il reste à marcher avant son prochain pas, et à attendre avant le prochain bruit d'activité.
+var _stride_left: float = 0.0
+var _activity_sound_wait: float = 0.0
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _body_mesh: MeshInstance3D = $Visual/Body
@@ -73,6 +91,8 @@ var _seat_spot: StringName = &"-"
 func _ready() -> void:
 	add_to_group(GROUP)
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
+	# Les convives ne reposent pas tous leur verre au même instant.
+	_activity_sound_wait = randf_range(0.0, ACTIVITY_SOUND_MAX_GAP)
 	if character == null:
 		push_error("Personnage sans fiche (CharacterDef) : %s" % get_path())
 		set_physics_process(false)
@@ -96,9 +116,36 @@ func _physics_process(delta: float) -> void:
 		_apply_full(plan, delta)
 	_update_state(plan)
 	_update_pose()
+	_update_sounds(delta)
 	if animator != null and animator.uses_shared_library():
 		animator.drive(state, get_activity(), character.character_id, character.is_staff, _find_seat(plan), delta)
 	_update_label()
+
+
+## Ses pas quand il marche, et le bruit de son activité (un verre qu'on repose, des couverts).
+func _update_sounds(delta: float) -> void:
+	if mode != Mode.FULL or _lying or _away or not visible:
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or camera.global_position.distance_to(global_position) > SOUND_DISTANCE:
+		return
+	if state == State.WALK:
+		var speed := Vector2(velocity.x, velocity.z).length()
+		if speed < 0.3:
+			return
+		_stride_left -= speed * delta
+		if _stride_left <= 0.0:
+			_stride_left = STRIDE
+			Sfx.play_at(self, Sfx.step_set(ManorPlan.floor_at(global_position)), global_position, STEP_VOLUME_DB)
+		return
+	var sound: StringName = ACTIVITY_SOUNDS.get(get_activity(), &"")
+	if state != State.ACTIVITY or sound == &"":
+		return
+	_activity_sound_wait -= delta
+	if _activity_sound_wait > 0.0:
+		return
+	_activity_sound_wait = randf_range(ACTIVITY_SOUND_MIN_GAP, ACTIVITY_SOUND_MAX_GAP)
+	Sfx.play_at(self, sound, global_position + Vector3.UP * 0.9, ACTIVITY_VOLUME_DB)
 
 
 ## Le plan à l'instant présent.

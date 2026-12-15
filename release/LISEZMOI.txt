@@ -1,0 +1,28 @@
+MINUIT PILE - version de test (Windows 64 bits)
+================================================
+
+Jeu d'enquête à la première personne avec boucle temporelle, dans un manoir des années 30.
+Version de développement : le jeu se joue en entier, mais il n'est pas fini.
+
+LANCER LE JEU
+1. Décompresser toute l'archive dans un dossier (MinuitPile.exe et MinuitPile.pck doivent
+   rester côte à côte).
+2. Double-cliquer sur MinuitPile.exe.
+
+SI WINDOWS BLOQUE LE JEU
+Le jeu n'est pas signé (un certificat de signature coûte cher), Windows peut donc s'en méfier :
+- « Windows a protégé votre ordinateur » (SmartScreen) : cliquer sur « Informations
+  complémentaires », puis « Exécuter quand même ».
+- « Une stratégie de contrôle d'application a bloqué ce fichier » : c'est le Contrôle
+  intelligent des applications de Windows 11. Il bloque tous les programmes non signés.
+  Solution sans rien désactiver : lancer le jeu avec Godot 4.7.2 (gratuit, signé, sur
+  godotengine.org), en ligne de commande, depuis le dossier du jeu :
+      Godot_v4.7.2-stable_win64.exe --main-pack MinuitPile.pck
+
+TOUCHES (modifiables dans les Options)
+ZQSD (WASD sur un clavier QWERTY) : marcher - Maj : courir - Ctrl : s'accroupir - E : agir - F : verrouiller
+T : sortir la montre - R maintenu (montre sortie) : revenir à 9h00 - Tab : carnet - Échap : pause
+
+CRÉDITS
+Dans le jeu : écran-titre, « Crédits ». La liste complète des ressources libres utilisées
+(modèles, musiques, bruitages, polices) et leurs licences est dans CREDITS.csv.

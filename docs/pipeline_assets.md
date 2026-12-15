@@ -100,6 +100,9 @@ Armchair (StaticBody3D, couche 1 « monde »)
 
 Pour changer l'apparence d'un meuble existant, il suffit de remplacer `Visual/Model` : les emplois du temps, les spots et les interactions ne bougent pas.
 
+### Les bruitages (étape 7.14)
+Dans `assets/audio/sfx/`, nommés `<jeu>_<n>.ogg` (`step_wood_0.ogg`, `door_close_3.ogg`…), en OGG mono au volume normalisé (ffmpeg). `Sfx.SETS` (`systems/audio/sfx.gd`) donne le nombre de variantes de chaque jeu : en ajouter une, c'est poser le fichier suivant et augmenter le nombre. Chaque fichier a sa ligne dans `assets/CREDITS.csv` (même titre pour toutes les variantes d'un jeu : l'écran des crédits n'en affiche qu'une). Les archives brutes sont dans `sources/downloads/sfx_*` (ignoré par Git).
+
 ### Les meubles et objets faits par script (étape 7.12)
 Les meubles, luminaires, voitures et objets-indices du manoir sont fabriqués par
 `tools/blender/make_props.py` (des formes simples dans le style du jeu, rien de téléchargé) :

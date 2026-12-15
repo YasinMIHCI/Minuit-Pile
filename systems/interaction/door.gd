@@ -8,6 +8,9 @@ extends Node3D
 ## Les personnages ne sont pas arrêtés : la porte s'ouvre toute seule devant eux (les gens de
 ## la maison ont leurs clés). Une porte secrète ne s'ouvre pas pour eux.
 ##
+## Bruitages (Sfx) : elle grince ou claque quand elle s'ouvre et se ferme (pour un personnage
+## aussi), la poignée résiste si elle est verrouillée, la serrure claque quand on tourne la clé.
+##
 ## Enfermer : verrouiller la porte quand un personnage est dans la pièce (inside_room)
 ## l'y retient (drapeau « npc.<id>.locked_in ») jusqu'à ce qu'on la rouvre.
 ## Le planificateur le fait alors attendre au spot inside_spot.
@@ -23,6 +26,9 @@ const SWING_SPEED: float = 5.0
 const NPC_OPEN_DISTANCE: float = 1.6
 ## Écart de hauteur au-delà duquel un personnage est à un autre étage (le palier est à 4,5 m).
 const NPC_OPEN_HEIGHT: float = 1.5
+## En dessous de cet angle (radians), la porte est fermée (pour les bruitages).
+const CLOSED_ANGLE: float = 0.02
+const SOUND_VOLUME_DB: float = -6.0
 
 @export var door_id: StringName = &""
 @export var starts_open: bool = false
@@ -69,8 +75,13 @@ func _physics_process(delta: float) -> void:
 	var target := _target_angle()
 	if is_equal_approx(_angle, target):
 		return
+	var was_closed := _angle <= CLOSED_ANGLE
 	_angle = move_toward(_angle, target, SWING_SPEED * delta)
 	_apply_angle()
+	if was_closed and _angle > CLOSED_ANGLE:
+		play_sound(&"door_creak" if _is_secret() else &"door_open")
+	elif not was_closed and _angle <= CLOSED_ANGLE:
+		play_sound(&"door_creak" if _is_secret() else &"door_close")
 
 
 # --- État ------------------------------------------------------------------------
@@ -138,12 +149,23 @@ func can_use_lock() -> bool:
 
 # --- Interne -------------------------------------------------------------------------
 
+## Joue un bruitage de la porte, à sa hauteur de poignée.
+func play_sound(set_name: StringName) -> void:
+	Sfx.play_at(self, set_name, global_position + Vector3.UP * 1.0, SOUND_VOLUME_DB)
+
+
+func _is_secret() -> bool:
+	return required_memory != &""
+
+
 func _on_interacted(_interactor_owner: Node) -> void:
-	toggle_open()
+	if not toggle_open():
+		play_sound(&"door_locked")
 
 
 func _on_alt_interacted(_interactor_owner: Node) -> void:
-	toggle_lock()
+	if toggle_lock():
+		play_sound(&"lock")
 
 
 ## Enferme les personnages qui sont dans la pièce en ce moment.

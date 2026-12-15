@@ -38,4 +38,5 @@ func _on_interacted(interactor_owner: Node) -> void:
 		if not witnesses.is_empty():
 			Witnesses.blow_cover(get_tree(), witnesses[0])
 			return
+	Sfx.play_at(self, &"paper", Sfx.position_of(self), -10.0)
 	player.read(self)

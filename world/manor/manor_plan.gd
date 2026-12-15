@@ -86,6 +86,34 @@ static func room_at(point: Vector3) -> String:
 	return ""
 
 
+static var _room_floors: Dictionary[String, String] = {}
+
+
+## La matière du sol sous ce point (« parquet », « tile », « gravel », « grass »…) : elle choisit
+## le bruit des pas. Dans une pièce, son sol ; dehors, les allées, la terrasse ou la pelouse.
+static func floor_at(point: Vector3) -> String:
+	var room_id := room_at(point)
+	if room_id != "":
+		if _room_floors.is_empty():
+			for data: Dictionary in _rooms():
+				_room_floors[String(data["id"])] = String(data.get("floor_mat", "parquet"))
+		return _room_floors.get(room_id, "parquet")
+	var flat := Vector2(point.x, point.z)
+	for zone: Dictionary in _zones():
+		if zone.has("floor_mat") and _rect2(zone["rect"] as Array).has_point(flat) and point.y > float(zone["floor"]) - 0.3:
+			return String(zone["floor_mat"])
+	for surface: Dictionary in _surfaces():
+		if _rect2(surface["rect"] as Array).has_point(flat):
+			return String(surface["mat"])
+	return "grass"
+
+
+## Un rectangle [x1, z1, x2, z2] du plan.
+static func _rect2(values: Array) -> Rect2:
+	var start := Vector2(float(values[0]), float(values[1]))
+	return Rect2(start, Vector2(float(values[2]), float(values[3])) - start)
+
+
 static func room(id: String, rect: Array, options: Dictionary = {}) -> Dictionary:
 	var data := {"id": id, "rect": rect, "height": ROOM_HEIGHT}
 	data.merge(options, true)

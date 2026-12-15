@@ -48,6 +48,7 @@ func take() -> Result:
 			Witnesses.blow_cover(get_tree(), witnesses[0])
 			return Result.CAUGHT
 	Pocket.add_item(item_id)
+	Sfx.play_at(self, &"pickup", Sfx.position_of(self), -8.0)
 	return Result.TAKEN
 
 

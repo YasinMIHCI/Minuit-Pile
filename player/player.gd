@@ -51,6 +51,8 @@ var _talk_npc: Npc = null
 var frozen: bool = false
 ## Secousse de la caméra en cours (un coup de feu tout près) : force restante, en mètres.
 var _shake: float = 0.0
+## Ce qu'il reste à marcher avant le prochain bruit de pas (mètres).
+var _stride_left: float = 0.0
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
@@ -128,6 +130,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_push_bodies(delta)
+	_update_footsteps(delta)
 
 
 # --- Examiner ----------------------------------------------------------------
@@ -372,6 +375,31 @@ func _look(relative: Vector2) -> void:
 		vertical = -vertical
 	_pitch = clampf(_pitch - vertical, -MAX_PITCH, MAX_PITCH)
 	_head.rotation.x = _pitch
+
+
+## Longueur d'une foulée (un bruit de pas) et volume : accroupi, on marche à pas feutrés.
+const STRIDE_WALK: float = 0.85
+const STRIDE_SPRINT: float = 1.2
+const STRIDE_CROUCH: float = 0.6
+const STEP_VOLUME_WALK: float = -15.0
+const STEP_VOLUME_SPRINT: float = -10.0
+const STEP_VOLUME_CROUCH: float = -27.0
+
+
+## Un bruit de pas à chaque foulée, selon le sol sous les pieds (ManorPlan.floor_at).
+func _update_footsteps(delta: float) -> void:
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if not is_on_floor() or speed < 0.4:
+		# Arrêté : le premier pas suivant sonne vite.
+		_stride_left = minf(_stride_left, 0.25)
+		return
+	_stride_left -= speed * delta
+	if _stride_left > 0.0:
+		return
+	var sprinting := speed > walk_speed * 1.15
+	_stride_left = STRIDE_CROUCH if _is_crouching else (STRIDE_SPRINT if sprinting else STRIDE_WALK)
+	var volume := STEP_VOLUME_CROUCH if _is_crouching else (STEP_VOLUME_SPRINT if sprinting else STEP_VOLUME_WALK)
+	Sfx.play_flat(self, Sfx.step_set(ManorPlan.floor_at(global_position)), volume)
 
 
 func _get_move_speed(input_dir: Vector2) -> float:
