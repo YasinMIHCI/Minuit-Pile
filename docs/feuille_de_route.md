@@ -10,7 +10,7 @@ Chaque étape est prévue pour **un prompt**, parfois deux. Pour lancer la suiva
 
 S'il faut trancher une question de design en chemin, Claude pose la question avant d'avancer.
 
-**Phase 8 (le 2026-12-17) : 8.1 à 8.6 faites** (manette, options d'affichage, identité, solidité, succès Steam, finitions de sortie ; version 0.9.0 dans `release/`). Restent le décor dense (tes modèles), les playtests et le côté Steam.
+**Phase 8 (le 2026-12-17) : 8.1 à 8.6 faites** (manette, options d'affichage, identité, solidité, succès Steam, finitions de sortie), plus une passe « jouable sur les petits PC » (8.6 bis ; version 0.9.1 dans `release/`). Restent le décor dense (tes modèles), les playtests et le côté Steam.
 
 **La phase 7 est faite** (vrais personnages, vrai manoir et vraie musique compris, le 2026-12-14). Reste en suspens : les trames dans les ombres (7.13, à décider). Une première version jouable pour Windows est dans `release/` (15 décembre 2026), refaite le même jour après une grosse optimisation (qualité basse automatique sur les portables). Le playtest 6.7 est toujours reporté (mode d'emploi dans `docs/tranche_verticale.md` §7) : c'est la prochaine chose à faire, avec le jalon F.
 
@@ -150,6 +150,7 @@ Cette phase est longue : certaines étapes prendront plus d'un prompt (Claude le
 - [x] **8.4 Solidité et premiers pas** : sauvegarde écrite sans risque avec copie de secours, pause quand on change de fenêtre, conseils des premiers pas (une fois chacun), langue de Windows au premier lancement, titre de la fenêtre traduit. (fait le 2026-12-17 : `ui/tutorial_hints.gd`)
 - [x] **8.5 Steam** : 15 succès suivis par le jeu (`autoload/achievements.gd`), lien facultatif avec Steam (`systems/platform/steam_bridge.gd`, il faudra GodotSteam), dossier `docs/steam/` (mode d'emploi, textes FR/EN de la page, succès, images, captures automatiques, scripts SteamPipe). (fait le 2026-12-17)
 - [x] **8.6 Finitions de sortie** : écran de chargement (montre qui tourne, conseils), avertissement du premier lancement (flashs, fiction), galerie des fins vues, liste des commandes dans la pause, pause si la manette est débranchée. (fait le 2026-12-17)
+- [x] **8.6 bis Jouable sur les petits PC** (demande de l'utilisateur : « jouable et fluide sur un maximum de PC, même les plus modestes ») : 4 niveaux de qualité (minimale, basse, moyenne, haute) et qualité automatique qui baisse toute seule si le jeu rame ; plus de sondes de reflets (500 Mo de mémoire vidéo) mais une lumière d'ambiance par pièce lue par le cel-shading ; ombre de la lune coupée dans les pièces aux qualités basses ; textures des personnages compressées ; voix préparées au chargement (plus d'à-coup quand quelqu'un parle) ; mode compatibilité OpenGL (contours compris) choisi dans les options, conseillé si le jeu rame encore, et pris tout seul si le jeu plante au démarrage ; commandes de console `perf`, `bench` et `vram`. (fait le 2026-12-17 : `systems/render/`, `tests/test_low_end.gd`)
 - [ ] **8.7 Le décor dense** (étape 7.20, avec les modèles Meshy de l'utilisateur), puis refaire les captures de la page Steam (`sh tools/steam/make_screenshots.sh`).
 - [ ] **8.8 Playtests** (6.7, au moins trois personnes) et corrections.
 - [ ] **8.9 GodotSteam** (téléchargement à accepter) et un essai lancé depuis Steam.

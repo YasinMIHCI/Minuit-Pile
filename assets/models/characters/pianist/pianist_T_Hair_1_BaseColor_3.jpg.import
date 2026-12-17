@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brc2ndmlufjgq"
-path="res://.godot/imported/pianist_T_Hair_1_BaseColor_3.jpg-7d7dcf421eccb9d3dfa0a27db79f6daa.ctex"
+path.s3tc="res://.godot/imported/pianist_T_Hair_1_BaseColor_3.jpg-7d7dcf421eccb9d3dfa0a27db79f6daa.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8bf9ae4c82f68f6cfd6fdf7522070069"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/pianist/pianist_T_Hair_1_BaseColor_3.jpg"
-dest_files=["res://.godot/imported/pianist_T_Hair_1_BaseColor_3.jpg-7d7dcf421eccb9d3dfa0a27db79f6daa.ctex"]
+dest_files=["res://.godot/imported/pianist_T_Hair_1_BaseColor_3.jpg-7d7dcf421eccb9d3dfa0a27db79f6daa.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

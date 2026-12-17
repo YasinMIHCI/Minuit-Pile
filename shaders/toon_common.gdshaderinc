@@ -45,8 +45,21 @@ uniform float pattern_scale : hint_range(0.1, 8.0) = 1.0;
 uniform float pattern_strength : hint_range(0.0, 1.0) = 1.0;
 group_uniforms;
 
+// Lumière d'ambiance des pièces (systems/render/ambient_zone.gd) : une image vue de dessus, une
+// couche par niveau. Dedans, l'ambiance de la pièce remplace celle du ciel ; dehors, rien ne change.
+global uniform sampler2DArray ambient_zones;
+// x, z du coin de l'image ; taille d'une case (0 = aucune pièce).
+global uniform vec4 ambient_zones_grid;
+// Haut de la cave, haut du rez-de-chaussée, bas et haut de la zone couverte.
+global uniform vec4 ambient_zones_levels;
+// 1 : la lune et le soleil entrent par les fenêtres. 0 (qualités basses) : ils n'éclairent que dehors
+// (leur ombre n'est alors pas calculée quand on est à l'intérieur, voir IndoorSunGate).
+global uniform float toon_sun_indoors;
+
 varying vec3 world_position;
 varying vec3 world_normal;
+// 1 si le pixel est dans une pièce (écrit par fragment(), lu par light()).
+varying float room_inside;
 
 
 void vertex() {
@@ -167,6 +180,27 @@ vec3 pattern_apply(vec3 base) {
 }
 
 
+// L'ambiance de la pièce où donne cette face : (couleur × force, 1 dedans ou 0 dehors).
+// On regarde un peu devant la face (le long de sa normale) : le côté intérieur d'un mur de façade
+// est dans la pièce, son côté extérieur dehors.
+vec4 toon_room_ambient() {
+	if (ambient_zones_grid.z <= 0.0) {
+		return vec4(0.0);
+	}
+	vec3 p = world_position + normalize(world_normal) * 0.12;
+	if (p.y < ambient_zones_levels.z || p.y > ambient_zones_levels.w) {
+		return vec4(0.0);
+	}
+	ivec3 size = textureSize(ambient_zones, 0);
+	ivec2 cell = ivec2(floor((p.xz - ambient_zones_grid.xy) / ambient_zones_grid.z));
+	if (cell.x < 0 || cell.y < 0 || cell.x >= size.x || cell.y >= size.y) {
+		return vec4(0.0);
+	}
+	int level = p.y < ambient_zones_levels.x ? 0 : (p.y < ambient_zones_levels.y ? 1 : 2);
+	return texelFetch(ambient_zones, ivec3(cell, level), 0);
+}
+
+
 vec4 toon_albedo(vec2 uv) {
 	vec4 color = albedo;
 	if (use_albedo_texture) {
@@ -182,6 +216,9 @@ vec4 toon_albedo(vec2 uv) {
 void light() {
 	// Lumière reçue : orientation de la face × atténuation (distance et ombres portées).
 	float received = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
+	if (LIGHT_IS_DIRECTIONAL) {
+		received *= 1.0 - room_inside * (1.0 - toon_sun_indoors);
+	}
 	float soft = LIGHT_IS_DIRECTIONAL ? band_softness : max(band_softness, lamp_softness);
 	float level = smoothstep(shade_threshold - soft, shade_threshold + soft, received) * mid_tone
 		+ smoothstep(light_threshold - soft, light_threshold + soft, received) * (1.0 - mid_tone);

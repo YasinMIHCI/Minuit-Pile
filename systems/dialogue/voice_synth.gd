@@ -2,9 +2,12 @@ class_name VoiceSynth
 ## Fabrique par le calcul un « murmure » de voix (pas de voix enregistrées pour l'instant) :
 ## une suite de syllabes courtes, chacune faite de quelques harmoniques avec une enveloppe
 ## douce. La hauteur dépend du personnage. Le son boucle tant que la réplique dure.
-## Les sons sont gardés en mémoire après le premier calcul.
+## Les sons sont gardés en mémoire après le premier calcul. Le calcul prend une dizaine de
+## millisecondes : chaque personnage prépare le sien en arrivant dans le manoir (pendant l'écran
+## de chargement), sinon le jeu marquerait un petit arrêt quand il prend la parole.
 
-const MIX_RATE: int = 22050
+## 11025 Hz suffit : la voix ne monte pas au-dessus de 1 500 Hz (et le calcul va deux fois plus vite).
+const MIX_RATE: int = 11025
 ## Durée de la boucle, en secondes.
 const LOOP_SECONDS: float = 3.2
 ## Hauteur de base d'une voix moyenne, en Hz.
@@ -42,9 +45,17 @@ static func create_babble(pitch: float = 1.0) -> AudioStreamWAV:
 			var progress := float(i) / syllable_samples
 			var frequency := lerpf(start_frequency, end_frequency, progress)
 			phase += TAU * frequency / MIX_RATE
+			# Les harmoniques sin(k × phase) par récurrence (sin((k+1)x) = 2cos(x)sin(kx) - sin((k-1)x)) :
+			# deux appels à sin/cos au lieu de cinq, le calcul de toutes les voix va deux fois plus vite.
+			var two_cos := 2.0 * cos(phase)
+			var previous := 0.0
+			var current := sin(phase)
 			var value := 0.0
-			for h: int in HARMONICS.size():
-				value += HARMONICS[h] * sin(phase * (h + 1))
+			for weight: float in HARMONICS:
+				value += weight * current
+				var next := two_cos * current - previous
+				previous = current
+				current = next
 			# Enveloppe en cloche : pas de « clic » au début ni à la fin.
 			samples[index] = value * sin(PI * progress)
 			index += 1

@@ -1,35 +1,49 @@
 class_name GraphicsQuality
-## La qualité de l'image (Options → « Qualité de l'image ») : 0 basse, 1 moyenne, 2 haute.
+## La qualité de l'image (Options → « Qualité de l'image ») : 0 minimale, 1 basse, 2 moyenne, 3 haute.
 ## Elle règle la résolution du rendu 3D (agrandie par FSR), l'anticrénelage, l'occlusion ambiante,
-## le halo des lumières, la portée et la finesse des ombres, la distance où les petits objets et
-## les lampes lointaines disparaissent, et la finesse des modèles au loin.
+## le halo des lumières, la portée et la finesse des ombres, quels objets font une ombre, la distance
+## où les petits objets et les lampes lointaines disparaissent, et la finesse des modèles au loin.
 ##
 ## Au premier lancement, la qualité est choisie selon la carte graphique : basse sur une puce
-## graphique intégrée (la plupart des ordinateurs portables), haute sinon.
+## graphique intégrée (la plupart des ordinateurs portables), minimale sans vraie carte graphique,
+## haute sinon. Si le jeu rame quand même, QualityWatch la baisse d'un cran (tant que le joueur ne
+## l'a pas choisie lui-même).
 ##
 ## Les réglages s'appliquent à la scène en cours ; Settings les réapplique quand une nouvelle
 ## scène arrive (l'écran-titre, puis le manoir).
 
-const LOW: int = 0
-const MEDIUM: int = 1
-const HIGH: int = 2
+const MINIMAL: int = 0
+const LOW: int = 1
+const MEDIUM: int = 2
+const HIGH: int = 3
 
 ## Les réglages de chaque niveau.
 ## scale : résolution du rendu 3D ; fsr : agrandissement net (AMD FSR 1) ; msaa : anticrénelage ;
-## ssao : occlusion ambiante ; glow : halo des lumières ; shadow_* : ombres de la lune et du soleil ;
-## omni_shadows : ombres des lampes ; detail_range : distance (m) où les petits objets disparaissent ;
+## ssao : occlusion ambiante ; glow : halo des lumières ; shadow_* : ombres de la lune et du soleil
+## (shadow_splits 1, 2 ou 4 : nombre de tranches, chacune redessine les objets) ;
+## sun_indoors : la lune et le soleil entrent par les fenêtres. Sinon, ils n'éclairent que dehors, et
+## leur ombre (qui redessine tout le manoir) n'est pas calculée quand la caméra est à l'intérieur ;
+## omni_shadows : ombres des lampes ; small_shadows : les petits objets (chaises, livres, tasses)
+## font une ombre ; detail_range : distance (m) où les petits objets disparaissent ;
 ## light_range : distance où les lampes s'éteignent doucement ; lod : finesse des modèles au loin
 ## (en pixels d'écart toléré, plus c'est grand plus ils se simplifient tôt).
 const LEVELS: Array[Dictionary] = [
+	{"scale": 0.5, "fsr": true, "msaa": Viewport.MSAA_DISABLED, "ssao": false, "glow": false,
+		"shadow_distance": 16.0, "shadow_splits": 1, "shadow_size": 1024, "soft_shadows": false,
+		"sun_indoors": false, "omni_shadows": false, "small_shadows": false,
+		"detail_range": 14.0, "light_range": 16.0, "lod": 6.0},
 	{"scale": 0.6, "fsr": true, "msaa": Viewport.MSAA_DISABLED, "ssao": false, "glow": false,
 		"shadow_distance": 22.0, "shadow_splits": 2, "shadow_size": 2048, "soft_shadows": false,
-		"omni_shadows": false, "detail_range": 20.0, "light_range": 20.0, "lod": 4.0},
+		"sun_indoors": false, "omni_shadows": false, "small_shadows": false,
+		"detail_range": 20.0, "light_range": 20.0, "lod": 4.0},
 	{"scale": 0.8, "fsr": true, "msaa": Viewport.MSAA_DISABLED, "ssao": false, "glow": true,
 		"shadow_distance": 40.0, "shadow_splits": 2, "shadow_size": 4096, "soft_shadows": true,
-		"omni_shadows": true, "detail_range": 32.0, "light_range": 30.0, "lod": 2.0},
+		"sun_indoors": true, "omni_shadows": true, "small_shadows": false,
+		"detail_range": 32.0, "light_range": 30.0, "lod": 2.0},
 	{"scale": 1.0, "fsr": false, "msaa": Viewport.MSAA_2X, "ssao": true, "glow": true,
 		"shadow_distance": 70.0, "shadow_splits": 4, "shadow_size": 4096, "soft_shadows": true,
-		"omni_shadows": true, "detail_range": 50.0, "light_range": 45.0, "lod": 1.0},
+		"sun_indoors": true, "omni_shadows": true, "small_shadows": true,
+		"detail_range": 50.0, "light_range": 45.0, "lod": 1.0},
 ]
 
 ## Un objet est « petit » (il disparaît au loin) si son plus grand côté est sous cette taille (m).
@@ -42,8 +56,13 @@ const LIGHT_FADE_LENGTH: float = 6.0
 const RANGE_MARGIN: float = 2.0
 ## Le nom des nœuds qui rangent les meubles et objets du manoir (ManorBuilder).
 const PROPS_NODE: StringName = &"Props"
-## La mémoire de l'ombre d'origine d'une lampe (avant qu'une qualité basse ne l'enlève).
+## La mémoire de l'ombre d'origine d'une lampe ou d'un objet (avant qu'une qualité basse ne l'enlève).
 const SHADOW_META: StringName = &"quality_had_shadow"
+## Paramètre global des shaders : 1 si la lune et le soleil éclairent l'intérieur des pièces.
+const SUN_INDOORS_PARAMETER: StringName = &"toon_sun_indoors"
+
+## Les réglages du niveau appliqué en dernier (lus par IndoorSunGate).
+static var current: Dictionary = LEVELS[HIGH]
 
 
 ## La qualité conseillée pour cette machine.
@@ -51,14 +70,22 @@ static func default_level() -> int:
 	if DisplayServer.get_name() == "headless":
 		return HIGH
 	var adapter := RenderingServer.get_video_adapter_type()
-	if adapter == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU or adapter == RenderingDevice.DEVICE_TYPE_CPU:
+	if adapter == RenderingDevice.DEVICE_TYPE_CPU:
+		return MINIMAL
+	if adapter == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU or is_compatibility():
 		return LOW
 	return HIGH
 
 
-## Les réglages d'un niveau (borné entre basse et haute).
+## Vrai si le jeu tourne avec le rendu de compatibilité (OpenGL) : un PC sans Vulkan, ou le
+## mode choisi dans les options. FSR et l'occlusion ambiante n'y existent pas.
+static func is_compatibility() -> bool:
+	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+
+## Les réglages d'un niveau (borné entre minimale et haute).
 static func get_level(level: int) -> Dictionary:
-	return LEVELS[clampi(level, LOW, HIGH)]
+	return LEVELS[clampi(level, MINIMAL, HIGH)]
 
 
 ## Applique un niveau à la fenêtre et à la scène en cours.
@@ -66,16 +93,19 @@ static func apply(tree: SceneTree, level: int) -> void:
 	if tree == null or tree.root == null:
 		return
 	var settings := get_level(level)
+	current = settings
 	var root := tree.root
 	var scale := float(settings["scale"])
 	root.scaling_3d_scale = scale
-	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if bool(settings["fsr"]) and scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	var fsr := bool(settings["fsr"]) and scale < 0.99 and not is_compatibility()
+	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if fsr else Viewport.SCALING_3D_MODE_BILINEAR
 	root.msaa_3d = settings["msaa"]
 	root.mesh_lod_threshold = float(settings["lod"])
 	RenderingServer.directional_shadow_atlas_set_size(int(settings["shadow_size"]), true)
 	var filter := RenderingServer.SHADOW_QUALITY_SOFT_LOW if bool(settings["soft_shadows"]) else RenderingServer.SHADOW_QUALITY_HARD
 	RenderingServer.directional_soft_shadow_filter_set_quality(filter)
 	RenderingServer.positional_soft_shadow_filter_set_quality(filter)
+	RenderingServer.global_shader_parameter_set(SUN_INDOORS_PARAMETER, 1.0 if bool(settings["sun_indoors"]) else 0.0)
 	if tree.current_scene != null:
 		apply_to_scene(tree.current_scene, settings)
 
@@ -90,11 +120,14 @@ static func apply_to_scene(scene: Node, settings: Dictionary) -> void:
 	for node: Node in scene.find_children("*", "Light3D", true, false):
 		_apply_light(node as Light3D, settings)
 	var detail_range := float(settings["detail_range"])
+	var small_shadows := bool(settings["small_shadows"])
 	for props: Node in scene.find_children(String(PROPS_NODE), "Node3D", true, false):
 		for node: Node in props.find_children("*", "GeometryInstance3D", true, false):
 			var geometry := node as GeometryInstance3D
-			geometry.visibility_range_end = detail_range if is_small(geometry) else 0.0
+			var small := is_small(geometry)
+			geometry.visibility_range_end = detail_range if small else 0.0
 			geometry.visibility_range_end_margin = RANGE_MARGIN
+			_apply_shadow(geometry, small_shadows or not small)
 	for npc: Node in scene.get_tree().get_nodes_in_group(Npc.GROUP) if scene.is_inside_tree() else []:
 		for node: Node in npc.find_children("*", "GeometryInstance3D", true, false):
 			var geometry := node as GeometryInstance3D
@@ -110,14 +143,29 @@ static func is_small(geometry: GeometryInstance3D) -> bool:
 	return maxf(size.x, maxf(size.y, size.z)) < SMALL_SIZE
 
 
+## Donne ou retire son ombre à un objet (en gardant en mémoire s'il en avait une au départ).
+static func _apply_shadow(geometry: GeometryInstance3D, allowed: bool) -> void:
+	if not geometry.has_meta(SHADOW_META):
+		geometry.set_meta(SHADOW_META, geometry.cast_shadow)
+	var original := int(geometry.get_meta(SHADOW_META)) as GeometryInstance3D.ShadowCastingSetting
+	geometry.cast_shadow = original if allowed else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 static func _apply_light(light: Light3D, settings: Dictionary) -> void:
+	if not light.has_meta(SHADOW_META):
+		light.set_meta(SHADOW_META, light.shadow_enabled)
 	if light is DirectionalLight3D:
 		var directional := light as DirectionalLight3D
 		directional.directional_shadow_max_distance = float(settings["shadow_distance"])
-		directional.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(settings["shadow_splits"]) >= 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		match int(settings["shadow_splits"]):
+			1:
+				directional.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			2:
+				directional.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			_:
+				directional.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		IndoorSunGate.attach(directional)
 		return
-	if not light.has_meta(SHADOW_META):
-		light.set_meta(SHADOW_META, light.shadow_enabled)
 	light.shadow_enabled = bool(light.get_meta(SHADOW_META)) and bool(settings["omni_shadows"])
 	var fade_begin := float(settings["light_range"])
 	light.distance_fade_enabled = true

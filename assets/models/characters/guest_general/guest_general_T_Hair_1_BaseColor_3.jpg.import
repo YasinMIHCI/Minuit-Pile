@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bv28g4h7ys3hn"
-path="res://.godot/imported/guest_general_T_Hair_1_BaseColor_3.jpg-12a5ff7051cadb4a061bf997800f8dd4.ctex"
+path.s3tc="res://.godot/imported/guest_general_T_Hair_1_BaseColor_3.jpg-12a5ff7051cadb4a061bf997800f8dd4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "09f9b01af26539f9a0c86eb5cf5a15e0"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/guest_general/guest_general_T_Hair_1_BaseColor_3.jpg"
-dest_files=["res://.godot/imported/guest_general_T_Hair_1_BaseColor_3.jpg-12a5ff7051cadb4a061bf997800f8dd4.ctex"]
+dest_files=["res://.godot/imported/guest_general_T_Hair_1_BaseColor_3.jpg-12a5ff7051cadb4a061bf997800f8dd4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

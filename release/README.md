@@ -2,14 +2,16 @@
 
 | Version | Date | Système | Fichier |
 |---|---|---|---|
-| 0.9.0 (manette, succès, finitions avant Steam) | 17 décembre 2026 | Windows 64 bits | [MinuitPile_windows_0.9.0.zip](MinuitPile_windows_0.9.0.zip) (88 Mo) |
+| 0.9.1 (jouable sur les petits PC : 4 niveaux de qualité, qualité automatique, mode compatibilité OpenGL) | 17 décembre 2026 | Windows 64 bits | [MinuitPile_windows_0.9.1.zip](MinuitPile_windows_0.9.1.zip) (79 Mo) |
 
 Le jeu se joue en entier, de 9h00 à minuit et quart, avec ses 9 fins, au clavier et à la souris
 ou à la manette. C'est la version de test avant la sortie : le décor du manoir sera encore
 enrichi. (Les versions précédentes restent dans l'historique Git.)
 
-**Si le jeu rame** : Options → « Qualité de l'image » (0 basse, 1 moyenne, 2 haute). Au premier
-lancement, la qualité est choisie selon la carte graphique (basse sur une puce intégrée).
+**Si le jeu rame** : la qualité de l'image se règle toute seule (selon la carte graphique, puis
+elle baisse d'un cran si le jeu rame). Options → « Qualité de l'image » (0 minimale, 1 basse,
+2 moyenne, 3 haute) pour la choisir soi-même. Sur un vieux PC : Options → « Mode compatibilité
+OpenGL », puis relancer le jeu (sans Vulkan, le jeu y passe tout seul).
 
 ## Jouer
 1. Télécharger l'archive (bouton « Download raw file » sur la page du fichier).

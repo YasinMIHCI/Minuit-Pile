@@ -120,11 +120,14 @@ Classement probable : PEGI 12 / ESRB Teen.
 | Système | Windows 10 64 bits | Windows 10 / 11 64 bits |
 | Processeur | 4 cœurs à 2,5 GHz (Intel Core i5 de 8e génération, Ryzen 5 2500U) | 6 cœurs (Core i5 de 10e génération, Ryzen 5 3600) |
 | Mémoire | 8 Go | 16 Go |
-| Carte graphique | Compatible Vulkan 1.2 : puce intégrée Intel Iris Xe ou Radeon Vega 8 (qualité basse, choisie toute seule) | GeForce GTX 1060 6 Go / Radeon RX 580 |
+| Carte graphique | Compatible OpenGL 3.3 (mode compatibilité) ou Vulkan : puce intégrée Intel HD Graphics 620 ou Radeon Vega 3, 1 Go de mémoire vidéo (qualité minimale, choisie toute seule) | GeForce GTX 1060 6 Go / Radeon RX 580 |
 | Stockage | 1 Go | 1 Go |
 
-Le jeu choisit la qualité basse tout seul sur une puce graphique intégrée ; le joueur peut la
-changer dans les options.
+Le jeu choisit la qualité basse tout seul sur une puce graphique intégrée, puis la baisse d'un
+cran tout seul s'il rame ; le joueur peut la changer dans les options. Sans Vulkan, il passe en
+mode compatibilité (OpenGL). Mesures sur le PC de développement (17 décembre 2026) : 250 Mo de
+mémoire vidéo en qualité minimale, 455 Mo en haute. **Le minimum est une estimation** : à vérifier
+sur une vraie petite machine pendant les playtests (8.8).
 
 ## Prix et date
 À choisir. Repères pour un jeu narratif de 4 à 8 heures : entre 9,99 € et 14,99 €. La page doit

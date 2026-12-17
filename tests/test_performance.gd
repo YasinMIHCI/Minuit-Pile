@@ -13,14 +13,14 @@ func after_each() -> void:
 
 
 func test_quality_levels_go_from_light_to_heavy() -> void:
-	assert_eq(GraphicsQuality.LEVELS.size(), 3, "basse, moyenne, haute")
-	for level: int in range(GraphicsQuality.LOW, GraphicsQuality.HIGH):
+	assert_eq(GraphicsQuality.LEVELS.size(), 4, "minimale, basse, moyenne, haute")
+	for level: int in range(GraphicsQuality.MINIMAL, GraphicsQuality.HIGH):
 		var lighter := GraphicsQuality.get_level(level)
 		var heavier := GraphicsQuality.get_level(level + 1)
 		assert_lt(float(lighter["scale"]), float(heavier["scale"]), "la résolution monte")
 		assert_lt(float(lighter["detail_range"]), float(heavier["detail_range"]), "on voit les objets plus loin")
 		assert_lt(float(lighter["shadow_distance"]), float(heavier["shadow_distance"]), "les ombres portent plus loin")
-	assert_eq(GraphicsQuality.get_level(-3), GraphicsQuality.get_level(GraphicsQuality.LOW), "borné en bas")
+	assert_eq(GraphicsQuality.get_level(-3), GraphicsQuality.get_level(GraphicsQuality.MINIMAL), "borné en bas")
 	assert_eq(GraphicsQuality.get_level(9), GraphicsQuality.get_level(GraphicsQuality.HIGH), "borné en haut")
 	assert_eq(GraphicsQuality.default_level(), GraphicsQuality.HIGH, "sans écran (tests), qualité haute")
 
@@ -31,7 +31,7 @@ func test_an_old_save_does_not_force_the_quality() -> void:
 	assert_eq(Settings.quality, GraphicsQuality.default_level(), "une ancienne sauvegarde : qualité selon la carte graphique")
 	assert_false(Settings.quality_chosen)
 	Settings.from_dict({"quality": 0, "quality_chosen": true})
-	assert_eq(Settings.quality, GraphicsQuality.LOW, "choisie dans les options : on la garde")
+	assert_eq(Settings.quality, GraphicsQuality.LOW, "choisie dans les options (ancienne sauvegarde, 0 = basse) : on la garde")
 	assert_true(Settings.to_dict()["quality_chosen"], "et on s'en souvient")
 	Settings.from_dict(saved)
 

@@ -20,13 +20,15 @@ const SLIDERS: Array = [
 	["OPTIONS_TIME_SPEED", "real_seconds_per_game_hour", 60.0, 360.0, 30.0],
 	["OPTIONS_TEXT_SCALE", "text_scale", 0.75, 1.5, 0.05],
 	["OPTIONS_TEXT_SPEED", "text_speed", 0.5, 4.0, 0.25],
-	["OPTIONS_QUALITY", "quality", 0.0, 2.0, 1.0],
+	["OPTIONS_QUALITY", "quality", 0.0, 3.0, 1.0],
 	["OPTIONS_BRIGHTNESS", "brightness", 0.6, 1.5, 0.05],
 ]
 ## Les cases à cocher : [clé de traduction, réglage].
 const TOGGLES: Array = [
 	["OPTIONS_FULLSCREEN", "fullscreen"],
 	["OPTIONS_VSYNC", "vsync"],
+	["OPTIONS_AUTO_QUALITY", "auto_quality"],
+	["OPTIONS_COMPATIBILITY", "compatibility_mode"],
 	["OPTIONS_PAUSE_ON_FOCUS_LOSS", "pause_on_focus_loss"],
 	["OPTIONS_SHOW_HINTS", "show_hints"],
 	["OPTIONS_INVERT_MOUSE", "invert_mouse_y"],
@@ -212,6 +214,9 @@ func _set_setting(setting: String, value: Variant) -> void:
 	if setting == "quality":
 		Settings.quality_chosen = true
 	Settings.apply()
+	# La qualité et la qualité automatique dépendent l'une de l'autre.
+	if setting == "quality" or setting == "auto_quality":
+		refresh()
 
 
 func _next_window_size() -> void:

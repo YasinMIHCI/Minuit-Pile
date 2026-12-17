@@ -1,4 +1,4 @@
-﻿MINUIT PILE - version 0.9.0 (Windows 64 bits)
+﻿MINUIT PILE - version 0.9.1 (Windows 64 bits)
 =============================================
 
 Jeu d'enquête à la première personne avec boucle temporelle, dans un manoir des années 30.
@@ -20,10 +20,15 @@ Le jeu n'est pas signé (un certificat de signature coûte cher), Windows peut d
   godotengine.org), en ligne de commande, depuis le dossier du jeu :
       Godot_v4.7.2-stable_win64.exe --main-pack MinuitPile.pck
 
-SI LE JEU RAME (ordinateur portable)
-Le jeu choisit tout seul la qualité de l'image selon la carte graphique : basse sur les
-ordinateurs à puce graphique intégrée, haute sinon. On peut la changer dans Options,
-« Qualité de l'image » : 0 basse, 1 moyenne, 2 haute (le choix est alors gardé).
+SI LE JEU RAME (ordinateur portable, vieux PC)
+Le jeu choisit tout seul la qualité de l'image selon la carte graphique (basse sur une puce
+graphique intégrée), et la baisse d'un cran tout seul s'il rame. Dans Options, « Qualité de
+l'image » : 0 minimale, 1 basse, 2 moyenne, 3 haute (le choix est alors gardé ; « Qualité
+automatique » rend la main au jeu).
+Toujours trop lent, ou le jeu s'arrête au lancement : cocher « Mode compatibilité OpenGL »
+dans les Options, puis relancer le jeu. Il est plus léger pour les vieux PC. Sans Vulkan, le
+jeu passe tout seul dans ce mode ; s'il s'arrête pendant son démarrage, il y passe aussi au
+lancement suivant.
 Sur un portable, brancher le chargeur et mettre Windows en mode « Performances optimales »
 (Paramètres > Système > Alimentation) aide beaucoup.
 

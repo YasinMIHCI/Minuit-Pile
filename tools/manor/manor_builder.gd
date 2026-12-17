@@ -95,7 +95,7 @@ func build(plan: Dictionary) -> Node3D:
 	_build_trims()
 	_build_occluders()
 	_merge_static_meshes(_root)
-	_build_ambient_probes()
+	_build_ambient_zones()
 	for zone: Dictionary in _list("private_zones"):
 		_build_private_zone(zone)
 	_set_owners(_root)
@@ -1409,34 +1409,26 @@ func add_model(parent: Node3D, base_name: String, model_id: String, at: Vector3,
 	return instance
 
 
-## Une sonde par pièce : elle donne à l'intérieur une lumière d'ambiance chaude (les coins
-## sans lampe restent lisibles), alors que dehors la nuit reste bleue.
-func _build_ambient_probes() -> void:
+## Une zone d'ambiance par pièce (AmbientZone) : elle donne à l'intérieur une lumière d'ambiance
+## chaude (les coins sans lampe restent lisibles), alors que dehors la nuit reste bleue.
+## (Avant : une sonde de reflet par pièce, environ 500 Mo de mémoire vidéo pour les 37.)
+func _build_ambient_zones() -> void:
 	for room: Dictionary in _rooms:
 		if not bool(room.get("probe", true)):
 			continue
 		var floor_y := float(room.get("floor", 0.0))
 		var height := float(room.get("height", 4.5))
 		for rect: Rect2 in rects_of(room):
-			var probe := ReflectionProbe.new()
-			# La sonde déborde de 5 cm de la pièce : ses murs, son sol et son plafond sont bien dedans,
+			var zone := AmbientZone.new()
+			# La zone déborde de 5 cm de la pièce : ses murs, son sol et son plafond sont bien dedans,
 			# mais pas la face extérieure des murs (dehors, la nuit reste bleue).
-			probe.position = Vector3(rect.get_center().x, floor_y + height * 0.5 + 0.025, rect.get_center().y)
-			probe.size = Vector3(rect.size.x + 0.1, height + 0.25, rect.size.y + 0.1)
-			probe.interior = true
-			probe.update_mode = ReflectionProbe.UPDATE_ONCE
-			probe.intensity = 0.0
-			probe.blend_distance = 0.1
-			probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
-			probe.ambient_color = Color(room.get("ambient", Color(0.62, 0.5, 0.38)))
-			probe.ambient_color_energy = float(room.get("ambient_energy", 0.4))
-			# Seule sa couleur d'ambiance sert (reflets à 0) : elle ne photographie rien, sinon
-			# chaque sonde redessinerait tout le manoir six fois au chargement.
-			probe.cull_mask = 0
-			probe.mesh_lod_threshold = 64.0
+			zone.position = Vector3(rect.get_center().x, floor_y + height * 0.5 + 0.025, rect.get_center().y)
+			zone.size = Vector3(rect.size.x + 0.1, height + 0.25, rect.size.y + 0.1)
+			zone.color = Color(room.get("ambient", Color(0.62, 0.5, 0.38)))
+			zone.energy = float(room.get("ambient_energy", 0.4))
 			var parent := _group(String(room["id"]))
-			probe.name = _unique_name(parent, "AmbientProbe")
-			parent.add_child(probe)
+			zone.name = _unique_name(parent, "AmbientZone")
+			parent.add_child(zone)
 
 
 func _build_private_zone(data: Dictionary) -> void:

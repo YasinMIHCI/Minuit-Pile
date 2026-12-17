@@ -121,6 +121,9 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	_build_visual()
+	# Le murmure de sa voix est calculé maintenant (pendant le chargement) plutôt qu'à sa première
+	# réplique, où il ferait un petit arrêt de l'image.
+	VoiceSynth.create_babble(character.voice_pitch)
 	planner = NpcPlanner.new(character, WorldState.flags, _resolve_spot, _find_path)
 	Clock.time_jumped.connect(_on_time_jumped)
 	NavigationServer3D.map_changed.connect(_on_map_changed)

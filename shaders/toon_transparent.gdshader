@@ -9,7 +9,12 @@ void fragment() {
 	vec4 color = toon_albedo(UV);
 	ALBEDO = color.rgb;
 	ALPHA = color.a;
-	EMISSION = emission * emission_energy;
+	// L'ambiance de la pièce remplace celle du ciel : AO éteint celle du moteur, l'émission
+	// ajoute celle de la pièce (voir toon_room_ambient).
+	vec4 room = toon_room_ambient();
+	EMISSION = emission * emission_energy + color.rgb * room.rgb;
+	AO = 1.0 - room.a;
+	room_inside = room.a;
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;

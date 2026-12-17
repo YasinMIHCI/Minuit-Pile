@@ -59,12 +59,31 @@ var warning_seen: bool = false
 var pause_on_focus_loss: bool = true
 ## Vitesse d'écriture des dialogues (1 = normale, 4 = presque instantané).
 var text_speed: float = 1.0
-## Qualité de l'image : 0 basse, 1 moyenne, 2 haute (GraphicsQuality). Au premier lancement,
-## elle dépend de la carte graphique (basse sur un portable à puce intégrée).
+## Qualité de l'image : 0 minimale, 1 basse, 2 moyenne, 3 haute (GraphicsQuality). Au premier
+## lancement, elle dépend de la carte graphique (basse sur un portable à puce intégrée).
 var quality: int = GraphicsQuality.HIGH
 ## Vrai quand le joueur a choisi la qualité lui-même (Options). Sinon, elle est choisie à chaque
 ## lancement selon la carte graphique (une ancienne sauvegarde ne l'impose pas).
 var quality_chosen: bool = false
+## La qualité la plus haute permise en mode automatique : QualityWatch la baisse quand le jeu rame
+## (et elle reste baissée aux lancements suivants).
+var quality_cap: int = GraphicsQuality.HIGH
+## Qualité automatique (Options) : l'inverse de « choisie par le joueur ». La rallumer remet la
+## qualité conseillée pour cette machine.
+var auto_quality: bool:
+	get:
+		return not quality_chosen
+	set(value):
+		quality_chosen = not value
+		if value:
+			quality = recommended_quality()
+## Mode compatibilité (OpenGL, pour les vieux PC). Il n'est pas dans la sauvegarde : Godot doit le
+## lire avant de démarrer, il est rangé à part (RendererChoice). Prend effet au prochain lancement.
+var compatibility_mode: bool:
+	get:
+		return RendererChoice.is_compatibility_chosen()
+	set(value):
+		RendererChoice.choose_compatibility(value)
 ## Touches modifiées : action -> code physique de la touche (le reste garde les touches d'origine).
 var key_bindings: Dictionary[String, int] = {}
 
@@ -88,13 +107,25 @@ var _applied_window_size: Vector2i = Vector2i.ZERO
 
 
 func _ready() -> void:
+	# Le lancement précédent a planté en démarrant : on repart en mode compatibilité.
+	if RendererChoice.guard_enabled() and RendererChoice.check_boot(RendererChoice.is_running_compatibility()):
+		RendererChoice.relaunch(get_tree())
+		return
 	# Alt+Entrée et F11 marchent aussi dans les menus (jeu en pause).
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	quality = GraphicsQuality.default_level()
+	quality = recommended_quality()
 	locale = default_locale()
 	# Une nouvelle scène (l'écran-titre, le manoir) reçoit les réglages de qualité.
 	get_tree().node_added.connect(_on_node_added)
+	# La qualité automatique : baisse d'un cran si le jeu rame.
+	add_child(QualityWatch.new())
 	apply()
+
+
+## On quitte proprement : le démarrage n'a pas planté.
+func _exit_tree() -> void:
+	if RendererChoice.guard_enabled():
+		RendererChoice.boot_succeeded()
 
 
 ## Alt+Entrée ou F11 : plein écran ou fenêtre, partout dans le jeu.
@@ -106,6 +137,12 @@ func _input(event: InputEvent) -> void:
 		fullscreen = not fullscreen
 		apply()
 		get_viewport().set_input_as_handled()
+
+
+## La qualité du mode automatique : celle conseillée pour la carte graphique, sans dépasser le
+## plafond posé par QualityWatch.
+func recommended_quality() -> int:
+	return mini(GraphicsQuality.default_level(), quality_cap)
 
 
 ## La langue au premier lancement (avant toute sauvegarde) : celle de Windows si le jeu la
@@ -239,6 +276,9 @@ func to_dict() -> Dictionary:
 		"text_speed": text_speed,
 		"quality": quality,
 		"quality_chosen": quality_chosen,
+		"quality_cap": quality_cap,
+		# Depuis la qualité « minimale », il y a 4 niveaux (avant : 0 basse, 1 moyenne, 2 haute).
+		"quality_levels": GraphicsQuality.LEVELS.size(),
 		"key_bindings": key_bindings.duplicate(),
 	}
 
@@ -285,10 +325,15 @@ func from_dict(data: Dictionary) -> void:
 	voice_direction = _read_bool(data, "voice_direction", voice_direction)
 	text_speed = _read_float(data, "text_speed", text_speed, 0.5, 4.0)
 	quality_chosen = _read_bool(data, "quality_chosen", false)
+	quality_cap = int(_read_float(data, "quality_cap", GraphicsQuality.HIGH, GraphicsQuality.MINIMAL, GraphicsQuality.HIGH))
 	if quality_chosen:
-		quality = int(_read_float(data, "quality", quality, 0.0, 2.0))
+		var saved := int(_read_float(data, "quality", quality, GraphicsQuality.MINIMAL, GraphicsQuality.HIGH))
+		# Une sauvegarde d'avant la qualité minimale : ses niveaux sont décalés d'un cran.
+		if not data.has("quality_levels"):
+			saved = mini(saved + 1, GraphicsQuality.HIGH)
+		quality = saved
 	else:
-		quality = GraphicsQuality.default_level()
+		quality = recommended_quality()
 	var bindings: Variant = data.get("key_bindings", null)
 	if bindings is Dictionary:
 		key_bindings.clear()

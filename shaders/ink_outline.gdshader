@@ -3,11 +3,16 @@
 // - sur les silhouettes (le pixel est nettement plus proche que ses voisins) ;
 // - sur les arêtes (la normale change brusquement).
 // En option, des hachures dans les zones sombres pour un effet « imprimé ».
+// Avec le rendu de secours OpenGL (PC sans Vulkan), les normales sont recalculées à partir de
+// la profondeur.
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled, depth_draw_never, depth_test_disabled, cull_disabled;
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+// Les normales de la scène n'existent qu'avec le rendu Forward+ (Vulkan, Direct3D 12).
 uniform sampler2D normal_texture : hint_normal_roughness_texture, filter_nearest, repeat_disable;
+#endif
 uniform sampler2D screen_texture : hint_screen_texture, filter_nearest, repeat_disable;
 
 /** Couleur de l'encre. */
@@ -38,15 +43,38 @@ void vertex() {
 }
 
 
-float view_depth(vec2 uv, mat4 inv_projection) {
+// La position d'un pixel dans l'espace de la caméra, d'après la profondeur.
+vec3 view_position(vec2 uv, mat4 inv_projection) {
 	float depth = texture(depth_texture, uv).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// OpenGL range la profondeur entre -1 et 1 (Vulkan entre 0 et 1).
+	depth = depth * 2.0 - 1.0;
+#endif
 	vec4 view = inv_projection * vec4(uv * 2.0 - 1.0, depth, 1.0);
-	return -view.z / view.w;
+	return view.xyz / view.w;
 }
 
 
-vec3 view_normal(vec2 uv) {
+float view_depth(vec2 uv, mat4 inv_projection) {
+	return -view_position(uv, inv_projection).z;
+}
+
+
+// La normale d'un pixel : lue dans l'image des normales (Forward+), sinon déduite de la pente
+// de la profondeur autour de lui.
+vec3 view_normal(vec2 uv, vec2 step_uv, mat4 inv_projection) {
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 	return normalize(texture(normal_texture, uv).xyz * 2.0 - 1.0);
+#else
+	// Au bord de l'image, on regarde du côté qui existe (sinon un faux trait longe le bord).
+	vec2 dx = vec2(uv.x + step_uv.x > 1.0 ? -step_uv.x : step_uv.x, 0.0);
+	vec2 dy = vec2(0.0, uv.y + step_uv.y > 1.0 ? -step_uv.y : step_uv.y);
+	vec3 center = view_position(uv, inv_projection);
+	vec3 right = view_position(uv + dx, inv_projection);
+	vec3 down = view_position(uv + dy, inv_projection);
+	vec3 normal = cross(right - center, down - center) * sign(dx.x) * sign(dy.y);
+	return length(normal) > 0.0 ? normalize(-normal) : vec3(0.0, 0.0, 1.0);
+#endif
 }
 
 
@@ -67,9 +95,10 @@ void fragment() {
 	float silhouette = smoothstep(limit * 0.6, limit, bulge);
 
 	// Arêtes : la normale change d'un pixel à l'autre (vers la droite et vers le bas).
-	vec3 normal_center = view_normal(uv);
-	float bend = max(1.0 - dot(normal_center, view_normal(uv + vec2(step_uv.x, 0.0))),
-		1.0 - dot(normal_center, view_normal(uv + vec2(0.0, step_uv.y))));
+	mat4 inv_projection = INV_PROJECTION_MATRIX;
+	vec3 normal_center = view_normal(uv, step_uv, inv_projection);
+	float bend = max(1.0 - dot(normal_center, view_normal(uv + vec2(step_uv.x, 0.0), step_uv, inv_projection)),
+		1.0 - dot(normal_center, view_normal(uv + vec2(0.0, step_uv.y), step_uv, inv_projection)));
 	float crease = smoothstep(normal_threshold * 0.7, normal_threshold, bend);
 
 	float fade = 1.0 - smoothstep(fade_start, fade_end, center);

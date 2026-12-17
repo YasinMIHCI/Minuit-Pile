@@ -55,27 +55,30 @@ handle_input_locally = false
 msaa_3d = 2
 size = Vector2i(1920, 1080)
 
-[node name="ExamineCamera" type="Camera3D" parent="ViewportContainer/SubViewport"]
+[node name="Stage" type="Node3D" parent="ViewportContainer/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1000, 0)
+
+[node name="ExamineCamera" type="Camera3D" parent="ViewportContainer/SubViewport/Stage"]
 unique_name_in_owner = true
 position = Vector3(0, 0, 2.2)
 environment = SubResource("Environment_examine")
 current = true
 fov = 35.0
 
-[node name="InkOutline" type="MeshInstance3D" parent="ViewportContainer/SubViewport/ExamineCamera"]
+[node name="InkOutline" type="MeshInstance3D" parent="ViewportContainer/SubViewport/Stage/ExamineCamera"]
 script = ExtResource("9_ink")
 
-[node name="KeyLight" type="DirectionalLight3D" parent="ViewportContainer/SubViewport"]
+[node name="KeyLight" type="DirectionalLight3D" parent="ViewportContainer/SubViewport/Stage"]
 rotation_degrees = Vector3(-40, 30, 0)
 light_energy = 1.3
 
-[node name="FillLight" type="OmniLight3D" parent="ViewportContainer/SubViewport"]
+[node name="FillLight" type="OmniLight3D" parent="ViewportContainer/SubViewport/Stage"]
 position = Vector3(-1.5, 0.6, 1.6)
 light_color = Color(0.8, 0.85, 1, 1)
 light_energy = 0.8
 omni_range = 6.0
 
-[node name="Pivot" type="Node3D" parent="ViewportContainer/SubViewport"]
+[node name="Pivot" type="Node3D" parent="ViewportContainer/SubViewport/Stage"]
 unique_name_in_owner = true
 
 [node name="Title" type="Label" parent="."]

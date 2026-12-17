@@ -43,6 +43,8 @@ const COMMAND_HELP: Dictionary[String, String] = {
 	"style": "DBG_HELP_STYLE",
 	"state": "DBG_HELP_STATE",
 	"perf": "DBG_HELP_PERF",
+	"bench": "DBG_HELP_BENCH",
+	"vram": "DBG_HELP_VRAM",
 	"quality": "DBG_HELP_QUALITY",
 	"hint": "DBG_HELP_HINT",
 	"hud": "DBG_HELP_HUD",
@@ -216,6 +218,8 @@ func _register_commands() -> void:
 		"style": _cmd_style,
 		"state": _cmd_state,
 		"perf": _cmd_perf,
+		"bench": _cmd_bench,
+		"vram": _cmd_vram,
 		"quality": _cmd_quality,
 		"hint": _cmd_hint,
 		"hud": _cmd_hud,
@@ -614,12 +618,13 @@ func _cmd_lang(args: PackedStringArray) -> void:
 	log_line(tr("DBG_LANG_SET") % Settings.locale)
 
 
-## « quality 0 », « quality 1 » ou « quality 2 » : basse, moyenne, haute (comme dans les options).
+## « quality 0 » à « quality 3 » : minimale, basse, moyenne, haute (comme dans les options).
 func _cmd_quality(args: PackedStringArray) -> void:
-	if args.is_empty() or not args[0].is_valid_int() or not range(GraphicsQuality.LOW, GraphicsQuality.HIGH + 1).has(args[0].to_int()):
-		log_line(tr("DBG_BAD_ARGS") % "quality <0|1|2>")
+	if args.is_empty() or not args[0].is_valid_int() or not range(GraphicsQuality.MINIMAL, GraphicsQuality.HIGH + 1).has(args[0].to_int()):
+		log_line(tr("DBG_BAD_ARGS") % "quality <0|1|2|3>")
 		return
 	Settings.quality = args[0].to_int()
+	Settings.quality_chosen = true
 	Settings.apply()
 	log_line(tr("DBG_QUALITY_SET") % Settings.quality)
 
@@ -675,37 +680,86 @@ func _cmd_state(_args: PackedStringArray) -> void:
 
 
 ## Mesure les performances pendant quelques secondes (2 par défaut) : images par seconde,
-## temps du processeur (scripts, physique) et de la carte graphique, objets dessinés.
+## temps du processeur (physique, scripts, rendu) et de la carte graphique, objets dessinés.
+## « perf 5 vsync » : mesure avec la synchronisation verticale du joueur (les à-coups qu'il verrait).
 func _cmd_perf(args: PackedStringArray) -> void:
 	var seconds := 2.0
 	if not args.is_empty() and args[0].is_valid_float():
 		seconds = clampf(args[0].to_float(), 0.5, 30.0)
-	var viewport_rid := get_viewport().get_viewport_rid()
-	RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
-	var totals := {"frames": 0, "process": 0.0, "physics": 0.0, "gpu": 0.0, "render_cpu": 0.0,
-		"draws": 0.0, "objects": 0.0, "primitives": 0.0, "worst": 0.0}
-	var start := Time.get_ticks_usec()
-	var last := start
-	while Time.get_ticks_usec() - start < int(seconds * 1000000.0):
-		await get_tree().process_frame
-		var now := Time.get_ticks_usec()
-		totals["worst"] = maxf(float(totals["worst"]), (now - last) / 1000.0)
-		last = now
-		totals["frames"] = int(totals["frames"]) + 1
-		totals["process"] = float(totals["process"]) + Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
-		totals["physics"] = float(totals["physics"]) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
-		totals["gpu"] = float(totals["gpu"]) + RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid)
-		totals["render_cpu"] = float(totals["render_cpu"]) + RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid)
-		totals["draws"] = float(totals["draws"]) + Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-		totals["objects"] = float(totals["objects"]) + Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
-		totals["primitives"] = float(totals["primitives"]) + Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
-	var frames := maxi(int(totals["frames"]), 1)
-	var elapsed := (Time.get_ticks_usec() - start) / 1000000.0
-	log_line(tr("DBG_PERF_FRAMES") % [frames / elapsed, float(totals["worst"])])
-	log_line(tr("DBG_PERF_CPU") % [float(totals["process"]) / frames, float(totals["physics"]) / frames, float(totals["render_cpu"]) / frames])
-	log_line(tr("DBG_PERF_GPU") % (float(totals["gpu"]) / frames))
-	log_line(tr("DBG_PERF_DRAWS") % [float(totals["draws"]) / frames, float(totals["objects"]) / frames, float(totals["primitives"]) / frames / 1000.0])
+	var result: Dictionary = await PerfProbe.new(get_tree()).run(seconds, args.has("vsync"))
+	log_line(tr("DBG_PERF_FRAMES") % [result["fps"], result["frame_ms"], result["p99_ms"], result["worst_ms"]])
+	log_line(tr("DBG_PERF_CPU") % [result["scripts_ms"], result["scripts_worst_ms"], result["physics_ms"], result["render_cpu_ms"]])
+	log_line(tr("DBG_PERF_GPU") % result["gpu_ms"])
+	log_line(tr("DBG_PERF_DRAWS") % [result["draw_calls"], result["objects"], float(result["primitives"]) / 1000.0])
 	log_line(tr("DBG_PERF_NODES") % [Performance.get_monitor(Performance.OBJECT_NODE_COUNT), get_tree().get_nodes_in_group(&"npcs").size()])
+	log_line(tr("DBG_PERF_PIPELINES") % [result["compile_draw"], result["compile_specialization"], result["compile_surface"] + result["compile_mesh"], result["compile_canvas"]])
+	log_line(tr("DBG_PERF_MEMORY") % [Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+
+
+## vram : ce qui occupe la mémoire de la carte graphique (images et tampons).
+func _cmd_vram(_args: PackedStringArray) -> void:
+	log_line(tr("DBG_VRAM_TOTAL") % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
+		Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
+
+
+## Les points de vue du banc d'essai : un spot, puis la direction du regard (degrés : cap, hauteur).
+const BENCH_VIEWS: Array[Array] = [
+	["hall.centre", 0.0, -5.0],
+	["salon.centre", 90.0, -5.0],
+	["salle_de_bal.piste", 0.0, -5.0],
+	["salle_a_manger.table_bout", -90.0, -10.0],
+	["cuisine.table", 90.0, -10.0],
+	["couloir_etage.milieu", 90.0, -5.0],
+	["cour.allee", 0.0, 2.0],
+	["jardin.fontaine", 180.0, 2.0],
+]
+
+
+## bench [secondes] [fichier.csv] : mesure les performances en plusieurs endroits du manoir
+## (2 secondes chacun par défaut) et écrit le résultat dans un fichier si on le demande.
+func _cmd_bench(args: PackedStringArray) -> void:
+	var seconds := 2.0
+	var csv_path := ""
+	for arg: String in args:
+		if arg.is_valid_float():
+			seconds = clampf(arg.to_float(), 0.5, 30.0)
+		else:
+			csv_path = arg
+	var player := _get_player()
+	if player == null:
+		log_line(tr("DBG_NO_PLAYER"))
+		return
+	var lines := PackedStringArray(["view,fps,frame_ms,p99_ms,worst_ms,scripts_ms,scripts_worst_ms,physics_ms,render_cpu_ms,gpu_ms,draw_calls,objects,primitives"])
+	var total_ms := 0.0
+	var worst_view := ""
+	var worst_ms := 0.0
+	for view: Array in BENCH_VIEWS:
+		var spot := Spot.find_in_tree(get_tree(), String(view[0]))
+		if spot == null:
+			continue
+		player.teleport_to(spot.global_transform)
+		player.set_look_degrees(float(view[1]), float(view[2]))
+		# Le temps que les personnages proches se mettent en place et que tout soit chargé.
+		await get_tree().create_timer(1.0, true, false, true).timeout
+		var result: Dictionary = await PerfProbe.new(get_tree()).run(seconds)
+		log_line(tr("DBG_BENCH_VIEW") % [String(view[0]), result["fps"], result["frame_ms"], result["scripts_ms"],
+			result["scripts_worst_ms"], result["physics_ms"], result["render_cpu_ms"], result["gpu_ms"], result["draw_calls"],
+			float(result["primitives"]) / 1000.0])
+		lines.append("%s,%.1f,%.3f,%.2f,%.2f,%.3f,%.2f,%.3f,%.3f,%.3f,%.0f,%.0f,%.0f" % [String(view[0]), result["fps"],
+			result["frame_ms"], result["p99_ms"], result["worst_ms"], result["scripts_ms"], result["scripts_worst_ms"],
+			result["physics_ms"], result["render_cpu_ms"], result["gpu_ms"], result["draw_calls"], result["objects"], result["primitives"]])
+		total_ms += float(result["frame_ms"])
+		if float(result["frame_ms"]) > worst_ms:
+			worst_ms = float(result["frame_ms"])
+			worst_view = String(view[0])
+	var average := total_ms / maxf(BENCH_VIEWS.size(), 1.0)
+	log_line(tr("DBG_BENCH_DONE") % [average, 1000.0 / maxf(average, 0.001), worst_view, worst_ms])
+	if not csv_path.is_empty():
+		var file := FileAccess.open(csv_path, FileAccess.WRITE)
+		if file != null:
+			file.store_string("\n".join(lines) + "\n")
+			log_line(tr("DBG_BENCH_SAVED") % csv_path)
 
 
 func _cmd_overlay(_args: PackedStringArray) -> void:

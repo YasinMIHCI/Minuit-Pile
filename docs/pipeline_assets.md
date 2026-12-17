@@ -80,6 +80,12 @@ On ne règle rien : le script `tools/import/asset_post_import.gd` est appliqué 
 - chaque matériau devient le cel-shading du jeu (`ToonMaterial`), avec la même couleur et la même texture ;
 - les objets projettent des ombres.
 
+**Textures : toujours compressées pour la carte graphique.** Une texture d'un modèle (pas de
+l'interface) doit être importée en « VRAM Compressed » : dans Godot, la sélectionner, onglet
+Import, *Compress → Mode : VRAM Compressed*, puis « Réimporter ». Sans ça, elle prend 4 à 6 fois
+plus de mémoire vidéo, et les petits PC n'en ont pas beaucoup (les textures des 30 personnages
+passaient de 225 à environ 40 Mo). Pour celles des personnages, le test `tests/test_low_end.gd` le vérifie.
+
 **Vérifier** : ouvrir le `.glb` dans Godot (double-clic) : il doit avoir les ombres en aplats. Les contours encrés n'apparaissent qu'en jeu (c'est un effet de la caméra du joueur).
 
 ---
