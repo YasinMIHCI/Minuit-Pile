@@ -4,5 +4,8 @@ extends GutHookScript
 
 func run() -> void:
 	var path := Save.save_path
-	if path.begins_with("user://test_") and FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	if not path.begins_with("user://test_"):
+		return
+	for file: String in [path, path + SaveManager.BACKUP_SUFFIX, path + SaveManager.TEMP_SUFFIX]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))

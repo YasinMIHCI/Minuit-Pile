@@ -10,7 +10,9 @@ Chaque étape est prévue pour **un prompt**, parfois deux. Pour lancer la suiva
 
 S'il faut trancher une question de design en chemin, Claude pose la question avant d'avancer.
 
-**La phase 7 est faite** (vrais personnages, vrai manoir et vraie musique compris, le 2026-12-14). Reste en suspens : les trames dans les ombres (7.13, à décider). Une première version jouable pour Windows est dans `release/` (15 décembre 2026). Le playtest 6.7 est toujours reporté (mode d'emploi dans `docs/tranche_verticale.md` §7) : c'est la prochaine chose à faire, avec le jalon F.
+**Phase 8 (le 2026-12-17) : 8.1 à 8.6 faites** (manette, options d'affichage, identité, solidité, succès Steam, finitions de sortie ; version 0.9.0 dans `release/`). Restent le décor dense (tes modèles), les playtests et le côté Steam.
+
+**La phase 7 est faite** (vrais personnages, vrai manoir et vraie musique compris, le 2026-12-14). Reste en suspens : les trames dans les ombres (7.13, à décider). Une première version jouable pour Windows est dans `release/` (15 décembre 2026), refaite le même jour après une grosse optimisation (qualité basse automatique sur les portables). Le playtest 6.7 est toujours reporté (mode d'emploi dans `docs/tranche_verticale.md` §7) : c'est la prochaine chose à faire, avec le jalon F.
 
 ---
 
@@ -128,6 +130,8 @@ Cette phase est longue : certaines étapes prendront plus d'un prompt (Claude le
 - [x] **7.12 Le vrai manoir** : murs, moulures, sols, portes et fenêtres Art déco, meubles, et un modèle pour chaque objet-indice. (fait le 2026-12-14 : motifs des sols et des papiers peints dans le shader, 60 modèles faits par `tools/blender/make_props.py` (meubles, voitures, luminaires, objets-indices), plinthes, cimaises, corniches, chambranles, fenêtres à petits bois et rideaux posés par le générateur du manoir ; rien n'a été téléchargé. Choix **à valider** : journal §9 de la conception)
 - [x] **7.13 La lumière de la journée** : le soleil de 9h à la nuit, une palette par moment (matin clair et froid, après-midi doré, nuit bleutée avec lampes chaudes), et peut-être des trames dans les ombres (à décider). (fait le 2026-12-13 : `systems/time/day_light.gd` ; sans trames dans les ombres, à décider)
 - [x] **7.14 Le son** : ambiance de chaque pièce, bruitages (pas, portes, verres), brouhaha de foule en 3D, la grande horloge, la radio. (fait le 2026-12-13 : ambiances calculées par le jeu, vent, oiseaux, grillons, murmure de foule, `systems/audio/` ; le 2026-12-15 : vrais bruitages téléchargés avec ton accord, `systems/audio/sfx.gd` : pas selon le sol, portes, serrures, objets ramassés, papiers, verres, couverts et casseroles)
+- [ ] **7.20 Le décor dense** (demande de l'utilisateur, 2026-12-15 : le manoir fait vide) : environ 77 objets de plus (radiateurs, appliques, plantes, bustes, pilastres, mobilier de toutes les chambres…), des tableaux et des tapis, et peut-être une coque extérieure. Images faites par Higgsfield, modèles 3D par Meshy, prompts et liste dans `docs/decor_ia.md` ; Claude nettoie, pose et crédite.
+  - *Vérifier* : chaque pièce a ses murs habillés (appliques, tableaux, radiateurs) et ses coins remplis ; l'étage est meublé ; `perf` reste correct en qualité basse.
 - [x] **7.15 La musique** jouée dans le monde : jazz et swing de l'orchestre, gramophone, radio (libres de droits). (fait le 2026-12-14 : 10 morceaux de Kevin MacLeod (CC BY 4.0, crédités) dans `assets/audio/music/`, joués par l'orchestre, le gramophone du salon, la TSF de l'office et la régie (`systems/audio/world_music.gd`) ; le son vient de l'instrument)
 
 ### Menus, confort, langues
@@ -139,6 +143,14 @@ Cette phase est longue : certaines étapes prendront plus d'un prompt (Claude le
 **Jalon G : le jeu complet est beau, réglable et traduit.** On passe à la finition.
 
 ## Phase 8 : Finition et sortie
-- Optimisation et tests avec plus de joueurs.
-- Export Windows.
-- Page Steam, avec la déclaration d'usage d'IA générative.
+(Découpée le 2026-12-17, à la demande de l'utilisateur : « continuer jusqu'à un jeu qui peut sortir sur Steam », puis « tout ce qu'il manque avant de sortir officiellement ».)
+- [x] **8.1 Jouer à la manette** (Xbox, PlayStation, Steam Deck) : boutons de chaque action, regard au stick droit (vitesse réglable), réponses des dialogues à la croix, carnet, examen d'un objet, cadenas, options ; les touches affichées suivent l'appareil utilisé ; vibration au coup de feu. (fait le 2026-12-17 : `autoload/gamepad.gd`)
+- [x] **8.2 Options d'affichage** : taille de la fenêtre, synchronisation verticale, limite d'images par seconde, luminosité ; Alt+Entrée et F11 pour le plein écran. (fait le 2026-12-17)
+- [x] **8.3 Identité** : icône Art déco (aussi dans le `.exe`), écran de démarrage, version 0.9.0 sur l'écran-titre, Crédits → Licences (Godot, ses bibliothèques, Dialogue Manager), `LICENCES.txt` à côté du jeu, dossier de sauvegarde à lui (`%APPDATA%\MinuitPile`, l'ancienne sauvegarde est reprise). (fait le 2026-12-17 : `tools/release/`)
+- [x] **8.4 Solidité et premiers pas** : sauvegarde écrite sans risque avec copie de secours, pause quand on change de fenêtre, conseils des premiers pas (une fois chacun), langue de Windows au premier lancement, titre de la fenêtre traduit. (fait le 2026-12-17 : `ui/tutorial_hints.gd`)
+- [x] **8.5 Steam** : 15 succès suivis par le jeu (`autoload/achievements.gd`), lien facultatif avec Steam (`systems/platform/steam_bridge.gd`, il faudra GodotSteam), dossier `docs/steam/` (mode d'emploi, textes FR/EN de la page, succès, images, captures automatiques, scripts SteamPipe). (fait le 2026-12-17)
+- [x] **8.6 Finitions de sortie** : écran de chargement (montre qui tourne, conseils), avertissement du premier lancement (flashs, fiction), galerie des fins vues, liste des commandes dans la pause, pause si la manette est débranchée. (fait le 2026-12-17)
+- [ ] **8.7 Le décor dense** (étape 7.20, avec les modèles Meshy de l'utilisateur), puis refaire les captures de la page Steam (`sh tools/steam/make_screenshots.sh`).
+- [ ] **8.8 Playtests** (6.7, au moins trois personnes) et corrections.
+- [ ] **8.9 GodotSteam** (téléchargement à accepter) et un essai lancé depuis Steam.
+- [ ] **8.10 Côté Steam, par l'utilisateur** : compte Steamworks, Steam Direct, page, images, bande-annonce, envoi de la version (voir `docs/steam/README.md`).

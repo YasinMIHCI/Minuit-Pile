@@ -35,6 +35,8 @@ func _ready() -> void:
 	_apply_settings()
 	Settings.changed.connect(refresh_pocket)
 	refresh_pocket()
+	# Les premiers pas (conseils sur les commandes, une seule fois chacun).
+	add_child(TutorialHints.new())
 
 
 func set_prompt(text: String) -> void:

@@ -15,15 +15,20 @@ const SLIDERS: Array = [
 	["OPTIONS_AMBIENCE_VOLUME", "ambience_volume", 0.0, 1.0, 0.05],
 	["OPTIONS_VOICES_VOLUME", "voices_volume", 0.0, 1.0, 0.05],
 	["OPTIONS_MOUSE_SENSITIVITY", "mouse_sensitivity", 0.0005, 0.008, 0.0005],
+	["OPTIONS_GAMEPAD_SPEED", "gamepad_look_speed", 60.0, 300.0, 10.0],
 	["OPTIONS_FIELD_OF_VIEW", "field_of_view", 60.0, 100.0, 1.0],
 	["OPTIONS_TIME_SPEED", "real_seconds_per_game_hour", 60.0, 360.0, 30.0],
 	["OPTIONS_TEXT_SCALE", "text_scale", 0.75, 1.5, 0.05],
 	["OPTIONS_TEXT_SPEED", "text_speed", 0.5, 4.0, 0.25],
 	["OPTIONS_QUALITY", "quality", 0.0, 2.0, 1.0],
+	["OPTIONS_BRIGHTNESS", "brightness", 0.6, 1.5, 0.05],
 ]
 ## Les cases à cocher : [clé de traduction, réglage].
 const TOGGLES: Array = [
 	["OPTIONS_FULLSCREEN", "fullscreen"],
+	["OPTIONS_VSYNC", "vsync"],
+	["OPTIONS_PAUSE_ON_FOCUS_LOSS", "pause_on_focus_loss"],
+	["OPTIONS_SHOW_HINTS", "show_hints"],
 	["OPTIONS_INVERT_MOUSE", "invert_mouse_y"],
 	["OPTIONS_CAMERA_SHAKE", "camera_shake"],
 	["OPTIONS_FLASHES", "flashes"],
@@ -33,6 +38,8 @@ const TOGGLES: Array = [
 ]
 
 var _language_button: Button
+var _window_size_button: Button
+var _fps_button: Button
 var _back_button: Button
 var _sliders: Dictionary[String, HSlider] = {}
 var _toggles: Dictionary[String, CheckBox] = {}
@@ -50,6 +57,8 @@ func _init() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(820, 860)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# À la manette (ou aux flèches), la page suit le réglage choisi.
+	scroll.follow_focus = true
 	add_child(scroll)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -66,6 +75,15 @@ func _init() -> void:
 	_language_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_language_button.pressed.connect(_next_language)
 	column.add_child(_language_button)
+	# Taille de la fenêtre et limite d'images : un bouton qui passe au choix suivant.
+	_window_size_button = Button.new()
+	_window_size_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_window_size_button.pressed.connect(_next_window_size)
+	column.add_child(_window_size_button)
+	_fps_button = Button.new()
+	_fps_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_fps_button.pressed.connect(_next_max_fps)
+	column.add_child(_fps_button)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override(&"h_separation", 24)
@@ -88,7 +106,9 @@ func _init() -> void:
 		var box := CheckBox.new()
 		box.text = entry[0]
 		var setting: String = entry[1]
-		box.toggled.connect(func(on: bool) -> void: _set_setting(setting, on))
+		box.toggled.connect(func(on: bool) -> void:
+			_set_setting(setting, on)
+			refresh())
 		column.add_child(box)
 		_toggles[setting] = box
 	# Les touches : un bouton par action ; on clique, puis on appuie sur la nouvelle touche.
@@ -127,7 +147,15 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _rebinding.is_empty() or not event is InputEventKey or not event.is_pressed():
+	if _rebinding.is_empty():
+		return
+	# B sur la manette annule aussi (on ne change que les touches du clavier).
+	if event is InputEventJoypadButton and event.is_action_pressed(&"ui_cancel"):
+		_rebinding = ""
+		refresh()
+		get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventKey or not event.is_pressed():
 		return
 	var key := event as InputEventKey
 	# Échap annule ; toute autre touche devient la touche de l'action.
@@ -144,7 +172,7 @@ func _start_rebind(action: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and _rebinding.is_empty() and event.is_action_pressed(&"pause"):
+	if visible and _rebinding.is_empty() and (event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")):
 		close()
 		get_viewport().set_input_as_handled()
 
@@ -159,12 +187,16 @@ func refresh() -> void:
 		_key_buttons[action].text = GameSettings.get_key_name(action)
 	var name_key: String = PauseMenu.LANGUAGE_NAME_KEYS.get(Settings.locale, "LANGUAGE_NAME_FR")
 	_language_button.text = tr("PAUSE_LANGUAGE") % tr(name_key)
+	_window_size_button.text = tr("OPTIONS_WINDOW_SIZE") % ("%d × %d" % [Settings.window_size.x, Settings.window_size.y])
+	_window_size_button.disabled = Settings.fullscreen
+	var fps_text := tr("OPTIONS_FPS_UNLIMITED") if Settings.max_fps == 0 else str(Settings.max_fps)
+	_fps_button.text = tr("OPTIONS_MAX_FPS") % fps_text
 
 
 func open() -> void:
 	refresh()
 	visible = true
-	_back_button.grab_focus()
+	_language_button.grab_focus()
 
 
 func close() -> void:
@@ -177,7 +209,25 @@ func _set_setting(setting: String, value: Variant) -> void:
 	if typeof(Settings.get(setting)) == TYPE_INT:
 		value = int(value)
 	Settings.set(setting, value)
+	if setting == "quality":
+		Settings.quality_chosen = true
 	Settings.apply()
+
+
+func _next_window_size() -> void:
+	var sizes := GameSettings.get_window_sizes()
+	var index := sizes.find(Settings.window_size)
+	Settings.window_size = sizes[(index + 1) % sizes.size()]
+	Settings.apply()
+	refresh()
+
+
+func _next_max_fps() -> void:
+	var choices := GameSettings.FPS_CHOICES
+	var index := choices.find(Settings.max_fps)
+	Settings.max_fps = choices[(index + 1) % choices.size()]
+	Settings.apply()
+	refresh()
 
 
 func _next_language() -> void:

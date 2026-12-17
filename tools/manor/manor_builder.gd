@@ -93,6 +93,8 @@ func build(plan: Dictionary) -> Node3D:
 		_build_prop(prop)
 	_build_lights()
 	_build_trims()
+	_build_occluders()
+	_merge_static_meshes(_root)
 	_build_ambient_probes()
 	for zone: Dictionary in _list("private_zones"):
 		_build_private_zone(zone)
@@ -865,6 +867,124 @@ func _trim(room_id: String, material_name: String, center: Vector3, size: Vector
 	tool.append_from(box, 0, Transform3D(Basis.IDENTITY, center))
 
 
+# --- Optimisation : occulteurs et fusion des maillages -----------------------------------
+
+## Les morceaux dont le nom commence ainsi cachent ce qu'il y a derrière eux (murs, sols, plafonds).
+const OCCLUDER_PARTS: Array[String] = ["Wall", "Floor", "Ceiling", "Roof"]
+## Les matières qu'on voit à travers : elles ne cachent rien et ne sont pas fusionnées.
+const SEE_THROUGH_MATERIALS: Array[String] = ["glass", "window_night", "water"]
+
+
+## Un occulteur par pièce (OccluderInstance3D) fait des murs, des sols et des plafonds : Godot
+## ne dessine pas ce qu'ils cachent (une pièce derrière un mur, l'étage au-dessus du plafond).
+## Il faut « rendering/occlusion_culling/use_occlusion_culling » dans project.godot.
+func _build_occluders() -> void:
+	var see_through: Array[Material] = []
+	for material_name: String in SEE_THROUGH_MATERIALS:
+		var found := material(material_name)
+		if found != null:
+			see_through.append(found)
+	for group: Node3D in _groups.values():
+		var vertices := PackedVector3Array()
+		var indices := PackedInt32Array()
+		for child: Node in group.get_children():
+			var mesh_instance := child as MeshInstance3D
+			if mesh_instance == null or not mesh_instance.visible or not (mesh_instance.mesh is BoxMesh):
+				continue
+			if not OCCLUDER_PARTS.any(func(part: String) -> bool: return String(child.name).begins_with(part)):
+				continue
+			var box := mesh_instance.mesh as BoxMesh
+			if see_through.has(box.material):
+				continue
+			_add_occluder_box(vertices, indices, mesh_instance.transform, box.size)
+		if vertices.is_empty():
+			continue
+		var occluder := ArrayOccluder3D.new()
+		occluder.set_arrays(vertices, indices)
+		var instance := OccluderInstance3D.new()
+		instance.name = _unique_name(group, "Occluder")
+		instance.occluder = occluder
+		group.add_child(instance)
+
+
+## Les 12 triangles d'une boîte, ajoutés aux tableaux d'un occulteur.
+static func _add_occluder_box(vertices: PackedVector3Array, indices: PackedInt32Array, transform: Transform3D, size: Vector3) -> void:
+	var start := vertices.size()
+	var half := size * 0.5
+	for corner: int in 8:
+		var local := Vector3(half.x if corner & 1 else -half.x, half.y if corner & 2 else -half.y, half.z if corner & 4 else -half.z)
+		vertices.append(transform * local)
+	# Les six faces (deux triangles chacune) : -x, +x, -y, +y, -z, +z.
+	for face: Array in [[0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [4, 5, 7, 6]]:
+		indices.append_array(PackedInt32Array([start + face[0], start + face[1], start + face[2], start + face[0], start + face[2], start + face[3]]))
+
+
+## Fusionne, dans chaque nœud fabriqué ici, ses morceaux en blocs de même matière en un seul
+## maillage par matière : beaucoup moins d'objets à dessiner (un mur fait de 30 morceaux devient
+## un objet). Ne touche pas aux scènes posées (portes, fauteuils, modèles), aux morceaux qui ont
+## des enfants ou un script, aux morceaux cachés ni aux matières transparentes.
+func _merge_static_meshes(node: Node) -> void:
+	for child: Node in node.get_children():
+		if child.owner == null and child.scene_file_path.is_empty() and not (child is MeshInstance3D):
+			_merge_static_meshes(child)
+	if node is Node3D:
+		_merge_children(node as Node3D)
+
+
+func _merge_children(parent: Node3D) -> void:
+	var see_through: Array[Material] = []
+	for material_name: String in SEE_THROUGH_MATERIALS:
+		var found := material(material_name)
+		if found != null:
+			see_through.append(found)
+	var buckets: Dictionary[String, Array] = {}
+	for child: Node in parent.get_children():
+		var mesh_instance := child as MeshInstance3D
+		if mesh_instance == null or mesh_instance.owner != null or not mesh_instance.scene_file_path.is_empty():
+			continue
+		if mesh_instance.get_child_count() > 0 or mesh_instance.get_script() != null or not mesh_instance.visible:
+			continue
+		if mesh_instance.mesh == null or mesh_instance.mesh.get_surface_count() != 1 or mesh_instance.material_override != null:
+			continue
+		if String(mesh_instance.name).begins_with("Trims"):
+			continue
+		var surface_material := mesh_instance.mesh.surface_get_material(0)
+		if surface_material == null or see_through.has(surface_material):
+			continue
+		var key := "%d|%d" % [surface_material.get_instance_id(), mesh_instance.cast_shadow]
+		if not buckets.has(key):
+			buckets[key] = []
+		buckets[key].append(mesh_instance)
+	for key: String in buckets:
+		var parts: Array = buckets[key]
+		if parts.size() < 2:
+			continue
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for part: MeshInstance3D in parts:
+			tool.append_from(part.mesh, 0, part.transform)
+		var first := parts[0] as MeshInstance3D
+		var merged_material := first.mesh.surface_get_material(0)
+		var mesh := tool.commit()
+		mesh.surface_set_material(0, merged_material)
+		var merged := MeshInstance3D.new()
+		merged.name = _unique_name(parent, "Merged" + _material_label(merged_material))
+		merged.mesh = mesh
+		merged.cast_shadow = first.cast_shadow
+		for part: MeshInstance3D in parts:
+			parent.remove_child(part)
+			part.free()
+		parent.add_child(merged)
+
+
+## Le nom court d'une matière (« wall_salon » → « WallSalon »), pour nommer les maillages fusionnés.
+func _material_label(used: Material) -> String:
+	for material_name: String in _materials:
+		if _materials[material_name] == used:
+			return material_name.to_pascal_case()
+	return "Mesh"
+
+
 ## Un seul maillage par pièce et par matière, sans ombre (des baguettes de quelques centimètres).
 func _build_trims() -> void:
 	var keys := _trims.keys()
@@ -1310,6 +1430,10 @@ func _build_ambient_probes() -> void:
 			probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 			probe.ambient_color = Color(room.get("ambient", Color(0.62, 0.5, 0.38)))
 			probe.ambient_color_energy = float(room.get("ambient_energy", 0.4))
+			# Seule sa couleur d'ambiance sert (reflets à 0) : elle ne photographie rien, sinon
+			# chaque sonde redessinerait tout le manoir six fois au chargement.
+			probe.cull_mask = 0
+			probe.mesh_lod_threshold = 64.0
 			var parent := _group(String(room["id"]))
 			probe.name = _unique_name(parent, "AmbientProbe")
 			parent.add_child(probe)

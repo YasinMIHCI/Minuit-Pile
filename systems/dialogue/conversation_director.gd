@@ -26,19 +26,33 @@ const WALL_MASK: int = 1
 const DOOR_MASK: int = 32
 ## Hauteur de la bouche d'un personnage au-dessus de ses pieds.
 const MOUTH_HEIGHT: float = 1.5
+## Les voix et les sous-titres sont recalculés 10 fois par seconde (optimisation : une réplique
+## dure plusieurs secondes, inutile de tout refaire à chaque image).
+const UPDATE_INTERVAL: float = 0.1
 
 @export var conversations: Array[Conversation] = []
 
 ## Répliques déjà entendues pendant cette boucle (pour n'émettre line_heard qu'une fois).
 var _heard: Dictionary[String, bool] = {}
+var _update_wait: float = 0.0
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	Loop.loop_started.connect(func(_n: int) -> void: _heard.clear())
+	# Une nouvelle minute ou un saut dans le temps : on recalcule tout de suite (une réplique
+	# commence souvent à la minute pile, on ne doit pas la manquer).
+	Clock.minute_passed.connect(func(_m: int) -> void: _update_wait = 0.0)
+	Clock.time_jumped.connect(func(_m: int) -> void: _update_wait = 0.0)
+	# Un drapeau change (quelqu'un est retenu, un événement a lieu) : la conversation peut s'arrêter.
+	WorldState.flag_changed.connect(func(_f: StringName, _v: Variant) -> void: _update_wait = 0.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_wait -= delta
+	if _update_wait > 0.0:
+		return
+	_update_wait = UPDATE_INTERVAL
 	update()
 
 

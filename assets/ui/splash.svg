@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <!-- Écran de démarrage : la montre à gousset de minuit, dans un soleil Art déco. Sans texte
+       (l'image est la même dans toutes les langues). Rendu en PNG par tools/release/make_icons.gd. -->
+  <rect width="1920" height="1080" fill="#08090f"/>
+  <!-- Rayons -->
+  <g stroke="#d4a64a" stroke-width="3" opacity="0.28">
+    <line x1="960" y1="560" x2="960" y2="40"/>
+    <line x1="960" y1="560" x2="1220" y2="90"/>
+    <line x1="960" y1="560" x2="700" y2="90"/>
+    <line x1="960" y1="560" x2="1440" y2="230"/>
+    <line x1="960" y1="560" x2="480" y2="230"/>
+    <line x1="960" y1="560" x2="1560" y2="430"/>
+    <line x1="960" y1="560" x2="360" y2="430"/>
+    <line x1="960" y1="560" x2="1560" y2="690"/>
+    <line x1="960" y1="560" x2="360" y2="690"/>
+    <line x1="960" y1="560" x2="1440" y2="890"/>
+    <line x1="960" y1="560" x2="480" y2="890"/>
+  </g>
+  <!-- Cadre à gradins -->
+  <g fill="none" stroke="#b8893a">
+    <path d="M120 220 V120 H220 M1700 120 H1800 V220 M1800 860 V960 H1700 M220 960 H120 V860" stroke-width="6"/>
+    <path d="M150 250 V150 H250 M1670 150 H1770 V250 M1770 830 V930 H1670 M250 930 H150 V830" stroke-width="3"/>
+  </g>
+  <!-- Anneau et couronne -->
+  <circle cx="960" cy="270" r="34" fill="none" stroke="#000" stroke-width="22"/>
+  <circle cx="960" cy="270" r="34" fill="none" stroke="#e2b85a" stroke-width="12"/>
+  <rect x="925" y="300" width="70" height="48" rx="8" fill="#e2b85a" stroke="#000" stroke-width="8"/>
+  <!-- Boîtier -->
+  <circle cx="960" cy="580" r="230" fill="#e2b85a" stroke="#000" stroke-width="16"/>
+  <circle cx="960" cy="580" r="198" fill="#b8893a" stroke="#000" stroke-width="5"/>
+  <circle cx="960" cy="580" r="178" fill="#f3ead2" stroke="#000" stroke-width="10"/>
+  <!-- Marques -->
+  <g stroke="#000" stroke-width="14" stroke-linecap="round">
+    <line x1="960" y1="420" x2="960" y2="460"/>
+    <line x1="1120" y1="580" x2="1080" y2="580"/>
+    <line x1="960" y1="740" x2="960" y2="700"/>
+    <line x1="800" y1="580" x2="840" y2="580"/>
+  </g>
+  <g stroke="#000" stroke-width="6" stroke-linecap="round">
+    <line x1="1040" y1="441" x2="1030" y2="459"/>
+    <line x1="1099" y1="500" x2="1081" y2="510"/>
+    <line x1="1099" y1="660" x2="1081" y2="650"/>
+    <line x1="1040" y1="719" x2="1030" y2="701"/>
+    <line x1="880" y1="719" x2="890" y2="701"/>
+    <line x1="821" y1="660" x2="839" y2="650"/>
+    <line x1="821" y1="500" x2="839" y2="510"/>
+    <line x1="880" y1="441" x2="890" y2="459"/>
+  </g>
+  <!-- Aiguilles sur minuit -->
+  <line x1="960" y1="580" x2="960" y2="495" stroke="#8b1a1a" stroke-width="30" stroke-linecap="round"/>
+  <line x1="960" y1="580" x2="960" y2="440" stroke="#000" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="960" cy="580" r="20" fill="#000"/>
+  <circle cx="960" cy="580" r="8" fill="#e2b85a"/>
+  <!-- Filets sous la montre -->
+  <g stroke="#b8893a" stroke-width="4">
+    <line x1="760" y1="880" x2="1160" y2="880"/>
+    <line x1="820" y1="900" x2="1100" y2="900"/>
+    <line x1="880" y1="920" x2="1040" y2="920"/>
+  </g>
+</svg>

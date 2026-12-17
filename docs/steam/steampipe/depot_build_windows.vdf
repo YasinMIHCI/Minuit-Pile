@@ -1,0 +1,14 @@
+"DepotBuild"
+{
+	// Le dépôt Windows : tout le contenu de builds/windows (MinuitPile.exe et MinuitPile.pck).
+	"DepotID" "0000001"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+	// Fichiers à ne pas envoyer.
+	"FileExclusion" "*.pdb"
+	"FileExclusion" "*.console.exe"
+}

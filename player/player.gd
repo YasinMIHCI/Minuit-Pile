@@ -86,6 +86,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_update_shake(delta)
 	_update_mouse_mode()
+	_update_stick_look(delta)
 	_interactor.active = state == State.FREE and not Loop.is_ending
 	_hud.set_crosshair_visible(state == State.FREE)
 	_update_prompt()
@@ -244,6 +245,7 @@ func shake_camera(strength: float) -> void:
 	if not Settings.camera_shake:
 		return
 	_shake = maxf(_shake, strength)
+	Gamepad.rumble(clampf(strength, 0.0, 1.0), clampf(strength * 1.5, 0.0, 1.0), 0.35)
 
 
 ## Fige le joueur pour une scène scriptée (sans collision ni gravité), ou le libère.
@@ -368,9 +370,23 @@ func _set_state(new_state: State) -> void:
 
 
 func _look(relative: Vector2) -> void:
-	var sensitivity := Settings.mouse_sensitivity
-	rotate_y(-relative.x * sensitivity)
-	var vertical := relative.y * sensitivity
+	_turn_head(relative * Settings.mouse_sensitivity)
+
+
+## Le regard au stick droit de la manette (Gamepad).
+func _update_stick_look(delta: float) -> void:
+	if state != State.FREE or Loop.is_ending:
+		return
+	var stick := Gamepad.get_look_vector()
+	if stick == Vector2.ZERO:
+		return
+	_turn_head(stick * deg_to_rad(Settings.gamepad_look_speed) * delta)
+
+
+## Tourne la tête : angle.x vers la droite, angle.y vers le bas (radians).
+func _turn_head(angle: Vector2) -> void:
+	rotate_y(-angle.x)
+	var vertical := angle.y
 	if Settings.invert_mouse_y:
 		vertical = -vertical
 	_pitch = clampf(_pitch - vertical, -MAX_PITCH, MAX_PITCH)

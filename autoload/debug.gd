@@ -42,6 +42,11 @@ const COMMAND_HELP: Dictionary[String, String] = {
 	"lang": "DBG_HELP_LANG",
 	"style": "DBG_HELP_STYLE",
 	"state": "DBG_HELP_STATE",
+	"perf": "DBG_HELP_PERF",
+	"quality": "DBG_HELP_QUALITY",
+	"hint": "DBG_HELP_HINT",
+	"hud": "DBG_HELP_HUD",
+	"window": "DBG_HELP_WINDOW",
 	"overlay": "DBG_HELP_OVERLAY",
 	"sleep": "DBG_HELP_SLEEP",
 	"capture": "DBG_HELP_CAPTURE",
@@ -210,6 +215,11 @@ func _register_commands() -> void:
 		"lang": _cmd_lang,
 		"style": _cmd_style,
 		"state": _cmd_state,
+		"perf": _cmd_perf,
+		"quality": _cmd_quality,
+		"hint": _cmd_hint,
+		"hud": _cmd_hud,
+		"window": _cmd_window,
 		"overlay": _cmd_overlay,
 		"sleep": _cmd_sleep,
 		"capture": _cmd_capture,
@@ -604,9 +614,98 @@ func _cmd_lang(args: PackedStringArray) -> void:
 	log_line(tr("DBG_LANG_SET") % Settings.locale)
 
 
+## « quality 0 », « quality 1 » ou « quality 2 » : basse, moyenne, haute (comme dans les options).
+func _cmd_quality(args: PackedStringArray) -> void:
+	if args.is_empty() or not args[0].is_valid_int() or not range(GraphicsQuality.LOW, GraphicsQuality.HIGH + 1).has(args[0].to_int()):
+		log_line(tr("DBG_BAD_ARGS") % "quality <0|1|2>")
+		return
+	Settings.quality = args[0].to_int()
+	Settings.apply()
+	log_line(tr("DBG_QUALITY_SET") % Settings.quality)
+
+
+## hint <conseil> : montre un conseil des premiers pas tout de suite ; hint reset : les remontre tous.
+func _cmd_hint(args: PackedStringArray) -> void:
+	if args.is_empty():
+		log_line(tr("DBG_BAD_ARGS") % "hint <move|interact|sprint|watch|notebook|reset>")
+		return
+	if args[0] == "reset":
+		Settings.hints_seen.clear()
+		Settings.changed.emit()
+		log_line(tr("DBG_HINTS_RESET"))
+		return
+	var player := _get_player()
+	if player == null:
+		log_line(tr("DBG_NO_PLAYER"))
+		return
+	for node: Node in player.get_hud().get_children():
+		if node is TutorialHints:
+			(node as TutorialHints)._show(args[0])
+			log_line(TutorialHints.get_hint_text(args[0]))
+			return
+
+
+## hud <on|off> : montre ou cache l'interface (pour les captures de la page Steam).
+func _cmd_hud(args: PackedStringArray) -> void:
+	var player := _get_player()
+	if player == null:
+		log_line(tr("DBG_NO_PLAYER"))
+		return
+	player.get_hud().visible = args.is_empty() or args[0] != "off"
+
+
+## window <largeur> <hauteur> : une fenêtre sans bord de cette taille, en haut à gauche de
+## l'écran (pour des captures en 1920 x 1080 même si la barre des tâches prend de la place).
+func _cmd_window(args: PackedStringArray) -> void:
+	if args.size() < 2 or not args[0].is_valid_int() or not args[1].is_valid_int():
+		log_line(tr("DBG_BAD_ARGS") % "window <largeur> <hauteur>")
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+	DisplayServer.window_set_position(DisplayServer.screen_get_position())
+	DisplayServer.window_set_size(Vector2i(args[0].to_int(), args[1].to_int()))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	log_line("%d × %d" % [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y])
+
+
 func _cmd_state(_args: PackedStringArray) -> void:
 	for line: String in _build_state_lines():
 		log_line(line)
+
+
+## Mesure les performances pendant quelques secondes (2 par défaut) : images par seconde,
+## temps du processeur (scripts, physique) et de la carte graphique, objets dessinés.
+func _cmd_perf(args: PackedStringArray) -> void:
+	var seconds := 2.0
+	if not args.is_empty() and args[0].is_valid_float():
+		seconds = clampf(args[0].to_float(), 0.5, 30.0)
+	var viewport_rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
+	var totals := {"frames": 0, "process": 0.0, "physics": 0.0, "gpu": 0.0, "render_cpu": 0.0,
+		"draws": 0.0, "objects": 0.0, "primitives": 0.0, "worst": 0.0}
+	var start := Time.get_ticks_usec()
+	var last := start
+	while Time.get_ticks_usec() - start < int(seconds * 1000000.0):
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		totals["worst"] = maxf(float(totals["worst"]), (now - last) / 1000.0)
+		last = now
+		totals["frames"] = int(totals["frames"]) + 1
+		totals["process"] = float(totals["process"]) + Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		totals["physics"] = float(totals["physics"]) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		totals["gpu"] = float(totals["gpu"]) + RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid)
+		totals["render_cpu"] = float(totals["render_cpu"]) + RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid)
+		totals["draws"] = float(totals["draws"]) + Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		totals["objects"] = float(totals["objects"]) + Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+		totals["primitives"] = float(totals["primitives"]) + Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+	var frames := maxi(int(totals["frames"]), 1)
+	var elapsed := (Time.get_ticks_usec() - start) / 1000000.0
+	log_line(tr("DBG_PERF_FRAMES") % [frames / elapsed, float(totals["worst"])])
+	log_line(tr("DBG_PERF_CPU") % [float(totals["process"]) / frames, float(totals["physics"]) / frames, float(totals["render_cpu"]) / frames])
+	log_line(tr("DBG_PERF_GPU") % (float(totals["gpu"]) / frames))
+	log_line(tr("DBG_PERF_DRAWS") % [float(totals["draws"]) / frames, float(totals["objects"]) / frames, float(totals["primitives"]) / frames / 1000.0])
+	log_line(tr("DBG_PERF_NODES") % [Performance.get_monitor(Performance.OBJECT_NODE_COUNT), get_tree().get_nodes_in_group(&"npcs").size()])
 
 
 func _cmd_overlay(_args: PackedStringArray) -> void:
@@ -833,9 +932,9 @@ func _run_startup_script() -> void:
 	# passe tout de suite au manoir pendant une partie scriptée).
 	for i: int in 5:
 		await get_tree().process_frame
-	for i: int in 300:
-		if get_tree().get_first_node_in_group(Player.GROUP) != null:
-			break
+	# Le manoir passe par l'écran de chargement : on l'attend (une minute au plus).
+	var deadline := Time.get_ticks_msec() + 60000
+	while get_tree().get_first_node_in_group(Player.GROUP) == null and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 	for command: String in script_text.split(";", false):
 		await execute(command)

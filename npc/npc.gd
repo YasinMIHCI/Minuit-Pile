@@ -41,6 +41,16 @@ const LYING_ACTIVITIES: Array[StringName] = [&"dead", &"collapsed"]
 const AWAY_ACTIVITY: StringName = &"away"
 ## Vitesse de course quand il panique, en mètres par seconde réelle.
 const PANIC_SPEED: float = 3.6
+## Optimisation : hors de la vue (ou très loin), le personnage cesse de s'animer ; si en plus il est
+## loin du joueur (et pas en simulation complète), il n'est remis à sa place que 4 fois par seconde.
+## Sa place, son état et son emploi du temps se calculent toujours à partir de l'heure et des
+## drapeaux : rien ne dépend de ses animations.
+const FAR_DISTANCE: float = 25.0
+const FAR_UPDATE_INTERVAL: float = 0.25
+const ANIMATION_DISTANCE: float = 45.0
+const VIEW_CHECK_INTERVAL: float = 0.25
+## Rayon de la sphère qui l'englobe, pour savoir s'il est dans le champ de la caméra.
+const VIEW_RADIUS: float = 1.2
 ## Bruitages (Sfx) : on entend ses pas et ce qu'il fait (verres, couverts, casseroles)
 ## seulement s'il est assez près de la caméra.
 const SOUND_DISTANCE: float = 12.0
@@ -80,6 +90,16 @@ var _seat_spot: StringName = &"-"
 ## Ce qu'il reste à marcher avant son prochain pas, et à attendre avant le prochain bruit d'activité.
 var _stride_left: float = 0.0
 var _activity_sound_wait: float = 0.0
+## Mise à jour espacée quand il est loin : temps avant la prochaine, et temps cumulé depuis la dernière.
+var _far_wait: float = 0.0
+var _far_delta: float = 0.0
+## Le dernier point du plan posé au sol (pour ne pas refaire le rayon vers le sol s'il ne bouge pas).
+var _ground_from: Vector3 = Vector3.INF
+var _ground_point: Vector3 = Vector3.ZERO
+## Animé ou figé (hors de la vue), vérifié toutes les VIEW_CHECK_INTERVAL secondes.
+var _animated: bool = true
+var _view_wait: float = 0.0
+var _player_node: Node3D
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _body_mesh: MeshInstance3D = $Visual/Body
@@ -91,8 +111,11 @@ var _activity_sound_wait: float = 0.0
 func _ready() -> void:
 	add_to_group(GROUP)
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
-	# Les convives ne reposent pas tous leur verre au même instant.
+	# Les convives ne reposent pas tous leur verre au même instant, et les personnages
+	# lointains ne se mettent pas tous à jour à la même image.
 	_activity_sound_wait = randf_range(0.0, ACTIVITY_SOUND_MAX_GAP)
+	_far_wait = randf() * FAR_UPDATE_INTERVAL
+	_view_wait = randf() * VIEW_CHECK_INTERVAL
 	if character == null:
 		push_error("Personnage sans fiche (CharacterDef) : %s" % get_path())
 		set_physics_process(false)
@@ -108,6 +131,16 @@ func _physics_process(delta: float) -> void:
 	if _debug_release_minute >= 0 and Clock.minute >= _debug_release_minute:
 		_debug_release_minute = -1
 		release()
+	# Loin du joueur et hors de sa vue : quelques mises à jour par seconde suffisent (il est posé
+	# là où dit son plan). Visible, il bouge à chaque image (sinon il avancerait par petits sauts).
+	if mode == Mode.ABSTRACT and not _animated and _is_far():
+		_far_wait -= delta
+		_far_delta += delta
+		if _far_wait > 0.0:
+			return
+		_far_wait = FAR_UPDATE_INTERVAL
+		delta = _far_delta
+	_far_delta = 0.0
 	var plan := get_plan()
 	_update_mode(plan)
 	if mode == Mode.ABSTRACT:
@@ -117,9 +150,52 @@ func _physics_process(delta: float) -> void:
 	_update_state(plan)
 	_update_pose()
 	_update_sounds(delta)
-	if animator != null and animator.uses_shared_library():
+	_update_animation_lod(delta)
+	if _animated and animator != null and animator.uses_shared_library():
 		animator.drive(state, get_activity(), character.character_id, character.is_staff, _find_seat(plan), delta)
 	_update_label()
+
+
+## Le joueur (gardé en mémoire : le chercher à chaque image coûte).
+func _get_player() -> Node3D:
+	if _player_node == null or not is_instance_valid(_player_node) or not _player_node.is_inside_tree():
+		_player_node = get_tree().get_first_node_in_group(Player.GROUP) as Node3D
+	return _player_node
+
+
+## Vrai s'il est assez loin du joueur pour être mis à jour moins souvent (et pas retenu).
+func _is_far() -> bool:
+	var player := _get_player()
+	if player == null or is_busy():
+		return false
+	return player.global_position.distance_squared_to(global_position) > FAR_DISTANCE * FAR_DISTANCE
+
+
+## Hors du champ de la caméra, très loin ou caché : ses animations s'arrêtent (figé).
+func _update_animation_lod(delta: float) -> void:
+	if animator == null:
+		return
+	_view_wait -= delta
+	if _view_wait > 0.0:
+		return
+	_view_wait = VIEW_CHECK_INTERVAL
+	var wanted := visible and _is_in_view(get_viewport().get_camera_3d())
+	if wanted != _animated:
+		_animated = wanted
+		animator.set_enabled(wanted)
+
+
+## Vrai si la caméra peut le voir : assez près et dans son champ (une sphère autour du corps).
+func _is_in_view(camera: Camera3D) -> bool:
+	if camera == null:
+		return true
+	var center := global_position + Vector3.UP * 0.9
+	if camera.global_position.distance_squared_to(center) > ANIMATION_DISTANCE * ANIMATION_DISTANCE:
+		return false
+	for plane: Plane in camera.get_frustum():
+		if plane.distance_to(center) > VIEW_RADIUS:
+			return false
+	return true
 
 
 ## Ses pas quand il marche, et le bruit de son activité (un verre qu'on repose, des couverts).
@@ -286,7 +362,7 @@ static func get_all(tree: SceneTree) -> Dictionary[StringName, Npc]:
 # --- Simulation ----------------------------------------------------------------
 
 func _update_mode(plan: NpcPlan) -> void:
-	var player := get_tree().get_first_node_in_group(Player.GROUP) as Node3D
+	var player := _get_player()
 	var normal_speed := Clock.running and Clock.get_effective_scale() <= 1.01
 	var near := player != null and player.global_position.distance_to(global_position) < FULL_SIM_DISTANCE
 	var wanted := Mode.ABSTRACT
@@ -306,7 +382,12 @@ func _update_mode(plan: NpcPlan) -> void:
 
 
 func _apply_abstract(plan: NpcPlan, delta: float) -> void:
-	global_position = _on_ground(plan.position)
+	# Le rayon vers le sol seulement s'il a bougé (assis, il reste au même endroit des heures).
+	if not plan.position.is_equal_approx(_ground_from):
+		_ground_from = plan.position
+		_ground_point = _on_ground(plan.position)
+	if not global_position.is_equal_approx(_ground_point):
+		global_position = _ground_point
 	velocity = Vector3.ZERO
 	_face(plan.forward, delta, Clock.get_effective_scale() > 1.01)
 

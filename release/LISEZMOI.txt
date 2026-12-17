@@ -1,8 +1,9 @@
-MINUIT PILE - version de test (Windows 64 bits)
-================================================
+﻿MINUIT PILE - version 0.9.0 (Windows 64 bits)
+=============================================
 
 Jeu d'enquête à la première personne avec boucle temporelle, dans un manoir des années 30.
-Version de développement : le jeu se joue en entier, mais il n'est pas fini.
+Version de test avant la sortie : le jeu se joue en entier, le décor du manoir sera encore
+enrichi.
 
 LANCER LE JEU
 1. Décompresser toute l'archive dans un dossier (MinuitPile.exe et MinuitPile.pck doivent
@@ -19,10 +20,29 @@ Le jeu n'est pas signé (un certificat de signature coûte cher), Windows peut d
   godotengine.org), en ligne de commande, depuis le dossier du jeu :
       Godot_v4.7.2-stable_win64.exe --main-pack MinuitPile.pck
 
-TOUCHES (modifiables dans les Options)
+SI LE JEU RAME (ordinateur portable)
+Le jeu choisit tout seul la qualité de l'image selon la carte graphique : basse sur les
+ordinateurs à puce graphique intégrée, haute sinon. On peut la changer dans Options,
+« Qualité de l'image » : 0 basse, 1 moyenne, 2 haute (le choix est alors gardé).
+Sur un portable, brancher le chargeur et mettre Windows en mode « Performances optimales »
+(Paramètres > Système > Alimentation) aide beaucoup.
+
+TOUCHES (modifiables dans les Options ; liste complète : menu pause, « Commandes »)
 ZQSD (WASD sur un clavier QWERTY) : marcher - Maj : courir - Ctrl : s'accroupir - E : agir - F : verrouiller
 T : sortir la montre - R maintenu (montre sortie) : revenir à 9h00 - Tab : carnet - Échap : pause
+Alt+Entrée ou F11 : plein écran
 
-CRÉDITS
-Dans le jeu : écran-titre, « Crédits ». La liste complète des ressources libres utilisées
-(modèles, musiques, bruitages, polices) et leurs licences est dans CREDITS.csv.
+MANETTE (Xbox, PlayStation, Steam Deck)
+Stick gauche : marcher - stick droit : regarder - A : agir - X : deuxième action - Y : montre
+Vue : carnet - Menu : pause - LB ou clic du stick gauche : courir - LT : s'accroupir
+RB ou RT maintenu (montre sortie) : revenir à 9h00 - LB / RB : onglets du carnet
+Les boutons affichés à l'écran suivent ce que tu utilises (clavier ou manette).
+
+SAUVEGARDE
+Automatique. Elle est dans %APPDATA%\MinuitPile (avec une copie de secours). Une sauvegarde
+d'une version précédente est reprise toute seule au premier lancement.
+
+CRÉDITS ET LICENCES
+Dans le jeu : écran-titre, « Crédits » (et « Licences »). La liste complète des ressources
+libres utilisées (modèles, musiques, bruitages, polices) est dans CREDITS.csv ; les licences de
+Godot Engine et des bibliothèques qu'il contient sont dans LICENCES.txt.

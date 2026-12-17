@@ -103,6 +103,8 @@ var _speed: float = 0.0
 var _gesture_left: float = 0.0
 var _gesture_playing: bool = false
 var _base: StringName = &""
+## Vrai à la première image après un gel (il revient dans le champ de la caméra).
+var _resuming: bool = false
 
 
 ## Prépare les animations du modèle. Renvoie faux s'il ne peut pas en jouer.
@@ -124,6 +126,31 @@ func setup(model: Node) -> bool:
 	_player.add_animation_library(&"", library)
 	_shared = true
 	return true
+
+
+## Fige ou relance les animations (optimisation : un personnage qu'on ne voit pas ne s'anime pas).
+## Seule l'image est figée : sa place, son état et son emploi du temps continuent sans elle.
+func set_enabled(value: bool) -> void:
+	if _player == null or _player.active == value:
+		return
+	_player.active = value
+	if not value:
+		return
+	# Il revient dans le champ : on ne mesure pas sa vitesse sur le temps où il était figé, et ce
+	# qu'il a commencé hors de la vue (tomber, s'asseoir) est déjà fini : on ne le voit pas le refaire.
+	_has_last_position = false
+	_resuming = true
+	_finish_one_shot()
+
+
+## Saute à la fin de l'animation en cours si elle ne tourne pas en boucle (la chute d'un mort).
+func _finish_one_shot() -> void:
+	var playing := _player.current_animation
+	if playing.is_empty():
+		return
+	var animation := _player.get_animation(playing)
+	if animation != null and animation.loop_mode == Animation.LOOP_NONE:
+		_player.seek(animation.length, true)
 
 
 ## Vrai si le modèle joue les animations de la bibliothèque partagée.
@@ -186,14 +213,16 @@ func drive(state: Npc.State, activity: StringName, character_id: StringName, is_
 		return  # Les modèles qui ont leurs animations suivent l'état (play_for).
 	_seat = seat if state != Npc.State.WALK and not NEVER_SEATED.has(activity) else null
 	var wanted := choose_shared(state, activity, character_id, _seat, _speed, is_staff)
+	var instant := _resuming
+	_resuming = false
 	_update_gesture(state, activity, wanted, delta)
 	if not _gesture_playing:
-		_play(wanted)
+		_play(wanted, instant)
 	if NATURAL_SPEEDS.has(_current) and state == Npc.State.WALK:
 		_player.speed_scale = clampf(_speed / NATURAL_SPEEDS[_current], 0.4, 3.0)
 	else:
 		_player.speed_scale = 1.0
-	_align_on_seat(delta)
+	_align_on_seat(delta, instant)
 
 
 ## L'animation de la bibliothèque partagée pour cet état, cette activité, cette place, cette vitesse.
@@ -268,16 +297,25 @@ static func find_animation(player: AnimationPlayer, words: PackedStringArray) ->
 	return &""
 
 
-func _play(wanted: StringName) -> void:
+## instant : tout de suite, sans fondu ni mouvement pour s'asseoir, et une animation qui ne
+## tourne pas en boucle est déjà finie (il revient dans le champ après un gel).
+func _play(wanted: StringName, instant: bool = false) -> void:
 	if wanted == _current or not _player.has_animation(wanted):
+		if instant:
+			_finish_one_shot()
 		return
 	# On s'assoit avec le mouvement pour s'asseoir, puis on reste assis.
-	var sitting_down := (wanted == &"sit" or wanted == &"sit_talk") and _current != &"sit" and _current != &"sit_talk" \
+	var sitting_down := not instant and (wanted == &"sit" or wanted == &"sit_talk") and _current != &"sit" and _current != &"sit_talk" \
 		and _current != &"" and _player.has_animation(&"sit_down")
 	_current = wanted
 	if sitting_down:
 		_player.play(&"sit_down", BLEND_TIME)
 		_player.queue(wanted)
+	elif instant:
+		_player.clear_queue()
+		_player.play(wanted, 0.0)
+		_finish_one_shot()
+		_player.advance(0.0)
 	else:
 		_player.play(wanted, BLEND_TIME)
 
@@ -303,10 +341,11 @@ func _update_gesture(state: Npc.State, activity: StringName, base: StringName, d
 
 
 ## Assis : le modèle glisse pour que le bassin tombe au-dessus de l'assise. Debout : il revient.
-func _align_on_seat(delta: float) -> void:
+## instant : il y est tout de suite (il revient dans le champ après un gel).
+func _align_on_seat(delta: float, instant: bool = false) -> void:
 	if _model == null:
 		return
-	var follow := 1.0 - exp(-10.0 * delta)
+	var follow := 1.0 if instant else 1.0 - exp(-10.0 * delta)
 	if _seat == null or _skeleton == null or _pelvis_index < 0 or not is_instance_valid(_seat):
 		_model.position = _model.position.lerp(Vector3.ZERO, follow)
 		return

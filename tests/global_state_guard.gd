@@ -17,12 +17,14 @@ var _locale: String
 var _loop_dry_run: bool
 var _warn_unknown_memories: bool
 var _endings_seen: Array[String]
+var _achievements: Array[String]
 
 
 ## À appeler au début du test.
 func capture() -> void:
 	_save_path = Save.save_path
 	_endings_seen = Save.endings_seen.duplicate()
+	_achievements = Achievements.unlocked_ids.duplicate()
 	_memories = Memory.to_save_data()
 	_loop_number = Loop.loop_number
 	_flags = WorldState.get_all()
@@ -64,6 +66,10 @@ func restore() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE_PATH))
 	Save.save_path = _save_path
 	Save.endings_seen = _endings_seen.duplicate()
+	Achievements.unlocked_ids = _achievements.duplicate()
+	for suffix: String in [SaveManager.BACKUP_SUFFIX, SaveManager.TEMP_SUFFIX]:
+		if FileAccess.file_exists(TEST_SAVE_PATH + suffix):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE_PATH + suffix))
 	Loop.dry_run = _loop_dry_run
 	Memory.warn_unknown = _warn_unknown_memories
 	Loop.dry_run_reasons.clear()

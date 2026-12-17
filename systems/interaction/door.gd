@@ -29,6 +29,9 @@ const NPC_OPEN_HEIGHT: float = 1.5
 ## En dessous de cet angle (radians), la porte est fermée (pour les bruitages).
 const CLOSED_ANGLE: float = 0.02
 const SOUND_VOLUME_DB: float = -6.0
+## Toutes les combien de secondes la porte regarde si un personnage arrive (optimisation :
+## une soixantaine de portes et une trentaine de personnages, ce serait trop à chaque image).
+const NPC_CHECK_INTERVAL: float = 0.1
 
 @export var door_id: StringName = &""
 @export var starts_open: bool = false
@@ -49,6 +52,13 @@ const SOUND_VOLUME_DB: float = -6.0
 @export var panel_material: Material = null
 
 var _angle: float = 0.0
+## Les drapeaux de la porte (calculés une fois) et leur valeur, relue quand ils changent.
+var _open_flag: StringName
+var _locked_flag: StringName
+var _open_now: bool = false
+## Un personnage est tout près (vérifié toutes les NPC_CHECK_INTERVAL secondes).
+var _npc_near: bool = false
+var _npc_check_wait: float = 0.0
 
 @onready var _hinge: Node3D = $Hinge
 @onready var _interactable: Interactable = $Hinge/Panel/Interactable
@@ -56,6 +66,10 @@ var _angle: float = 0.0
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	_open_flag = get_open_flag()
+	_locked_flag = get_locked_flag()
+	# Les portes ne regardent pas toutes au même instant.
+	_npc_check_wait = randf() * NPC_CHECK_INTERVAL
 	if required_memory != &"":
 		_interactable.required_memory = required_memory
 	var panel_mesh := get_node_or_null(^"Hinge/Panel/Mesh") as MeshInstance3D
@@ -65,13 +79,21 @@ func _ready() -> void:
 	_interactable.alt_interacted.connect(_on_alt_interacted)
 	WorldState.flag_changed.connect(_on_flag_changed)
 	WorldState.flags_reset.connect(_refresh)
+	# Chaque minute de jeu (et après un saut dans le temps), on regarde tout de suite qui passe :
+	# quand le temps file vite (attente, tests), la porte ne prend pas de retard.
+	Clock.minute_passed.connect(func(_minute: int) -> void: _npc_check_wait = 0.0)
+	Clock.time_jumped.connect(func(_minute: int) -> void: _npc_check_wait = 0.0)
 	_refresh()
+	_npc_near = _npc_nearby()
 	_angle = _target_angle()
 	_apply_angle()
 
 
 func _physics_process(delta: float) -> void:
-	_update_prompts()
+	_npc_check_wait -= delta
+	if _npc_check_wait <= 0.0:
+		_npc_check_wait = NPC_CHECK_INTERVAL
+		_npc_near = opens_for_npcs and not _open_now and _npc_nearby()
 	var target := _target_angle()
 	if is_equal_approx(_angle, target):
 		return
@@ -186,9 +208,7 @@ func _free_locked_in() -> void:
 
 
 func _target_angle() -> float:
-	if is_open():
-		return deg_to_rad(OPEN_ANGLE_DEGREES)
-	if opens_for_npcs and _npc_nearby():
+	if _open_now or (opens_for_npcs and _npc_near):
 		return deg_to_rad(OPEN_ANGLE_DEGREES)
 	return 0.0
 
@@ -196,13 +216,17 @@ func _target_angle() -> float:
 ## Vrai si un personnage libre passe tout près, au même étage (un personnage enfermé n'ouvre pas ;
 ## un invité du salon n'ouvre pas la porte de la chambre juste au-dessus).
 func _npc_nearby() -> bool:
+	var here := global_position
 	for node: Node in get_tree().get_nodes_in_group(Npc.GROUP):
 		var npc := node as Npc
-		if npc == null or npc.is_locked_in():
+		if npc == null:
 			continue
-		if absf(npc.global_position.y - global_position.y) > NPC_OPEN_HEIGHT:
+		var there := npc.global_position
+		if absf(there.y - here.y) > NPC_OPEN_HEIGHT:
 			continue
-		if Vector2(npc.global_position.x - global_position.x, npc.global_position.z - global_position.z).length() < NPC_OPEN_DISTANCE:
+		if Vector2(there.x - here.x, there.z - here.z).length_squared() >= NPC_OPEN_DISTANCE * NPC_OPEN_DISTANCE:
+			continue
+		if not npc.is_locked_in():
 			return true
 	return false
 
@@ -223,10 +247,14 @@ func _update_prompts() -> void:
 
 
 func _on_flag_changed(flag: StringName, _value: Variant) -> void:
-	if flag == get_open_flag() or flag == get_locked_flag():
+	# La clé entre dans la poche ou en sort : « Verrouiller » apparaît ou disparaît.
+	if flag == _open_flag or flag == _locked_flag or (key_item != &"" and flag == Pocket.get_flag(key_item)):
 		_refresh()
 
 
 func _refresh() -> void:
+	_open_now = is_open()
+	if _open_now:
+		_npc_near = false
 	_update_prompts()
 	state_changed.emit()

@@ -19,6 +19,10 @@ const START_TILT: float = 0.35
 
 var is_open: bool = false
 
+## Manette : vitesse de rotation (radians par seconde) et de rapprochement (unités par seconde).
+const PAD_ROTATE_SPEED: float = 3.0
+const PAD_ZOOM_SPEED: float = 2.5
+
 @onready var _camera: Camera3D = %ExamineCamera
 @onready var _pivot: Node3D = %Pivot
 @onready var _title: Label = %Title
@@ -49,7 +53,7 @@ func open(visual: Node3D, title_key: String, description_key: String, start_rota
 
 	_title.text = tr(title_key)
 	_description.text = tr(description_key)
-	_hint.text = tr("EXAMINE_HINT") % InputLabels.get_action_label(&"interact")
+	_hint.text = tr("EXAMINE_HINT_PAD" if Gamepad.using_gamepad else "EXAMINE_HINT") % InputLabels.get_action_label(&"interact")
 	visible = true
 	is_open = true
 
@@ -62,6 +66,19 @@ func close() -> void:
 	visible = false
 	_clear_pivot()
 	closed.emit()
+
+
+## Manette : le stick droit tourne l'objet, le stick gauche (ou la croix) le rapproche.
+func _process(delta: float) -> void:
+	if not is_open:
+		return
+	var stick := Gamepad.get_look_vector()
+	if stick != Vector2.ZERO:
+		_pivot.rotate(Vector3.UP, stick.x * PAD_ROTATE_SPEED * delta)
+		_pivot.rotate(Vector3.RIGHT, stick.y * PAD_ROTATE_SPEED * delta)
+	var zoom := Input.get_axis(&"ui_up", &"ui_down")
+	if absf(zoom) > 0.2:
+		_zoom(zoom * PAD_ZOOM_SPEED * delta)
 
 
 func _input(event: InputEvent) -> void:

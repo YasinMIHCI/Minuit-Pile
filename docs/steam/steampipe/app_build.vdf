@@ -1,0 +1,15 @@
+"AppBuild"
+{
+	// Script d'envoi du jeu sur Steam (SteamPipe). Remplacer 0000000 par l'App ID de Steamworks
+	// et 0000001 par le Depot ID (Steamworks → SteamPipe → Dépôts).
+	"AppID" "0000000"
+	"Desc" "Minuit Pile 0.9.0"
+	"ContentRoot" "..\..\..\builds\windows\"
+	"BuildOutput" "..\..\..\builds\steam_output\"
+	"SetLive" ""
+	"Preview" "0"
+	"Depots"
+	{
+		"0000001" "depot_build_windows.vdf"
+	}
+}

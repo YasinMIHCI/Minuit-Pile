@@ -55,6 +55,10 @@ var is_ending: bool = false
 var _transition: LoopTransition
 
 
+## Les scènes déjà chargées par l'écran de chargement (chemin → scène), gardées pour toute la
+## partie : un retour à 9h00 recharge le manoir depuis la mémoire, presque instantanément.
+var kept_scenes: Dictionary[String, PackedScene] = {}
+
 func _ready() -> void:
 	_transition = LoopTransition.new()
 	add_child(_transition)

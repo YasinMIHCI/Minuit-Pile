@@ -2,10 +2,14 @@
 
 | Version | Date | Système | Fichier |
 |---|---|---|---|
-| Développement (phase 7 finie, avec les bruitages) | 15 décembre 2026 | Windows 64 bits | [MinuitPile_windows_2026-12-15.zip](MinuitPile_windows_2026-12-15.zip) (87 Mo) |
+| 0.9.0 (manette, succès, finitions avant Steam) | 17 décembre 2026 | Windows 64 bits | [MinuitPile_windows_0.9.0.zip](MinuitPile_windows_0.9.0.zip) (88 Mo) |
 
-Le jeu se joue en entier, de 9h00 à minuit et quart, avec ses 9 fins. Il n'est pas fini : c'est
-une version de test, avant le premier playtest.
+Le jeu se joue en entier, de 9h00 à minuit et quart, avec ses 9 fins, au clavier et à la souris
+ou à la manette. C'est la version de test avant la sortie : le décor du manoir sera encore
+enrichi. (Les versions précédentes restent dans l'historique Git.)
+
+**Si le jeu rame** : Options → « Qualité de l'image » (0 basse, 1 moyenne, 2 haute). Au premier
+lancement, la qualité est choisie selon la carte graphique (basse sur une puce intégrée).
 
 ## Jouer
 1. Télécharger l'archive (bouton « Download raw file » sur la page du fichier).
@@ -36,6 +40,12 @@ Depuis le dossier du projet :
 ```
 
 Le réglage « Windows » est dans `export_presets.cfg` (le jeu dans un `.pck` à côté du `.exe`,
-sans les tests ni GUT). Ensuite, mettre `MinuitPile.exe`, `MinuitPile.pck`, `LISEZMOI.txt` et
-`assets/CREDITS.csv` dans une archive `MinuitPile_windows_<date>.zip` (dossier `MinuitPile/`)
-et ajouter une ligne au tableau ci-dessus.
+sans les tests, GUT ni les documents). Puis écrire les licences :
+
+```powershell
+& "C:\Users\yasmi\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tools/release/write_licenses.gd -- "$PWD/builds/windows/LICENCES.txt"
+```
+
+Ensuite, mettre `MinuitPile.exe`, `MinuitPile.pck`, `LICENCES.txt`, `LISEZMOI.txt` et
+`assets/CREDITS.csv` dans une archive `MinuitPile_windows_<version>.zip` (dossier `MinuitPile/`)
+et ajouter une ligne au tableau ci-dessus. Pour Steam, voir `docs/steam/README.md`.

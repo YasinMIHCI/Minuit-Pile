@@ -35,10 +35,35 @@ func test_missing_file_gives_empty_data() -> void:
 
 
 func test_unreadable_file_gives_empty_data() -> void:
-	var file := FileAccess.open(PATH, FileAccess.WRITE)
-	file.store_string("ceci n'est pas du JSON {")
-	file.close()
+	_remove(PATH + SaveManager.BACKUP_SUFFIX)
+	_write_raw(PATH, "ceci n'est pas du JSON {")
 	assert_eq(SaveManager.read_file(PATH), {})
+
+
+func test_a_damaged_save_falls_back_on_the_previous_one() -> void:
+	_remove(PATH)
+	_remove(PATH + SaveManager.BACKUP_SUFFIX)
+	assert_true(SaveManager.write_file(PATH, {"version": 1, "loop_number": 3}))
+	assert_false(FileAccess.file_exists(PATH + SaveManager.TEMP_SUFFIX), "le fichier d'écriture a disparu")
+	assert_true(SaveManager.write_file(PATH, {"version": 1, "loop_number": 4}))
+	assert_eq(int(SaveManager.read_file(PATH + SaveManager.BACKUP_SUFFIX).get("loop_number", 0)), 3, "la copie de secours garde la précédente")
+	# Le PC s'éteint pendant l'écriture : le fichier est coupé en deux.
+	_write_raw(PATH, "{\"version\": 1, \"loop_nu")
+	assert_eq(int(SaveManager.read_file(PATH).get("loop_number", 0)), 3, "on reprend la copie de secours")
+	_remove(PATH)
+	assert_eq(int(SaveManager.read_file(PATH).get("loop_number", 0)), 3, "fichier disparu : la copie de secours aussi")
+	_remove(PATH + SaveManager.BACKUP_SUFFIX)
+
+
+func _write_raw(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+func _remove(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func test_full_round_trip_through_a_file() -> void:

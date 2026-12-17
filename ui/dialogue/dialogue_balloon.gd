@@ -229,7 +229,8 @@ func _add_choice(text: String, kind: ChoiceKind, target: String, key: String) ->
 	_choices.append({ text = text, kind = kind, target = target, key = key })
 	var button := Button.new()
 	button.text = "%s.  %s" % [DecoStyle.roman(number), text]
-	button.focus_mode = Control.FOCUS_NONE
+	# Focus : la croix directionnelle et A (ou les flèches et Entrée) choisissent aussi.
+	button.focus_mode = Control.FOCUS_ALL
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.add_theme_font_size_override(&"font_size", 26)
@@ -254,9 +255,24 @@ func _refresh_choices_visibility() -> void:
 	if _waiting_for_next:
 		_hint.text = tr("DIALOGUE_NEXT_HINT") % InputLabels.get_action_label(&"interact")
 	elif not _choices.is_empty():
-		_hint.text = tr("DIALOGUE_CHOOSE_HINT")
+		_hint.text = tr("DIALOGUE_CHOOSE_HINT_PAD" if Gamepad.using_gamepad else "DIALOGUE_CHOOSE_HINT")
+		_focus_first_choice()
 	else:
 		_hint.text = ""
+
+
+## Met le focus sur la première réponse (si aucune ne l'a déjà).
+func _focus_first_choice() -> void:
+	if not _responses.visible or _responses.get_child_count() == 0:
+		return
+	var focused := _root.get_viewport().gui_get_focus_owner()
+	if focused != null and _responses.is_ancestor_of(focused):
+		return
+	for child: Node in _responses.get_children():
+		var button := child as Button
+		if button != null and not button.is_queued_for_deletion():
+			button.grab_focus()
+			return
 
 
 func _on_finished_typing() -> void:

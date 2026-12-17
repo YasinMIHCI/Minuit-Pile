@@ -48,6 +48,26 @@ func test_animator_follows_the_state() -> void:
 	assert_eq(player.get_animation(&"Walk").loop_mode, Animation.LOOP_LINEAR, "les animations tournent en boucle")
 
 
+## Optimisation : un personnage qu'on ne voit pas est figé. S'il est tombé pendant ce temps,
+## on le retrouve couché (on ne le voit pas tomber en entrant dans la pièce).
+func test_a_character_frozen_out_of_view_does_not_replay_his_fall() -> void:
+	var model := Node3D.new()
+	var player := _make_animation_player(["Walk", "Idle", "Death"])
+	model.add_child(player)
+	var animator := CharacterAnimator.new()
+	add_child_autofree(model)
+	add_child_autofree(animator)
+	assert_true(animator.setup(model))
+	animator.play_for(Npc.State.WALK, &"")
+	animator.set_enabled(false)
+	assert_false(player.active, "hors de la vue : figé")
+	animator.play_for(Npc.State.ACTIVITY, &"dead")
+	assert_eq(animator.get_current(), &"Death", "il est mort pendant qu'on ne le voyait pas")
+	animator.set_enabled(true)
+	assert_true(player.active, "de nouveau dans le champ : animé")
+	assert_almost_eq(player.current_animation_position, player.get_animation(&"Death").length, 0.01, "déjà couché")
+
+
 func test_npc_shows_its_model_instead_of_the_capsule() -> void:
 	var character := (load(BUTLER) as CharacterDef).duplicate() as CharacterDef
 	character.model = _make_model_scene()

@@ -7,6 +7,9 @@ const CSV_PATH: String = "res://data/translations/ui.csv"
 const KEY_PATTERN: String = "[\"']([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)[\"']"
 ## Dossiers qu'on ne fouille pas.
 const SKIPPED_DIRS: PackedStringArray = ["res://addons", "res://.godot", "res://tests"]
+## Fichiers dont les noms en majuscules ne sont pas des clés de traduction (les noms d'API des
+## succès Steam, saisis tels quels dans Steamworks).
+const SKIPPED_FILES: PackedStringArray = ["res://autoload/achievements.gd"]
 
 var _rows: Dictionary[String, PackedStringArray] = {}
 var _locale: String
@@ -84,6 +87,6 @@ func _list_files(dir_path: String, extensions: PackedStringArray) -> PackedStrin
 			continue
 		result.append_array(_list_files(sub_path, extensions))
 	for file_name: String in dir.get_files():
-		if extensions.has(file_name.get_extension()):
+		if extensions.has(file_name.get_extension()) and not SKIPPED_FILES.has(dir_path.path_join(file_name)):
 			result.append(dir_path.path_join(file_name))
 	return result

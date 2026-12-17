@@ -135,7 +135,8 @@ func test_keys_can_be_changed_and_reset() -> void:
 	var data := Settings.to_dict()
 	Settings.reset_key_bindings()
 	for event: InputEvent in InputMap.action_get_events(&"interact"):
-		assert_eq((event as InputEventKey).physical_keycode, KEY_E, "touche d'origine")
+		if event is InputEventKey:
+			assert_eq((event as InputEventKey).physical_keycode, KEY_E, "touche d'origine")
 	Settings.from_dict(data)
 	assert_eq(Settings.key_bindings.get("interact", 0), KEY_G, "la touche choisie est sauvegardée")
 	Settings.reset_key_bindings()

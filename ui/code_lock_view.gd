@@ -79,7 +79,7 @@ func open(lock: CodeLock) -> void:
 		_row.add_child(label)
 		_labels.append(label)
 	_message.text = ""
-	_hint.text = tr("LOCK_HINT")
+	_hint.text = tr("LOCK_HINT_PAD" if Gamepad.using_gamepad else "LOCK_HINT")
 	_refresh()
 	visible = true
 	is_open = true
@@ -136,6 +136,28 @@ func _refresh() -> void:
 		_labels[i].add_theme_color_override(&"font_color", DecoStyle.GOLD if i == _selected else DecoStyle.MUTED)
 
 
+## Flèches, croix directionnelle et stick gauche : choisir et tourner une molette ; A essaie le
+## code, B repart. Renvoie vrai si l'événement a servi.
+func _navigate(event: InputEvent) -> bool:
+	if event.is_action_pressed(&"ui_left", true):
+		_selected = maxi(_selected - 1, 0)
+		_refresh()
+	elif event.is_action_pressed(&"ui_right", true):
+		_selected = mini(_selected + 1, _digits.size() - 1)
+		_refresh()
+	elif event.is_action_pressed(&"ui_up", true):
+		_turn(1)
+	elif event.is_action_pressed(&"ui_down", true):
+		_turn(-1)
+	elif event is InputEventJoypadButton and event.is_action_pressed(&"ui_accept"):
+		_try()
+	elif event is InputEventJoypadButton and event.is_action_pressed(&"ui_cancel"):
+		close()
+	else:
+		return false
+	return true
+
+
 func _input(event: InputEvent) -> void:
 	if not is_open:
 		return
@@ -150,22 +172,12 @@ func _input(event: InputEvent) -> void:
 			_digits[_selected] = key - KEY_KP_0
 			_selected = mini(_selected + 1, _digits.size() - 1)
 			_refresh()
-		elif key == KEY_LEFT:
-			_selected = maxi(_selected - 1, 0)
-			_refresh()
-		elif key == KEY_RIGHT:
-			_selected = mini(_selected + 1, _digits.size() - 1)
-			_refresh()
-		elif key == KEY_UP:
-			_turn(1)
-		elif key == KEY_DOWN:
-			_turn(-1)
 		elif key == KEY_ENTER or key == KEY_KP_ENTER:
 			_try()
 		elif key == KEY_ESCAPE:
 			close()
 		else:
-			handled = false
+			handled = _navigate(event)
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		match (event as InputEventMouseButton).button_index:
 			MOUSE_BUTTON_WHEEL_UP:
@@ -177,6 +189,6 @@ func _input(event: InputEvent) -> void:
 			_:
 				handled = false
 	else:
-		handled = false
+		handled = _navigate(event)
 	if handled:
 		get_viewport().set_input_as_handled()

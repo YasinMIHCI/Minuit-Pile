@@ -12,6 +12,7 @@ const LANGUAGE_NAME_KEYS: Dictionary[String, String] = {
 @onready var _resume_button: Button = %Resume
 @onready var _language_button: Button = %Language
 var _options: OptionsPanel
+var _controls: ControlsPanel
 
 
 func _ready() -> void:
@@ -35,14 +36,41 @@ func _ready() -> void:
 		(%Box as Control).visible = true
 		_resume_button.grab_focus())
 	options_center.add_child(_options)
+	# Les commandes : un bouton juste après « Options ».
+	var controls_button := Button.new()
+	controls_button.text = "PAUSE_CONTROLS"
+	controls_button.custom_minimum_size = Vector2(0, 60)
+	controls_button.add_theme_font_size_override(&"font_size", 28)
+	controls_button.pressed.connect(open_controls)
+	%Box.add_child(controls_button)
+	%Box.move_child(controls_button, (%Options as Control).get_index() + 1)
+	_controls = ControlsPanel.new()
+	_controls.visible = false
+	_controls.closed.connect(func() -> void:
+		(%Box as Control).visible = true
+		controls_button.grab_focus())
+	options_center.add_child(_controls)
+	# Manette débranchée en pleine partie : on met en pause (on ne joue plus).
+	Input.joy_connection_changed.connect(func(_device: int, connected: bool) -> void:
+		if not connected and Gamepad.using_gamepad:
+			open())
 	Settings.changed.connect(_refresh_language_button)
 	_refresh_language_button()
+	Achievements.steam.overlay_toggled.connect(func(active: bool) -> void:
+		if active:
+			open())
+
+
+## Le jeu se met en pause quand on passe à une autre fenêtre (réglage des options).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and Settings.pause_on_focus_loss and not Debug.scripted_run:
+		open()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"pause"):
 		return
-	if _options.visible:
+	if _options.visible or _controls.visible:
 		return
 	if visible:
 		resume()
@@ -87,6 +115,12 @@ func _refresh_language_button() -> void:
 func open_options() -> void:
 	(%Box as Control).visible = false
 	_options.open()
+
+
+## Ouvre la liste des commandes.
+func open_controls() -> void:
+	(%Box as Control).visible = false
+	_controls.open()
 
 
 ## Quitte la boucle en cours pour l'écran-titre. Rien n'est perdu : les souvenirs sont

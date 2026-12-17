@@ -14,6 +14,10 @@ var current_tab: NotebookModel.Tab = NotebookModel.Tab.PEOPLE
 
 var _tab_buttons: Array[Button] = []
 
+## Défilement de la page : un cran (croix, flèches) et le stick droit (pixels par seconde).
+const SCROLL_STEP: float = 60.0
+const STICK_SCROLL_SPEED: float = 900.0
+
 @onready var _page: PanelContainer = %Page
 @onready var _title: Label = %Title
 @onready var _tabs: HBoxContainer = %Tabs
@@ -58,15 +62,37 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed(&"toggle_notebook") or event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 			close()
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed(&"ui_right"):
+		elif event.is_action_pressed(&"ui_right") or event.is_action_pressed(&"tab_next"):
 			set_tab((int(current_tab) + 1) % TAB_KEYS.size())
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed(&"ui_left"):
+		elif event.is_action_pressed(&"ui_down", true):
+			_scroll_page(SCROLL_STEP)
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(&"ui_up", true):
+			_scroll_page(-SCROLL_STEP)
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"tab_previous"):
 			set_tab((int(current_tab) + TAB_KEYS.size() - 1) % TAB_KEYS.size())
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"toggle_notebook") and can_open():
 		open()
 		get_viewport().set_input_as_handled()
+
+
+## La page défile au stick droit de la manette.
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	var stick := Gamepad.get_look_vector()
+	if absf(stick.y) > 0.0:
+		_scroll_page(stick.y * STICK_SCROLL_SPEED * delta)
+
+
+## Fait défiler la page de amount pixels (vers le bas si positif).
+func _scroll_page(amount: float) -> void:
+	var bar := _content.get_v_scroll_bar()
+	if bar != null:
+		bar.value = clampf(bar.value + amount, bar.min_value, bar.max_value)
 
 
 ## Vrai si on peut ouvrir le carnet maintenant (pas pendant une conversation, un examen,

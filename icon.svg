@@ -1,17 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- Icône provisoire : une montre à gousset qui marque minuit pile -->
-  <rect width="128" height="128" rx="20" fill="#1b1a22"/>
-  <circle cx="64" cy="14" r="7" fill="none" stroke="#d4a64a" stroke-width="4"/>
-  <rect x="58" y="20" width="12" height="10" rx="2" fill="#d4a64a" stroke="#000" stroke-width="2"/>
-  <circle cx="64" cy="72" r="44" fill="#d4a64a" stroke="#000" stroke-width="5"/>
-  <circle cx="64" cy="72" r="35" fill="#f3ead2" stroke="#000" stroke-width="3"/>
-  <g stroke="#000" stroke-width="4" stroke-linecap="round">
-    <line x1="64" y1="41" x2="64" y2="49"/>
-    <line x1="95" y1="72" x2="87" y2="72"/>
-    <line x1="64" y1="103" x2="64" y2="95"/>
-    <line x1="33" y1="72" x2="41" y2="72"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <!-- Icône du jeu : une montre à gousset Art déco qui marque minuit pile, sur un soleil doré. -->
+  <rect width="128" height="128" rx="22" fill="#15141c"/>
+  <!-- Cadre à gradins -->
+  <path d="M10 26 V10 H26 M102 10 H118 V26 M118 102 V118 H102 M26 118 H10 V102" fill="none" stroke="#b8893a" stroke-width="3"/>
+  <path d="M16 30 V16 H30 M98 16 H112 V30 M112 98 V112 H98 M30 112 H16 V98" fill="none" stroke="#b8893a" stroke-width="1.5"/>
+  <!-- Soleil -->
+  <g stroke="#d4a64a" stroke-width="2" stroke-linecap="round" opacity="0.55">
+    <line x1="64" y1="74" x2="64" y2="8"/>
+    <line x1="64" y1="74" x2="98" y2="14"/>
+    <line x1="64" y1="74" x2="30" y2="14"/>
+    <line x1="64" y1="74" x2="120" y2="40"/>
+    <line x1="64" y1="74" x2="8" y2="40"/>
+    <line x1="64" y1="74" x2="122" y2="74"/>
+    <line x1="64" y1="74" x2="6" y2="74"/>
+    <line x1="64" y1="74" x2="118" y2="108"/>
+    <line x1="64" y1="74" x2="10" y2="108"/>
   </g>
-  <line x1="64" y1="72" x2="64" y2="56" stroke="#8b1a1a" stroke-width="8" stroke-linecap="round"/>
-  <line x1="64" y1="72" x2="64" y2="45" stroke="#000" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="64" cy="72" r="4" fill="#000"/>
+  <!-- Anneau et couronne -->
+  <circle cx="64" cy="20" r="7" fill="none" stroke="#000" stroke-width="6"/>
+  <circle cx="64" cy="20" r="7" fill="none" stroke="#e2b85a" stroke-width="3"/>
+  <rect x="57" y="26" width="14" height="10" rx="2" fill="#e2b85a" stroke="#000" stroke-width="2.5"/>
+  <!-- Boîtier à gradins -->
+  <circle cx="64" cy="76" r="44" fill="#e2b85a" stroke="#000" stroke-width="5"/>
+  <circle cx="64" cy="76" r="38" fill="#b8893a" stroke="#000" stroke-width="1.5"/>
+  <circle cx="64" cy="76" r="34" fill="#f3ead2" stroke="#000" stroke-width="3"/>
+  <!-- Cadran : 12, 3, 6, 9 et petites marques -->
+  <g stroke="#000" stroke-width="4" stroke-linecap="round">
+    <line x1="64" y1="46" x2="64" y2="54"/>
+    <line x1="94" y1="76" x2="86" y2="76"/>
+    <line x1="64" y1="106" x2="64" y2="98"/>
+    <line x1="34" y1="76" x2="42" y2="76"/>
+  </g>
+  <g stroke="#000" stroke-width="2" stroke-linecap="round">
+    <line x1="79" y1="50" x2="77" y2="54"/>
+    <line x1="90" y1="61" x2="86" y2="63"/>
+    <line x1="90" y1="91" x2="86" y2="89"/>
+    <line x1="79" y1="102" x2="77" y2="98"/>
+    <line x1="49" y1="102" x2="51" y2="98"/>
+    <line x1="38" y1="91" x2="42" y2="89"/>
+    <line x1="38" y1="61" x2="42" y2="63"/>
+    <line x1="49" y1="50" x2="51" y2="54"/>
+  </g>
+  <!-- Les aiguilles, toutes deux sur minuit -->
+  <line x1="64" y1="76" x2="64" y2="60" stroke="#8b1a1a" stroke-width="8" stroke-linecap="round"/>
+  <line x1="64" y1="76" x2="64" y2="49" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="64" cy="76" r="5" fill="#000"/>
+  <circle cx="64" cy="76" r="2" fill="#e2b85a"/>
 </svg>

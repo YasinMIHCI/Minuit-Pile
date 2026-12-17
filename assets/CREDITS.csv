@@ -181,3 +181,5 @@ path,title,author,source,license
 "assets/audio/sfx/step_wood_6.ogg","Pas sur parquet","congusbongus, d'après swuing (freesound.org/s/38876)","https://opengameart.org/content/footsteps-on-different-surfaces","CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) ; converti en OGG mono, volume normalisé"
 "assets/audio/sfx/step_wood_7.ogg","Pas sur parquet","congusbongus, d'après swuing (freesound.org/s/38876)","https://opengameart.org/content/footsteps-on-different-surfaces","CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) ; converti en OGG mono, volume normalisé"
 "assets/audio/sfx/step_wood_8.ogg","Pas sur parquet","congusbongus, d'après swuing (freesound.org/s/38876)","https://opengameart.org/content/footsteps-on-different-surfaces","CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) ; converti en OGG mono, volume normalisé"
+"assets/ui/splash.svg","Écran de démarrage (montre de minuit)","Minuit Pile (dessin SVG)","fait pour le projet","propriété du projet"
+"assets/ui/splash.png","Écran de démarrage (montre de minuit)","Minuit Pile (rendu par tools/release/make_icons.gd)","fait pour le projet","propriété du projet"
