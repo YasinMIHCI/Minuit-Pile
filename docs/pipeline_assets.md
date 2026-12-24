@@ -74,6 +74,19 @@ Ce qu'il fait : garder les maillages (et le squelette d'un personnage), applique
 
 ---
 
+Options pour les modèles d'IA (millions de triangles) :
+- `--max-tris 8000` : le budget ; la réduction se fait en plusieurs passes.
+- `--texture 2048` : garde une grande texture (1024 sinon), pour un grand meuble qu'on voit de près ;
+- `--glow 0.72 0.45` : les faces claires (clarté > 0,72) au-dessus de 45 % de la hauteur deviennent
+  un abat-jour lumineux (lampes, appliques).
+- `--split 0.56` : réduit séparément le bas et le haut (un abat-jour plissé prenait tous les
+  triangles du pied).
+
+Après le premier import, mettre les textures extraites en `compress/mode=2` (VRAM compressée), avec
+`mipmaps/generate=true` et `process/size_limit=1024` pour un petit objet. Un objet collé au mur ou
+minuscule ne fait pas d'ombre : l'ajouter à `NO_SHADOW` dans `tools/import/asset_post_import.gd`
+(puis effacer ses fichiers dans `.godot/imported/` pour forcer le réimport).
+
 ## 4. L'import dans Godot
 
 On ne règle rien : le script `tools/import/asset_post_import.gd` est appliqué à chaque modèle importé (réglage par défaut de l'importeur, dans `project.godot`). Pour tout ce qui est dans `res://assets/models/` :
@@ -159,3 +172,20 @@ Premier exemple : le majordome (`characters/test_butler/test_butler.tres`) utili
 
 ## 8. Les polices
 Polices libres (licence OFL) dans `assets/fonts/<famille>/`, chacune avec son fichier `OFL.txt` (obligatoire : la licence doit accompagner la police). `DecoStyle` (`ui/theme/deco_style.gd`) les charge ; si un fichier manque, une police de Windows la remplace. Pour en changer une, remplacer le fichier et le chemin en haut de `deco_style.gd`, et mettre à jour `assets/CREDITS.csv`.
+
+## Fabriquer un modèle par script, d'après une image
+
+Pour un meuble ou un objet aux formes nettes, `tools/blender/decor_kit.py` donne des matières (bois,
+marbre, métal, tissu, verre), des formes (balayages, nappes, pièces tournées) et la cuisson de tout
+le détail dans une seule texture. Pour une sculpture, `tools/blender/clay.py` modèle des volumes qui
+se fondent ; la version très fine est ensuite peinte sur une version légère.
+
+- `make_decor_lot2.py` et `make_sculptures.py` écrivent `sources/models/<id>/<id>.glb`. Options :
+  `--only a,b`, `--preview <dossier>` (une image de chacun), `--fast` (essai rapide).
+- Ensuite `clean_asset.py`, comme pour un modèle d'IA.
+- **Traits d'encre** : un objet de `assets/models/props/` qui a une texture reçoit `soft_lines`
+  (`asset_post_import.gd`) : l'encre trace sa silhouette et presque pas ses arêtes, sinon un visage ou
+  des cannelures deviennent noirs. Si l'on change ce script d'import, effacer
+  `.godot/imported/<nom>.glb-*` pour que Godot refasse l'import.
+- **Textures** : dans le `.jpg.import`, `compress/mode=2` (VRAM), sinon la mémoire vidéo grimpe.
+- **Beaucoup d'exemplaires dans une pièce** : ajouter le modèle à `ManorBuilder.REPEATED_MODELS`.

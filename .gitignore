@@ -17,3 +17,13 @@ desktop.ini
 
 # Téléchargements bruts (archives, packs) : on ne garde dans le dépôt que les fichiers nettoyés
 sources/downloads/
+
+# Modèles bruts de l'IA (70 Mo chacun) : gardés sur le PC, le jeu utilise la version nettoyée
+sources/models/light_wall_sconce/light_wall_sconce.glb
+sources/models/radiator_cast_iron/radiator_cast_iron.glb
+sources/models/light_table_lamp/light_table_lamp.glb
+sources/models/vase_flowers_tall/vase_flowers_tall.glb
+sources/models/vase_flowers_small/vase_flowers_small.glb
+sources/models/plant_fern_stand/plant_fern_stand.glb
+sources/models/mirror_deco/mirror_deco.glb
+sources/models/manor_shell/manor_shell.glb

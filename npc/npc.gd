@@ -430,7 +430,9 @@ func _apply_full(plan: NpcPlan, delta: float) -> void:
 		if direction.length() < 0.05:
 			direction = to_target
 	direction = direction.normalized()
-	var speed := _get_physical_speed(plan)
+	# Jamais plus loin que son but en une seule image : quand le temps s'accélère, il le dépassait,
+	# faisait demi-tour et tournait autour sans jamais arriver (un événement pouvait être manqué).
+	var speed := minf(_get_physical_speed(plan), to_target.length() / maxf(delta, 0.0001)) if same_floor else _get_physical_speed(plan)
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	_move_with_gravity(delta)

@@ -12,6 +12,10 @@ uniform vec2 uv_scale = vec2(1.0);
 // Lumière propre (lampes, fenêtres éclairées) : ajoutée telle quelle, sans ombre.
 uniform vec3 emission : source_color = vec3(0.0);
 uniform float emission_energy : hint_range(0.0, 8.0) = 1.0;
+/** Toujours dehors : ne reçoit jamais l'ambiance d'une pièce (la façade au-dessus d'une annexe). */
+uniform bool outdoors = false;
+/** Modèle dont les détails sont peints dans la texture : l'encre trace sa silhouette, presque pas ses arêtes. */
+uniform bool soft_lines = false;
 
 group_uniforms toon;
 /** Seuil entre l'ombre et la demi-teinte (lumière reçue, de 0 à 1). */
@@ -184,7 +188,7 @@ vec3 pattern_apply(vec3 base) {
 // On regarde un peu devant la face (le long de sa normale) : le côté intérieur d'un mur de façade
 // est dans la pièce, son côté extérieur dehors.
 vec4 toon_room_ambient() {
-	if (ambient_zones_grid.z <= 0.0) {
+	if (outdoors || ambient_zones_grid.z <= 0.0) {
 		return vec4(0.0);
 	}
 	vec3 p = world_position + normalize(world_normal) * 0.12;

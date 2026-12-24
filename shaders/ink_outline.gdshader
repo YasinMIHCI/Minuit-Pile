@@ -23,6 +23,8 @@ uniform float thickness : hint_range(0.5, 4.0) = 2.0;
 uniform float depth_threshold : hint_range(0.005, 0.5) = 0.06;
 /** Sensibilité aux arêtes : plus petit = plus de traits. */
 uniform float normal_threshold : hint_range(0.05, 2.0) = 0.4;
+/** Ce qui reste des traits d'arête sur les modèles aux détails peints (soft_lines dans toon_common). */
+uniform float soft_line_strength : hint_range(0.0, 1.0) = 0.2;
 /** Distance (m) où les traits commencent à s'effacer, puis où ils ont disparu. */
 uniform float fade_start = 20.0;
 uniform float fade_end = 50.0;
@@ -80,7 +82,9 @@ vec3 view_normal(vec2 uv, vec2 step_uv, mat4 inv_projection) {
 
 void fragment() {
 	float scale = VIEWPORT_SIZE.y / 1080.0;
-	vec2 step_uv = vec2(thickness * scale) / VIEWPORT_SIZE;
+	// Au moins un pixel : sur une petite image (qualité minimale), un pixel comparé à lui-même n'a
+	// pas de pente et, en OpenGL, tout l'extérieur devenait noir.
+	vec2 step_uv = vec2(max(thickness * scale, 1.0)) / VIEWPORT_SIZE;
 	vec2 uv = SCREEN_UV;
 
 	float center = view_depth(uv, INV_PROJECTION_MATRIX);
@@ -100,6 +104,10 @@ void fragment() {
 	float bend = max(1.0 - dot(normal_center, view_normal(uv + vec2(step_uv.x, 0.0), step_uv, inv_projection)),
 		1.0 - dot(normal_center, view_normal(uv + vec2(0.0, step_uv.y), step_uv, inv_projection)));
 	float crease = smoothstep(normal_threshold * 0.7, normal_threshold, bend);
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+	// Un buste, un pilastre cannelé : trop d'arêtes, l'encre noircirait tout. Leur rugosité le signale.
+	crease *= texture(normal_texture, uv).a < 0.75 ? soft_line_strength : 1.0;
+#endif
 
 	float fade = 1.0 - smoothstep(fade_start, fade_end, center);
 	float ink = max(silhouette, crease) * fade;

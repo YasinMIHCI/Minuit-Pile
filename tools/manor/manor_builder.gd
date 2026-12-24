@@ -52,6 +52,32 @@ const FIXTURE_TOPS: Dictionary[String, float] = {
 ## Au-delà de cette longueur de tige, on ne suspend pas le luminaire au plafond : il reste un globe.
 const MAX_ROD: float = 2.2
 
+## Les radiateurs, sous les fenêtres des pièces habillées (étape 8.7) : modèle, échelle (1,24 m de
+## large, un peu moins que la fenêtre) et profondeur.
+const RADIATOR_MODEL: String = "radiator_cast_iron"
+const RADIATOR_SCALE: float = 0.93
+const RADIATOR_DEPTH: float = 0.2
+const RADIATOR_WIDTH: float = 1.24
+## Les appliques : modèle, demi-profondeur, hauteur de leur bas au-dessus du sol.
+const SCONCE_MODEL: String = "light_wall_sconce"
+const SCONCE_HALF_DEPTH: float = 0.095
+const SCONCE_HEIGHT: float = 1.75
+const SCONCE_TOP: float = 2.25
+
+## La demi-taille (largeur, profondeur) des meubles sans « size » dans le plan, pour savoir quel
+## morceau de mur ils cachent (les autres : 90 x 70 cm).
+const PROP_HALF_SIZES: Dictionary[String, Vector2] = {
+	"fireplace": Vector2(1.05, 0.3), "wardrobe": Vector2(0.75, 0.3), "sideboard": Vector2(0.95, 0.25),
+	"bed": Vector2(0.9, 1.05), "piano": Vector2(0.8, 1.0), "dressing_table": Vector2(0.65, 0.3),
+	"console": Vector2(0.6, 0.21), "side_chair": Vector2(0.23, 0.26), "fern": Vector2(0.36, 0.36),
+	"tall_vase": Vector2(0.35, 0.18), "pedestal": Vector2(0.3, 0.2), "hall_bench": Vector2(0.74, 0.24),
+	"umbrella_stand": Vector2(0.18, 0.15), "display_cabinet": Vector2(0.55, 0.22), "pilaster": Vector2(0.25, 0.1),
+	"tall_mirror": Vector2(0.6, 0.1), "serving_trolley": Vector2(0.43, 0.25), "champagne_buffet": Vector2(1.1, 0.45),
+}
+
+## Les modèles posés en de nombreux exemplaires dans une pièce (voir _share_copies).
+const REPEATED_MODELS: Array[String] = ["pilaster_deco", "table_setting", "mirror_tall"]
+
 ## Problèmes trouvés pendant la construction (ouverture hors d'un mur, spot dans une pièce inconnue…).
 var warnings: PackedStringArray = []
 
@@ -71,6 +97,8 @@ var _level_cells: Dictionary[String, Dictionary] = {}
 ## Les moulures en cours, par « pièce|matière ».
 var _trims: Dictionary[String, SurfaceTool] = {}
 var _trim_meshes: Dictionary[String, BoxMesh] = {}
+## Tous les murs, pour y accrocher le décor une fois les meubles posés (_build_wall_decor).
+var _runs: Array[WallRun] = []
 
 
 ## Construit le manoir. plan : le dictionnaire renvoyé par ManorPlan.get_plan().
@@ -91,9 +119,13 @@ func build(plan: Dictionary) -> Node3D:
 		_build_spot(spot)
 	for prop: Dictionary in _list("props"):
 		_build_prop(prop)
+	_build_wall_decor()
+	if _plan.has("facade"):
+		FacadeBuilder.new().build(self, _plan["facade"])
 	_build_lights()
 	_build_trims()
 	_build_occluders()
+	_share_copies()
 	_merge_static_meshes(_root)
 	_build_ambient_zones()
 	for zone: Dictionary in _list("private_zones"):
@@ -468,6 +500,7 @@ func _build_walls() -> void:
 	_attach_openings(runs)
 	for run: WallRun in runs:
 		_build_run(run)
+	_runs = runs
 
 
 ## Repère les murs qui se continuent bout à bout sur la même ligne. On ne les prolonge pas l'un
@@ -1459,6 +1492,155 @@ func _build_private_zone(data: Dictionary) -> void:
 		collision.position = Vector3(rect.get_center().x - main.get_center().x, 0.0, rect.get_center().y - main.get_center().y)
 		zone.add_child(collision)
 	_group(room_id).add_child(zone)
+
+
+# --- Décor des murs (étape 8.7) --------------------------------------------------------
+
+## Les radiateurs sous les fenêtres et les appliques entre les ouvertures. Ils se placent tout
+## seuls, là où ni une ouverture, ni un rideau, ni un meuble, ni un escalier ne gêne : quand le
+## plan change, ils suivent. « sconces » dans le plan : {pièce: [écart en mètres, nombre maximum]}.
+func _build_wall_decor() -> void:
+	var sconces: Dictionary = _plan.get("sconces", {})
+	var counts: Dictionary[String, int] = {}
+	for run: WallRun in _runs:
+		for side: int in 2:
+			var index := run.before if side == 0 else run.after
+			if index == OUTSIDE or not _is_dressed(index):
+				continue
+			if _room_floor(index) < float(run.level["low"]) - 0.01 or _room_floor(index) > float(run.level["high"]):
+				continue
+			var room_id := String(_rooms[index]["id"])
+			if run.before == OUTSIDE or run.after == OUTSIDE:
+				_add_radiators(run, side, index)
+			if sconces.has(room_id):
+				var setting: Array = sconces[room_id]
+				_add_sconces(run, side, index, float(setting[0]), int(setting[1]), counts)
+
+
+## Vrai pour une pièce à papier peint (ni cave, ni service, ni serre, ni passage secret).
+func _is_dressed(index: int) -> bool:
+	var room := _rooms[index]
+	var wall := String(room.get("wall_mat", "wall_cream"))
+	return not (wall in BARE_WALLS or wall in SERVICE_WALLS or bool(room.get("secret", false)) or bool(room.get("glass_walls", false)))
+
+
+func _add_radiators(run: WallRun, side: int, index: int) -> void:
+	var blocked := _blocked_spans(run, side, index, 0.0)
+	for hole: Dictionary in run.holes:
+		var sill := float(hole["y0"]) - _room_floor(index)
+		if String((hole["data"] as Dictionary).get("kind", "")) != "window" or sill < 0.85 or sill > 1.2:
+			continue
+		var middle := (float(hole["a"]) + float(hole["b"])) * 0.5
+		var half := RADIATOR_WIDTH * 0.5
+		if float(hole["b"]) - float(hole["a"]) < RADIATOR_WIDTH:
+			continue
+		if blocked.any(func(span: Vector2) -> bool: return span.x < middle + half and span.y > middle - half):
+			continue
+		_hang(run, side, index, "Radiator", RADIATOR_MODEL, middle, 0.0, RADIATOR_DEPTH * 0.5 + 0.01, RADIATOR_SCALE)
+
+
+func _add_sconces(run: WallRun, side: int, index: int, spacing: float, maximum: int, counts: Dictionary[String, int]) -> void:
+	var room_id := String(_rooms[index]["id"])
+	var thickness := EXTERIOR_THICKNESS if run.before == OUTSIDE or run.after == OUTSIDE else INTERIOR_THICKNESS
+	var floor_y := _room_floor(index)
+	var free: Array[Vector2] = [Vector2(run.start + thickness * 0.5 + 0.35, run.end - thickness * 0.5 - 0.35)]
+	for hole: Dictionary in run.holes:
+		if float(hole["y0"]) < floor_y + SCONCE_TOP and float(hole["y1"]) > floor_y + SCONCE_HEIGHT:
+			# Un rideau dépasse de la fenêtre, un chambranle de la porte.
+			free = _subtract(free, float(hole["a"]) - 0.6, float(hole["b"]) + 0.6)
+	for span: Vector2 in _blocked_spans(run, side, index, 0.3):
+		free = _subtract(free, span.x, span.y)
+	for span: Vector2 in free:
+		var length := span.y - span.x
+		if length < 0.1:
+			continue
+		var number := maxi(1, roundi(length / spacing))
+		for i: int in number:
+			if counts.get(room_id, 0) >= maximum:
+				return
+			counts[room_id] = counts.get(room_id, 0) + 1
+			_hang(run, side, index, "Sconce", SCONCE_MODEL, span.x + length * (i + 0.5) / number, SCONCE_HEIGHT, SCONCE_HALF_DEPTH, 1.0)
+
+
+## Les morceaux du mur cachés par un meuble, un objet accroché ou un escalier (plus une marge).
+func _blocked_spans(run: WallRun, side: int, index: int, margin: float) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	var direction := -1.0 if side == 0 else 1.0
+	var room_id := String(_rooms[index]["id"])
+	for prop: Dictionary in _list("props"):
+		if String(prop.get("room", "")) != room_id or String(prop.get("block", "")) == "rug":
+			continue
+		var params: Dictionary = prop.get("params", {})
+		var half := Vector2(0.45, 0.35)
+		if params.get("size") is Array:
+			half = Vector2(float(params["size"][0]), float(params["size"][2])) * 0.5
+		elif PROP_HALF_SIZES.has(String(prop.get("block", ""))):
+			half = PROP_HALF_SIZES[String(prop["block"])]
+		# Le meuble tourné vers l'est ou l'ouest a sa largeur le long de z.
+		var at := Vector2(float(prop["at"][0]), float(prop["at"][1]))
+		if absf(sin(deg_to_rad(yaw_for(prop.get("face", 0.0), at)))) > 0.7:
+			half = Vector2(half.y, half.x)
+		var along := at.y if run.vertical else at.x
+		var away := ((at.x if run.vertical else at.y) - run.line) * direction
+		var half_along := half.y if run.vertical else half.x
+		var half_away := half.x if run.vertical else half.y
+		if away - half_away < 0.55 and away > 0.0:
+			result.append(Vector2(along - half_along - margin, along + half_along + margin))
+	for flight: Dictionary in _list("stairs"):
+		if String(flight.get("room", "")) != room_id:
+			continue
+		var rect := rect_of(flight).grow(0.1)
+		var near := (rect.position.x <= run.line and rect.end.x >= run.line) if run.vertical else (rect.position.y <= run.line and rect.end.y >= run.line)
+		if near:
+			result.append(Vector2(rect.position.y, rect.end.y) if run.vertical else Vector2(rect.position.x, rect.end.x))
+	return result
+
+
+## Accroche un modèle (son devant vers la pièce) contre un mur, sans collision.
+func _hang(run: WallRun, side: int, index: int, base_name: String, model_id: String, along: float, height: float, half_depth: float, scale: float) -> void:
+	var thickness := EXTERIOR_THICKNESS if run.before == OUTSIDE or run.after == OUTSIDE else INTERIOR_THICKNESS
+	var direction := -1.0 if side == 0 else 1.0
+	var offset := direction * (thickness * 0.5 + half_depth)
+	var y := _room_floor(index) + height
+	var at := Vector3(run.line + offset, y, along) if run.vertical else Vector3(along, y, run.line + offset)
+	var instance := add_model(_sub_group(String(_rooms[index]["id"]), "Props"), base_name, model_id, at, scale)
+	if instance == null:
+		return
+	# Un modèle regarde vers -Z.
+	if run.vertical:
+		instance.rotation_degrees.y = -90.0 * direction
+	else:
+		instance.rotation_degrees.y = 180.0 if direction > 0.0 else 0.0
+
+
+## Les modèles répétés dans une même pièce, sans collision, deviennent un seul ModelCopies.
+func _share_copies() -> void:
+	for group: Node3D in _groups.values():
+		var props := group.get_node_or_null(^"Props") as Node3D
+		if props == null:
+			continue
+		var found: Dictionary[String, Array] = {}
+		for child: Node in props.get_children():
+			# BlockProps._decor : un nœud simple qui ne contient que le modèle.
+			if child is CollisionObject3D or child.get_child_count() != 1:
+				continue
+			var path := child.get_child(0).scene_file_path
+			for model_id: String in REPEATED_MODELS:
+				if path == BlockProps.MODEL_PATH % [model_id, model_id]:
+					if not found.has(model_id):
+						found[model_id] = []
+					found[model_id].append(child)
+		for model_id: String in found:
+			if found[model_id].size() < 2:
+				continue
+			var copies := ModelCopies.new()
+			copies.model_id = model_id
+			copies.name = _unique_name(props, model_id.to_pascal_case() + "Copies")
+			for node: Node3D in found[model_id]:
+				copies.places.append(node.transform * (node.get_child(0) as Node3D).transform)
+				props.remove_child(node)
+				node.free()
+			props.add_child(copies)
 
 
 # --- Fin -----------------------------------------------------------------------------------

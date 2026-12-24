@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Les vrais modèles des meubles et des objets de l'histoire.
 const MODEL_PATH: String = "res://assets/models/props/%s/%s.glb"
+## Le dessus de la gaine de marbre (pedestal_marble).
+const PEDESTAL_TOP: float = 1.1
 
 
 ## Fabrique un meuble. Renvoie null si le type est inconnu.
@@ -101,6 +103,36 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 			return _gramophone(builder)
 		"radio_set":
 			return _radio_set(builder)
+		"console":
+			return _decor(builder, "console_deco", Vector3(1.2, 0.85, 0.42))
+		"side_chair":
+			return _decor(builder, "chair_side", Vector3(0.46, 0.95, 0.5))
+		"fern":
+			return _decor(builder, "plant_fern_stand", Vector3(0.36, 1.0, 0.36))
+		"tall_vase":
+			return _decor(builder, "vase_flowers_tall", Vector3(0.34, 1.0, 0.34))
+		"pedestal":
+			return _pedestal(builder, params)
+		"hall_bench":
+			return _decor(builder, "hall_bench", Vector3(1.47, 0.55, 0.47))
+		"umbrella_stand":
+			return _decor(builder, "umbrella_stand", Vector3(0.32, 0.65, 0.25))
+		"display_cabinet":
+			return _decor(builder, "display_cabinet", Vector3(1.09, 1.8, 0.44))
+		"card_table":
+			return _decor(builder, "card_table", Vector3(0.87, 0.75, 0.87))
+		"cocktail_table":
+			return _decor(builder, "cocktail_table", Vector3(0.7, 0.75, 0.7))
+		"champagne_buffet":
+			return _decor(builder, "champagne_buffet", Vector3(2.17, 0.95, 0.9))
+		"serving_trolley":
+			return _decor(builder, "serving_trolley", Vector3(0.85, 0.9, 0.5))
+		"pilaster":
+			return _decor(builder, "pilaster_deco", Vector3.ZERO)
+		"tall_mirror":
+			return _decor(builder, "mirror_tall", Vector3.ZERO)
+		"decor":
+			return _decor(builder, String(params.get("model", "")), Vector3.ZERO)
 	return null
 
 
@@ -157,6 +189,32 @@ static func _mat(params: Dictionary, default: String) -> String:
 	return String(params.get("mat", default))
 
 
+# --- Décor (étape 8.7) -------------------------------------------------------------
+
+## Un objet de décor fait d'un seul modèle (sources/models/, docs/decor_ia.md). size : sa
+## collision ; Vector3.ZERO pour ce qui est posé sur un meuble ou accroché au mur (aucune).
+static func _decor(b: ManorBuilder, model_id: String, size: Vector3) -> Node3D:
+	if size == Vector3.ZERO:
+		var plain := Node3D.new()
+		if model(plain, model_id) == null:
+			b.warnings.append("Modèle de décor introuvable : %s" % model_id)
+		return plain
+	var body := _body()
+	if model(_visual(body), model_id) == null:
+		b.warnings.append("Modèle de décor introuvable : %s" % model_id)
+	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+## Une gaine de marbre. « top » : la sculpture posée dessus (un buste, un bronze).
+static func _pedestal(b: ManorBuilder, params: Dictionary) -> Node3D:
+	var body := _decor(b, "pedestal_marble", Vector3(0.4, 1.7, 0.4))
+	var top := String(params.get("top", ""))
+	if not top.is_empty() and model(body.get_node(^"Visual"), top, Vector3(0, PEDESTAL_TOP, 0)) == null:
+		b.warnings.append("Modèle de décor introuvable : %s" % top)
+	return body
+
+
 # --- Meubles d'intérieur ----------------------------------------------------------
 
 static func _table(b: ManorBuilder, params: Dictionary) -> Node3D:
@@ -180,12 +238,13 @@ static func _table(b: ManorBuilder, params: Dictionary) -> Node3D:
 	return body
 
 
-## Une chaise. « model » : "armchair" (fauteuil de table), "simple" (chaise de bistrot), sinon
+## Une chaise. « model » : "armchair" (fauteuil de table), "simple" (chaise de bistrot),
+## "ballroom" (chaise de bal dorée), sinon
 ## la chaise de salle à manger.
 static func _chair(b: ManorBuilder, params: Dictionary) -> Node3D:
 	var body := _body()
 	var v := _visual(body)
-	var kinds := {"armchair": "chair_armchair", "simple": "chair_simple"}
+	var kinds := {"armchair": "chair_armchair", "simple": "chair_simple", "ballroom": "chair_ballroom"}
 	if model(v, String(kinds.get(String(params.get("model", "")), "chair_dining"))) == null:
 		var fabric := _mat(params, "velvet_red")
 		b.add_box(v, "Seat", Vector3(0, 0.45, 0), Vector3(0.46, 0.08, 0.46), fabric)
@@ -400,6 +459,10 @@ static func _sideboard(b: ManorBuilder, params: Dictionary) -> Node3D:
 	var size := _size(params, Vector3(1.9, 0.92, 0.5))
 	var body := _body()
 	var v := _visual(body)
+	# Le vrai buffet Art déco pour la salle à manger ; l'office garde le sien, en blocs.
+	if String(params.get("model", "")) == "deco" and model(v, "sideboard_deco") != null:
+		b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+		return body
 	b.add_box(v, "Body", Vector3(0, size.y * 0.5 + 0.05, 0), Vector3(size.x, size.y - 0.1, size.z), _mat(params, "wood_dark"))
 	b.add_box(v, "Top", Vector3(0, size.y, 0), Vector3(size.x + 0.04, 0.04, size.z + 0.04), "marble")
 	b.add_box(v, "Plinth", Vector3(0, 0.04, 0), Vector3(size.x - 0.1, 0.08, size.z - 0.06), "wood_dark")

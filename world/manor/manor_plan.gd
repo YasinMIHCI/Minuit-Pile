@@ -17,6 +17,9 @@ extends RefCounted
 
 ## Hauteur d'un étage (sol du palier et de la galerie).
 const UPPER_FLOOR: float = 4.5
+## La hauteur d'un pilastre intérieur, et celle du manteau de la cheminée du salon.
+const PILASTER_HEIGHT: float = 4.15
+const MANTEL_TOP: float = 1.34
 ## Niveau du jardin et de la cour.
 const GROUND: float = -0.6
 ## Hauteur sous plafond d'une pièce ordinaire du rez-de-chaussée (le plancher de l'étage fait 20 cm).
@@ -43,6 +46,8 @@ static func get_plan() -> Dictionary:
 		"props": _props(),
 		"lights": _lights(),
 		"private_zones": _private_zones(),
+		"sconces": _sconces(),
+		"facade": _facade(),
 	}
 
 
@@ -330,7 +335,6 @@ static func _upper_openings() -> Array[Dictionary]:
 		# Aile est
 		door(["couloir_etage", "salle_de_bains_invites"], [11.2, -3.5], {"id": "salle_de_bains_invites"}),
 		door(["couloir_etage", "debarras"], [16, -14], {"id": "debarras"}),
-		window("debarras", [18, -14], {"width": 1.0}),
 		window("couloir_etage", [28, -2.25], {"width": 1.2}),
 	]
 	# Les chambres des invités : [pièce, porte sur le couloir, fenêtre].
@@ -758,7 +762,7 @@ static func _props() -> Array[Dictionary]:
 		block("salle_a_manger", "chair", 25.4, -0.85, "N"),
 		block("salle_a_manger", "chair", 19.6, -2.0, "E", {"model": "armchair"}),
 		block("salle_a_manger", "chair", 26.4, -2.0, "W", {"model": "armchair"}),
-		block("salle_a_manger", "sideboard", 27.5, -6.0, "W", {"size": [2.2, 0.92, 0.5]}),
+		block("salle_a_manger", "sideboard", 27.58, -6.0, "W", {"size": [1.84, 0.95, 0.44], "model": "deco"}),
 		block("salle_a_manger", "plant", 27.3, 3.3),
 		block("salle_a_manger", "plant", 18.8, 3.3),
 		# Fumoir
@@ -786,11 +790,11 @@ static func _props() -> Array[Dictionary]:
 		block("salle_de_bal", "drum", 13.2, -11.2, "W", {}, 0.6),
 		block("salle_de_bal", "music_stand", 12.2, -11.2, "W", {}, 0.6),
 		block("salle_de_bal", "radio_desk", -5.3, -18.0, "E"),
-		block("salle_de_bal", "table", 3.0, -19.2, "S", {"size": [3.6, 0.9, 0.8], "cloth": true}),
-		block("salle_de_bal", "chair", -4.0, -8.6, "N"),
-		block("salle_de_bal", "chair", -2.8, -8.6, "N"),
-		block("salle_de_bal", "chair", 3.0, -8.6, "N"),
-		block("salle_de_bal", "chair", 4.2, -8.6, "N"),
+		block("salle_de_bal", "champagne_buffet", 3.0, -19.2, "S"),
+		block("salle_de_bal", "chair", -4.0, -8.6, "N", {"model": "ballroom"}),
+		block("salle_de_bal", "chair", -2.8, -8.6, "N", {"model": "ballroom"}),
+		block("salle_de_bal", "chair", 3.0, -8.6, "N", {"model": "ballroom"}),
+		block("salle_de_bal", "chair", 4.2, -8.6, "N", {"model": "ballroom"}),
 		block("salle_de_bal", "plant", -5.4, -11.4, "N", {"scale": 1.3}),
 		block("salle_de_bal", "plant", 13.4, -8.6, "N", {"scale": 1.3}),
 		block("salle_de_bal", "plant", 13.4, -19.4, "N", {"scale": 1.3}),
@@ -893,7 +897,248 @@ static func _props() -> Array[Dictionary]:
 	props.append_array(_upper_props())
 	props.append_array(_cellar_props())
 	props.append_array(_story_props())
+	props.append_array(_decor_props())
 	return props
+
+
+## Un petit objet posé (sur un meuble, à la hauteur y au-dessus du sol de la pièce) ou accroché.
+static func decor(room_id: String, model_id: String, x: float, z: float, face: Variant, y: float) -> Dictionary:
+	return block(room_id, "decor", x, z, face, {"model": model_id, "size": [0.4, 0.4, 0.3]}, y)
+
+
+## Le décor (étape 8.7, docs/decor_ia.md) : consoles et miroirs, chaises d'appoint, bouquets,
+## fougères, lampes de table, piles de livres. Les radiateurs et les appliques se placent tout seuls
+## (ManorBuilder._build_wall_decor). Contre un mur intérieur, le centre d'une console est à 37 cm de
+## la ligne du mur, celui d'un miroir à 20 cm, celui d'une chaise à 42 cm.
+static func _decor_props() -> Array[Dictionary]:
+	return _small_decor() + _sculptures() + _pilasters() + _dining_decor() + _ballroom_decor()
+
+
+## Les sculptures sur leur gaine de marbre, et les meubles du hall, du salon et du fumoir (lot 2).
+static func _sculptures() -> Array[Dictionary]:
+	var up := UPPER_FLOOR
+	return [
+		# Hall : deux ancêtres gardent l'arcade de la salle de bal, le bronze fait face à l'escalier.
+		block("hall", "pedestal", 2.62, -7.55, "S", {"top": "bust_ancestor"}),
+		block("hall", "pedestal", -2.48, -7.55, "S", {"top": "bust_ancestor"}),
+		block("hall", "pedestal", 5.5, 1.62, "W", {"top": "statue_deco_bronze"}),
+		block("hall", "hall_bench", 5.52, -6.3, "W"),
+		block("hall", "umbrella_stand", 1.95, 3.5, "N"),
+		# Le palier de l'étage.
+		block("hall", "pedestal", -3.6, -7.55, "S", {"top": "bust_lady"}, up),
+		block("hall", "hall_bench", 3.6, -7.55, "S", {}, up),
+		block("hall", "tall_vase", 1.75, -7.6, "S", {}, up),
+		block("hall", "tall_vase", -1.75, -7.6, "S", {}, up),
+		# Salon
+		block("salon", "pedestal", 17.5, -4.05, "W", {"top": "bust_lady"}),
+		block("salon", "pedestal", 6.45, 1.55, "E", {"top": "statue_deco_bronze"}),
+		block("salon", "display_cabinet", 17.58, 0.75, "W"),
+		block("salon", "serving_trolley", 7.2, -7.45, "S"),
+		# Fumoir : la partie de cartes.
+		block("fumoir", "card_table", -8.3, -5.6),
+		block("fumoir", "chair", -8.3, -6.45, "S", {"model": "simple"}),
+		block("fumoir", "chair", -8.3, -4.75, "N", {"model": "simple"}),
+		# Bibliothèque et bureau
+		block("bibliotheque", "pedestal", -12.35, -8.45, "N", {"top": "bust_ancestor"}),
+		block("bibliotheque", "pedestal", -9.65, -8.45, "N", {"top": "bust_ancestor"}),
+		block("bureau", "pedestal", -13.3, -13.45, "N", {"top": "statue_deco_bronze"}),
+	]
+
+
+## Les pilastres (lot 2) : ils encadrent les arcades, les portes et la cheminée. Dans les pièces
+## hautes de 9 m, un second pilastre continue le premier.
+static func _pilasters() -> Array[Dictionary]:
+	const INSIDE: float = 0.235    # du milieu d'un mur intérieur à celui du pilastre
+	const OUTSIDE: float = 0.285   # même chose pour un mur extérieur
+	var result: Array[Dictionary] = []
+	var add := func(room_id: String, x: float, z: float, face: String, tall: bool = false) -> void:
+		result.append(block(room_id, "pilaster", x, z, face, {}, 0.0))
+		if tall:
+			result.append(block(room_id, "pilaster", x, z, face, {}, PILASTER_HEIGHT))
+	for side: float in [-1.0, 1.0]:
+		add.call("hall", 1.45 * side, 4.0 - OUTSIDE, "N", true)
+		add.call("hall", 1.95 * side, -8.0 + INSIDE, "S")
+		add.call("hall", 6.0 - INSIDE, -1.0 + 1.95 * side, "W", true)
+		add.call("salon", 6.0 + INSIDE, -1.0 + 1.95 * side, "E")
+		add.call("salon", 12.0 + 1.4 * side, 4.0 - OUTSIDE, "N")
+		add.call("salon", 11.0 + 1.05 * side, -8.0 + INSIDE, "S")
+		add.call("salle_de_bal", 1.95 * side, -8.0 - INSIDE, "N")
+		add.call("salle_de_bal", 11.0 + 1.05 * side, -8.0 - INSIDE, "N")
+	for x: float in [-3.4, 1.0, 5.0, 9.4]:
+		add.call("salle_de_bal", x, -20.0 + OUTSIDE, "S", true)
+	for z: float in [-12.2, -15.0]:
+		add.call("salle_de_bal", -6.0 + INSIDE, z, "E", true)
+	return result
+
+
+## La salle à manger dressée pour douze, et les candélabres (lot 2).
+static func _dining_decor() -> Array[Dictionary]:
+	const TABLE_TOP: float = 0.76
+	var result: Array[Dictionary] = [
+		decor("salle_a_manger", "table_setting", 20.32, -2.0, "W", TABLE_TOP),
+		decor("salle_a_manger", "table_setting", 25.68, -2.0, "E", TABLE_TOP),
+		decor("salle_a_manger", "candelabra", 21.8, -2.0, "N", TABLE_TOP),
+		decor("salle_a_manger", "candelabra", 24.2, -2.0, "N", TABLE_TOP),
+		decor("salon", "candelabra", 11.64, 3.66, "N", MANTEL_TOP),
+		decor("salon", "candelabra", 12.36, 3.66, "N", MANTEL_TOP),
+		block("salle_a_manger", "sideboard", 25.4, -7.62, "S", {"size": [1.84, 0.95, 0.44], "model": "deco"}),
+		block("salle_a_manger", "display_cabinet", 18.4, 0.9, "E"),
+		block("salle_a_manger", "serving_trolley", 23.0, 3.1, "N"),
+	]
+	for x: float in [20.6, 21.8, 23.0, 24.2, 25.4]:
+		result.append(decor("salle_a_manger", "table_setting", x, -2.57, "N", TABLE_TOP))
+		result.append(decor("salle_a_manger", "table_setting", x, -1.43, "S", TABLE_TOP))
+	return result
+
+
+## La salle de bal (lot 2) : le soleil doré derrière l'orchestre, les grands miroirs, et les
+## guéridons avec leurs chaises, sous la galerie, le long du mur et sur la galerie.
+static func _ballroom_decor() -> Array[Dictionary]:
+	const MIRROR_OFFSET: float = 0.2
+	var up := UPPER_FLOOR
+	var result: Array[Dictionary] = [
+		decor("salle_de_bal", "bandstand_sunburst", 13.66, -14.0, "W", 0.6),
+		block("salle_de_bal", "tall_mirror", 3.6, -8.0 - MIRROR_OFFSET, "N", {}, 0.0),
+		block("salle_de_bal", "tall_mirror", -3.4, -8.0 - MIRROR_OFFSET, "N", {}, 0.0),
+		block("salle_de_bal", "tall_mirror", 7.6, -8.0 - MIRROR_OFFSET, "N", {}, 0.0),
+		block("salle_de_bal", "tall_mirror", -6.0 + MIRROR_OFFSET, -13.6, "E", {}, 0.0),
+	]
+	# [x, z, hauteur du sol, angle de la première chaise]
+	for table: Array in [[-4.5, -12.9, 0.0, 0.0], [-4.5, -14.7, 0.0, 0.0], [5.9, -9.2, 0.0, 90.0], [8.6, -9.2, 0.0, 90.0],
+			[-2.6, -8.95, up, 90.0], [4.6, -8.95, up, 90.0], [7.4, -8.95, up, 90.0]]:
+		var at := Vector2(float(table[0]), float(table[1]))
+		result.append(block("salle_de_bal", "cocktail_table", at.x, at.y, "N", {}, float(table[2])))
+		for turn: float in [0.0, 180.0]:
+			# Une chaise à l'angle a est tournée vers la table (0 : elle est au sud et regarde le nord).
+			var angle := float(table[3]) + turn
+			var place := at + Vector2(sin(deg_to_rad(angle)), cos(deg_to_rad(angle))) * 0.68
+			result.append(block("salle_de_bal", "chair", place.x, place.y, angle, {"model": "ballroom"}, float(table[2])))
+	return result
+
+
+## Les consoles et ce qu'on pose dessus, les chaises d'appoint, les fougères, les livres (lot 1).
+static func _small_decor() -> Array[Dictionary]:
+	const CONSOLE_TOP: float = 0.85
+	const MIRROR: float = 1.3
+	var up := UPPER_FLOOR
+	return [
+		# Hall : deux consoles sous le palier, de part et d'autre de l'arcade de la salle de bal.
+		block("hall", "console", 3.6, -7.63, "S"),
+		decor("hall", "mirror_deco", 3.6, -7.8, "S", MIRROR),
+		decor("hall", "light_table_lamp", 3.3, -7.66, "S", CONSOLE_TOP),
+		decor("hall", "vase_flowers_small", 3.95, -7.66, "S", CONSOLE_TOP),
+		block("hall", "console", -3.4, -7.63, "S"),
+		decor("hall", "mirror_deco", -3.4, -7.8, "S", MIRROR),
+		decor("hall", "light_table_lamp", -3.1, -7.66, "S", CONSOLE_TOP),
+		decor("hall", "vase_flowers_small", -3.75, -7.66, "S", CONSOLE_TOP),
+		block("hall", "side_chair", 4.9, -7.57, "S"),
+		decor("hall", "book_stack", -5.6, -6.9, "E", 0.85),
+		# Salon
+		block("salon", "console", 14.3, -7.63, "S"),
+		decor("salon", "mirror_deco", 14.3, -7.8, "S", MIRROR),
+		decor("salon", "light_table_lamp", 13.95, -7.66, "S", CONSOLE_TOP),
+		decor("salon", "book_stack", 14.65, -7.66, "S", CONSOLE_TOP),
+		block("salon", "fern", 17.45, -5.2),
+		decor("salon", "vase_flowers_small", 6.9, 3.2, "N", 0.76),
+		# Salle à manger
+		block("salle_a_manger", "console", 22.4, -7.63, "S"),
+		decor("salle_a_manger", "mirror_deco", 22.4, -7.8, "S", MIRROR),
+		decor("salle_a_manger", "vase_flowers_tall", 22.4, -7.66, "S", CONSOLE_TOP),
+		decor("salle_a_manger", "light_table_lamp", 27.58, -6.7, "W", 0.95),
+		decor("salle_a_manger", "light_table_lamp", 27.58, -5.3, "W", 0.95),
+		decor("salle_a_manger", "vase_flowers_small", 23.0, -2.0, "S", 0.76),
+		# Fumoir
+		block("fumoir", "fern", -6.6, -7.4),
+		block("fumoir", "side_chair", -6.43, -3.4, "W"),
+		decor("fumoir", "light_table_lamp", -14.9, -7.45, "S", 1.1),
+		decor("fumoir", "book_stack", -10.8, 1.2, "N", 0.85),
+		# Bibliothèque
+		decor("bibliotheque", "light_table_lamp", -10.15, -14.35, "N", 0.76),
+		decor("bibliotheque", "book_stack", -10.2, -13.75, "N", 0.76),
+		decor("bibliotheque", "book_stack", -12.0, -13.6, 200.0, 0.76),
+		decor("bibliotheque", "book_stack", -15.4, -15.7, "E", 0.0),
+		block("bibliotheque", "fern", -15.4, -8.6),
+		# Salle de bal
+		block("salle_de_bal", "tall_vase", 4.5, -19.5, "S"),
+		block("salle_de_bal", "tall_vase", 1.5, -19.5, "S"),
+		# Loge : les fleurs d'un admirateur.
+		block("loge", "tall_vase", 17.5, -8.6, "W"),
+		# Serre
+		block("serre", "fern", -23.0, -8.8),
+		block("serre", "fern", -18.9, -8.8),
+		# Couloir de la famille
+		block("couloir_famille", "console", -6.37, -2.6, "W"),
+		decor("couloir_famille", "mirror_deco", -6.2, -2.6, "W", up + MIRROR),
+		decor("couloir_famille", "light_table_lamp", -6.34, -2.25, "W", up + CONSOLE_TOP),
+		decor("couloir_famille", "vase_flowers_small", -6.34, -2.95, "W", up + CONSOLE_TOP),
+		block("couloir_famille", "side_chair", -6.43, -0.6, "W"),
+		block("couloir_famille", "fern", -6.6, 3.3),
+		# Couloir des invités
+		block("couloir_etage", "console", 9.5, -3.13, "S"),
+		decor("couloir_etage", "mirror_deco", 9.5, -3.3, "S", up + MIRROR),
+		decor("couloir_etage", "light_table_lamp", 9.2, -3.16, "S", up + CONSOLE_TOP),
+		decor("couloir_etage", "vase_flowers_small", 9.85, -3.16, "S", up + CONSOLE_TOP),
+		block("couloir_etage", "side_chair", 12.8, -3.07, "S"),
+		block("couloir_etage", "console", 22.0, -3.13, "S"),
+		decor("couloir_etage", "mirror_deco", 22.0, -3.3, "S", up + MIRROR),
+		decor("couloir_etage", "light_table_lamp", 22.3, -3.16, "S", up + CONSOLE_TOP),
+		decor("couloir_etage", "book_stack", 21.7, -3.16, "S", up + CONSOLE_TOP),
+		block("couloir_etage", "side_chair", 23.3, -3.07, "S"),
+		# Bureau et chambres de la famille
+		decor("bureau", "book_stack", -11.05, -17.6, "S", up + 0.78),
+		block("chambre_maitre", "side_chair", -12.0, -7.93, "N"),
+		decor("chambre_maitre", "mirror_deco", -13.4, -7.7, "N", up + MIRROR),
+		block("chambre_madame", "side_chair", -11.0, -0.43, "N"),
+		block("chambre_madame", "tall_vase", -13.5, -0.4, "N"),
+		decor("chambre_julien", "light_table_lamp", -11.6, 3.5, "N", up + 0.76),
+		decor("chambre_julien", "book_stack", -12.35, 3.5, "N", up + 0.76),
+		# Chambres des invités
+		block("chambre_depute", "side_chair", 10.9, 3.5, "N"),
+		block("chambre_diplomate", "side_chair", 12.2, 3.5, "N"),
+		decor("chambre_diplomate", "mirror_deco", 12.7, -0.8, "S", up + MIRROR),
+		decor("chambre_banquier", "light_table_lamp", 18.8, 3.0, "N", up + 0.76),
+		decor("chambre_docteur", "mirror_deco", 23.6, -0.8, "S", up + MIRROR),
+		block("chambre_journaliste", "side_chair", 17.0, -3.93, "N"),
+		decor("chambre_journaliste", "book_stack", 16.4, -3.9, "N", up),
+		block("chambre_photographe", "side_chair", 23.2, -3.93, "N"),
+	]
+
+
+## L'extérieur (étape 8.7, tools/manor/facade_builder.gd) : le corps principal sous son grand toit et
+## la tour de l'escalier de service. Au-dessus de la cuisine il n'y a pas de pièce : des murs avec de
+## fausses fenêtres ferment le volume sous le toit.
+static func _facade() -> Dictionary:
+	return {
+		"blocks": [
+			{"rect": [-16, -20, 28, 4], "roof": "roof"},
+			{"rect": [14, -26, 18, -20], "roof": "tower_roof", "roof_size": [5.34, 7.33]},
+		],
+		"blind_walls": [
+			{"from": [18.2, -20], "to": [28.2, -20], "face": "N", "bottom": 3.5, "windows": [20.6, 23.2, 25.8]},
+			{"from": [28, -19.8], "to": [28, -8.2], "face": "E", "bottom": 3.5, "windows": [-17.0, -13.5, -10.0]},
+		],
+		# Les murs vus au-dessus du toit de la descente de cave et de celui de l'aile de service.
+		"covers": [
+			{"from": [28, -14.7], "to": [28, -8.0], "face": "E", "bottom": 2.0, "top": 4.45},
+			{"from": [18.2, -20], "to": [28.2, -20], "face": "N", "bottom": 3.5, "top": 4.45},
+			{"from": [18, -24.2], "to": [18, -20.2], "face": "E", "bottom": 3.5, "top": 4.45},
+		],
+		"pilasters": [[-5.75, 4.2, "S"], [5.75, 4.2, "S"], [-3.6, -20.2, "N"], [9.6, -20.2, "N"]],
+		"pediments": [[0.0, 4.2, "S"], [3.0, -20.2, "N"]],
+	}
+
+
+## Les appliques : {pièce: [écart entre deux (m), nombre maximum]}.
+static func _sconces() -> Dictionary:
+	var result := {
+		"hall": [3.0, 8], "salon": [3.4, 7], "salle_a_manger": [3.4, 7], "fumoir": [3.4, 6],
+		"bibliotheque": [3.4, 6], "salle_de_bal": [4.0, 10], "loge": [4.0, 3],
+		"couloir_famille": [4.0, 5], "couloir_etage": [4.0, 9],
+	}
+	for room_id: String in ["bureau", "chambre_maitre", "chambre_madame", "chambre_julien", "chambre_depute",
+			"chambre_diplomate", "chambre_banquier", "chambre_docteur", "chambre_journaliste", "chambre_photographe"]:
+		result[room_id] = [5.0, 2]
+	return result
 
 
 ## Les meubles de l'étage.

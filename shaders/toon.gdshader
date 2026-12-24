@@ -15,7 +15,8 @@ void fragment() {
 	AO = 1.0 - room.a;
 	room_inside = room.a;
 	// Pas de reflets du ciel : l'éclairage reste en aplats.
-	ROUGHNESS = 1.0;
+	// L'éclairage n'utilise pas la rugosité : elle sert de message aux contours encrés.
+	ROUGHNESS = soft_lines ? 0.5 : 1.0;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
 }

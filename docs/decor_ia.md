@@ -8,6 +8,15 @@ Prince son niveau de détail, pas son apparence.
 Le chemin : **Higgsfield** fait une image 2D à partir d'un prompt → **Meshy** en fait un modèle
 3D → Claude le nettoie, le met à la bonne taille et le pose dans le manoir.
 
+**État au 2026-12-24.** Les modèles déposés viennent de Hunyuan3D (Tencent) et non de Meshy : même
+chemin. Sont dans le jeu : `light_wall_sconce`, `radiator_cast_iron`, `light_table_lamp`,
+`vase_flowers_tall`, `vase_flowers_small`, `plant_fern_stand`, `mirror_deco`, `manor_shell` (la
+façade, voir §3.0), et trois objets refaits par script d'après les images de l'utilisateur
+(`tools/blender/make_decor_raw.py`) : `console_deco`, `chair_side`, `book_stack`. Où ils sont :
+`ManorPlan._decor_props()` ; les radiateurs et les appliques se placent tout seuls
+(`ManorBuilder._build_wall_decor`). **À vérifier avant la sortie** : les conditions d'utilisation du
+site 3d.hunyuan.tencent.com (la licence des modèles Hunyuan3D ouverts exclut l'Union européenne).
+
 ---
 
 ## 1. Ce que Meshy sait faire, et ce qu'il ne sait pas faire
@@ -60,6 +69,14 @@ CC BY 4.0, avec obligation de citer Meshy). Dans `assets/CREDITS.csv`, l'auteur 
 ---
 
 ## 3. La coque extérieure du manoir
+
+### 3.0 Ce qui a été fait avec `manor_shell`
+Le modèle reçu a son entrée au milieu, des fenêtres peintes et des ailes qui tomberaient sur la
+cour : posé tel quel, rien ne serait en face des vraies portes. `tools/blender/make_facade.py` le
+découpe donc en 12 morceaux (encadrements, entrée, corniche, bandeau, soubassement, chaînages,
+fronton à horloge, toits) dans `assets/models/building/manor_facade/`, et
+`tools/manor/facade_builder.gd` les pose autour des vraies ouvertures du plan
+(`ManorPlan._facade()`). On voit donc les vraies pièces à travers les fenêtres.
 
 ### 3.1 Image 1 : la façade d'entrée, vue du sud-est (format 16:9)
 Copier tel quel dans Higgsfield :
@@ -185,6 +202,13 @@ photographic wood grain), no baked lighting, no reflections, no outlines, no tex
 | `book_stack` | pile de livres | 0,25 m | 25 | tables, sol, chambres | Stack of five old leather-bound books of different sizes and colors, slightly misaligned |
 
 ### 4.3 Lot 2 : le hall, le salon, la salle de bal, la salle à manger
+
+**Fait le 2026-12-24** : les 18 modèles sont fabriqués par script d'après les images de l'utilisateur
+(rangées dans `sources/models/<id>/`) et posés dans le manoir. Meubles et vaisselle :
+`tools/blender/make_decor_lot2.py` ; bustes et bronze : `tools/blender/make_sculptures.py`. Les trois
+sculptures sont un peu moins fines que ce que ferait Hunyuan3D (visages, drapés) : pour les remplacer,
+déposer un nouveau `.glb` dans leur dossier, puis le passer dans `clean_asset.py`. Posés : 38 pilastres,
+18 chaises de bal, 7 guéridons (dont 3 sur la galerie), 9 gaines de marbre, 1 seule table à jeu (fumoir).
 
 | id | Quoi | Hauteur | Combien | Où | Prompt |
 |---|---|---|---|---|---|

@@ -10,6 +10,8 @@ const IGNORED_EXTENSIONS: PackedStringArray = ["import", "gitkeep", "csv", "txt"
 ## Budgets de triangles par dossier (docs/architecture.md §13).
 const BUDGETS: Dictionary[String, int] = {
 	"res://assets/models/props": 10000,
+	# La façade et les toits de tout le manoir (12 morceaux).
+	"res://assets/models/building": 60000,
 	"res://assets/models/characters": 20000,
 }
 

@@ -23,6 +23,7 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 # Budgets de triangles (docs/architecture.md §13).
@@ -44,6 +45,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--turn", type=float, default=180.0,
                         help="rotation (degrés, autour de la verticale) pour que le devant regarde -Z "
                              "dans Godot. Un modèle glTF « normal » regarde +Z : 180 le retourne.")
+    parser.add_argument("--split", type=float, default=0.0,
+                        help="réduit séparément le bas et le haut, coupés à cette fraction de la "
+                             "hauteur (un abat-jour plissé prenait tous les triangles du pied)")
+    parser.add_argument("--glow", type=float, nargs=2, metavar=("CLARTÉ", "BAS"),
+                        help="luminaire : les faces plus claires que CLARTÉ (0 à 1) au-dessus de la "
+                             "fraction BAS de la hauteur (0 à 1) deviennent un abat-jour éclairé")
+    parser.add_argument("--texture", type=int, default=MAX_TEXTURE_SIZE,
+                        help="côté maximal des textures en pixels (2048 pour un grand meuble qu'on voit de près)")
     return parser.parse_args(argv)
 
 
@@ -112,16 +121,99 @@ def clean_geometry(objects: list) -> None:
         work.free()
 
 
-def decimate(objects: list, budget: int) -> None:
-    total = count_triangles(objects)
-    if total <= budget:
-        return
-    ratio = max(budget / total, 0.05)
+def weld_points(objects: list, distance: float) -> None:
+    """Soude les points plus proches que distance (en mètres dans le monde)."""
     for obj in objects:
-        modifier = obj.modifiers.new("Reduction", "DECIMATE")
-        modifier.ratio = ratio
-        select_only([obj])
-        bpy.ops.object.modifier_apply(modifier=modifier.name)
+        scale = max(abs(value) for value in obj.matrix_world.to_scale()) or 1.0
+        work = bmesh.new()
+        work.from_mesh(obj.data)
+        bmesh.ops.remove_doubles(work, verts=work.verts, dist=distance / scale)
+        work.to_mesh(obj.data)
+        work.free()
+
+
+def decimate(objects: list, budget: int) -> None:
+    """Réduit sous le budget. Un modèle d'IA a souvent 2 millions de triangles : on descend en
+    plusieurs passes, la forme se garde mieux qu'en une seule."""
+    before = count_triangles(objects)
+    total = before
+    low, high = bounds(objects)
+    weld = (high - low).length * 0.0004
+    for turn in range(10):
+        if total <= budget:
+            break
+        # Les modèles d'IA sont faits de milliers de morceaux qui se touchent sans être reliés, et
+        # la réduction s'arrête sur leurs bords : on soude d'abord les points voisins, de plus en
+        # plus loin à chaque passe.
+        if turn > 0:
+            weld_points(objects, weld * 1.6 ** turn)
+            total = count_triangles(objects)
+            if total <= budget:
+                break
+        ratio = max(budget * 0.985 / total, 0.08)
+        for obj in objects:
+            modifier = obj.modifiers.new("Reduction", "DECIMATE")
+            modifier.ratio = ratio
+            select_only([obj])
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        total = count_triangles(objects)
+    if before > budget * 4:
+        # Les normales d'origine n'ont plus de sens sur une forme aussi réduite.
+        for obj in objects:
+            select_only([obj])
+            if obj.data.has_custom_normals:
+                bpy.ops.mesh.customdata_custom_splitnormals_clear()
+            obj.data.shade_smooth()
+            obj.data.set_sharp_from_angle(angle=math.radians(40.0))
+
+
+def split_at_height(obj, fraction: float) -> list:
+    """Sépare un objet en deux : les faces du bas et celles du haut."""
+    mesh = obj.data
+    heights = [(obj.matrix_world @ v.co).z for v in mesh.vertices]
+    limit = min(heights) + (max(heights) - min(heights)) * fraction
+    select_only([obj])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="DESELECT")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    mesh.polygons.foreach_set("select", [(obj.matrix_world @ p.center).z > limit for p in mesh.polygons])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.separate(type="SELECTED")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return meshes()
+
+
+def split_glow(objects: list, minimum: float, low: float) -> None:
+    """Un luminaire fait d'un seul matériau : met l'abat-jour (les faces claires, au-dessus de la
+    fraction low de la hauteur) dans un second matériau, qui a sa propre lumière."""
+    for obj in objects:
+        mesh = obj.data
+        material = mesh.materials[0]
+        texture = next((n for n in material.node_tree.nodes if n.type == "TEX_IMAGE"
+                        and any(l.to_socket.name == "Base Color" for l in n.outputs["Color"].links)), None)
+        if texture is None:
+            continue
+        width, height = texture.image.size
+        pixels = np.empty(width * height * 4, dtype=np.float32)
+        texture.image.pixels.foreach_get(pixels)
+        pixels = pixels.reshape(height, width, 4)
+        shade = material.copy()
+        shade.name = "glow_shade"
+        mesh.materials.append(shade)
+        bsdf = next(n for n in shade.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        bsdf.inputs["Emission Color"].default_value = (1.0, 0.76, 0.45, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = 0.85
+        uv = mesh.uv_layers.active.data
+        bottom = min(v.co.z for v in mesh.vertices)
+        top = max(v.co.z for v in mesh.vertices)
+        count = 0
+        for polygon in mesh.polygons:
+            center = sum((uv[i].uv for i in polygon.loop_indices), Vector((0.0, 0.0))) / polygon.loop_total
+            color = pixels[int(center.y * height) % height, int(center.x * width) % width, :3]
+            if min(color) >= minimum and polygon.center.z > bottom + (top - bottom) * low:
+                polygon.material_index = 1
+                count += 1
+        print(f"Abat-jour : {count} faces éclairées sur {len(mesh.polygons)}")
 
 
 def place(objects: list, roots: list, height: float, turn_degrees: float) -> None:
@@ -148,7 +240,7 @@ def place(objects: list, roots: list, height: float, turn_degrees: float) -> Non
     # Elle reste sur le nœud du squelette, et Godot la lit telle quelle.
 
 
-def simplify_materials() -> list:
+def simplify_materials(largest: int) -> list:
     """Garde la couleur de base et sa texture : le cel-shading du jeu n'utilise rien d'autre."""
     report = []
     for material in bpy.data.materials:
@@ -164,10 +256,15 @@ def simplify_materials() -> list:
                 if socket is not None:
                     for link in list(socket.links):
                         links.remove(link)
+                        # Sans sa carte, un modèle d'IA garderait « 100 % métal ».
+                        if socket_name == "Metallic":
+                            socket.default_value = 0.0
+                        elif socket_name == "Roughness":
+                            socket.default_value = 0.6
         report.append(material.name)
     for image in bpy.data.images:
-        if image.size[0] > MAX_TEXTURE_SIZE or image.size[1] > MAX_TEXTURE_SIZE:
-            scale = MAX_TEXTURE_SIZE / max(image.size[0], image.size[1])
+        if image.size[0] > largest or image.size[1] > largest:
+            scale = largest / max(image.size[0], image.size[1])
             image.scale(max(int(image.size[0] * scale), 1), max(int(image.size[1] * scale), 1))
             image.pack()
     return report
@@ -196,9 +293,20 @@ def main() -> None:
         roots = [obj for obj in bpy.context.scene.objects if obj.parent is None]
 
     clean_geometry(objects)
-    decimate(objects, budget)
+    if args.split > 0.0 and args.kind == "prop":
+        halves = split_at_height(objects[0], args.split)
+        for half in halves:
+            decimate([half], budget // 2)
+        select_only(halves)
+        bpy.ops.object.join()
+        objects = meshes()
+        roots = objects
+    else:
+        decimate(objects, budget)
+    if args.glow:
+        split_glow(objects, args.glow[0], args.glow[1])
     place(objects, roots, args.height, args.turn)
-    materials = simplify_materials()
+    materials = simplify_materials(args.texture)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     bpy.ops.export_scene.gltf(

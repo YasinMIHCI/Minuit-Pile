@@ -1572,4 +1572,5 @@ def main() -> None:
         print("Modèle %s : %d triangles" % (model_id, triangles))
 
 
-main()
+if __name__ == "__main__":
+    main()
