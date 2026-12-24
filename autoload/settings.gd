@@ -43,6 +43,8 @@ var field_of_view: float = 72.0
 ## secousses de l'image, flashs lumineux (le flash du photographe à minuit).
 var text_scale: float = 1.0
 var camera_shake: bool = true
+## Les mouvements de la caméra en marchant et en courant (0 = aucun, contre le mal des transports).
+var camera_motion: float = 1.0
 var flashes: bool = true
 ## Un fond opaque derrière les sous-titres et les dialogues.
 var subtitle_background: bool = false
@@ -269,6 +271,7 @@ func to_dict() -> Dictionary:
 		"field_of_view": field_of_view,
 		"text_scale": text_scale,
 		"camera_shake": camera_shake,
+		"camera_motion": camera_motion,
 		"flashes": flashes,
 		"subtitle_background": subtitle_background,
 		"large_crosshair": large_crosshair,
@@ -319,6 +322,7 @@ func from_dict(data: Dictionary) -> void:
 	if size is Array and (size as Array).size() == 2:
 		window_size = Vector2i(clampi(int((size as Array)[0]), 640, 7680), clampi(int((size as Array)[1]), 360, 4320))
 	camera_shake = _read_bool(data, "camera_shake", camera_shake)
+	camera_motion = _read_float(data, "camera_motion", camera_motion, 0.0, 1.0)
 	flashes = _read_bool(data, "flashes", flashes)
 	subtitle_background = _read_bool(data, "subtitle_background", subtitle_background)
 	large_crosshair = _read_bool(data, "large_crosshair", large_crosshair)

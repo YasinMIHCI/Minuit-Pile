@@ -50,6 +50,11 @@ static func get_about(character_id: StringName) -> Array[MemoryDef]:
 	return result
 
 
+## Vrai si ce souvenir est une question (un autre souvenir y répond), pas un fait.
+static func is_question(memory_id: StringName) -> bool:
+	return not get_answers(memory_id).is_empty()
+
+
 ## Les souvenirs qui répondent à un mystère.
 static func get_answers(mystery_id: StringName) -> Array[MemoryDef]:
 	var result: Array[MemoryDef] = []

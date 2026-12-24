@@ -13,6 +13,8 @@ extends CanvasLayer
 signal finished
 ## Émis à chaque nouvelle ligne affichée (pour les tests et le debug).
 signal line_shown(line: DialogueLine)
+## Émis quand la ligne est entièrement écrite.
+signal typing_finished
 
 enum ChoiceKind {
 	RESPONSE,  ## Une réponse écrite dans le fichier .dialogue.
@@ -82,6 +84,7 @@ func open(resource: DialogueResource, cue: String, context: DialogueContext = nu
 	_text_label.text = ""
 	_name_plate.visible = false
 	show()
+	UiMotion.appear(_panel, 0.97)
 	_go_to(cue)
 
 
@@ -166,7 +169,10 @@ func _show_line(line: DialogueLine) -> void:
 		return
 	var speaker := StringName(line.character)
 	_name_plate.visible = speaker != &""
-	_name_label.text = CharacterLibrary.get_display_name(speaker).to_upper()
+	var speaker_name := CharacterLibrary.get_display_name(speaker).to_upper()
+	if _name_label.text != speaker_name:
+		_name_label.text = speaker_name
+		UiMotion.appear(_name_plate, 0.85, 0.16)
 	# Options : vitesse d'écriture, fond opaque.
 	_text_label.seconds_per_step = SECONDS_PER_LETTER / maxf(Settings.text_speed, 0.1)
 	if Settings.subtitle_background:
@@ -251,7 +257,10 @@ func _clear_choices() -> void:
 
 
 func _refresh_choices_visibility() -> void:
+	var were_visible := _responses.visible
 	_responses.visible = not _choices.is_empty()
+	if _responses.visible and not were_visible:
+		UiMotion.cascade(_responses.get_children())
 	if _waiting_for_next:
 		_hint.text = tr("DIALOGUE_NEXT_HINT") % InputLabels.get_action_label(&"interact")
 	elif not _choices.is_empty():
@@ -276,6 +285,7 @@ func _focus_first_choice() -> void:
 
 
 func _on_finished_typing() -> void:
+	typing_finished.emit()
 	if _is_open:
 		_refresh_choices_visibility()
 

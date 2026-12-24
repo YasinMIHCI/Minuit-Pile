@@ -775,6 +775,188 @@ def stepped_base(_material):
             kit.box((0.07, (y + 1.6) * 0.01, 0), ((w + 1.4) * 0.01, 0.016, (d + 1.4) * 0.01), "bronze_line", bevel=0.002, segments=1)
 
 
+# --- Pierre : la nymphe à l'amphore ---------------------------------------------------------------------------------------
+
+PEDESTAL = -79.0
+
+
+def garden_stone_color(n):
+    """Pierre de jardin : beige gris, taches et coulures sombres, mousse au pied."""
+    cloud = n.ramp(n.noise(4.0, 6.0, None, 0.5), [(0.3, linear("#a89f8c")), (0.5, linear("#c4bba8")), (0.7, linear("#d6cebd"))])
+    streaks = n.ramp(n.noise(1.0, 5.0, n.stretched((14.0, 14.0, 2.2)), 0.7), [(0.5, 0.0), (0.74, 0.5)])
+    cloud = n.mix(streaks, cloud, linear("#85796a"))
+    pits = n.ramp(n.noise(60.0, 3.0), [(0.3, 0.35), (0.4, 0.0)])
+    cloud = n.mix(pits, cloud, linear("#7d7263"))
+    height = n.math("SUBTRACT", n.node("ShaderNodeSeparateXYZ", {0: n.position()}).outputs[2], PEDESTAL * 0.01)
+    # La mousse : au ras du sol, et sur les replats du piédestal.
+    low = n.ramp(height, [(0.0, 0.9), (0.1, 0.45), (0.22, 0.0), (0.68, 0.0), (0.76, 0.5), (0.86, 0.35), (0.98, 0.0)])
+    spots = n.ramp(n.noise(7.0, 5.0), [(0.45, 0.0), (0.62, 1.0)])
+    cloud = n.mix(n.math("MULTIPLY", low, spots), cloud, linear("#74793f"))
+    return relief(n, cloud, "#5f5647", "#ebe5d6", 0.02, 0.1)
+
+
+deco.define("garden_stone", "matte", garden_stone_color, cavity=0.0, edges=0.0)
+
+
+def ridges(phase, sharp=0.75):
+    """Des plis d'étoffe : des crêtes rondes, des creux pincés. Entre -0.5 et 0.5."""
+    return np.abs(np.sin(phase * 0.5)) ** sharp - 0.5
+
+
+def garden_statue():
+    """Une nymphe drapée porte une amphore contre elle. Échelle : elle mesure 165 cm, les pieds à y = 0."""
+    c = Clay((-40, -1, -30), (46, 174, 36), 0.55)
+    # Le corps sous l'étoffe : l'appui sur la jambe droite (à gauche de l'image), le genou gauche en avant.
+    c.limb((-5, 88, -1), (-6, 6, -2), 14.0, 11.5, 1)
+    c.ball((-2.5, 90, -1), (17.0, 13, 11.5), 5)
+    c.ball((-3, 87, -6), (14, 12, 8), 4)
+    c.limb((6, 82, 2), (10, 50, 11), 10.5, 7.8, 5)
+    c.limb((10, 50, 11), (12, 10, 1), 7.6, 5.6, 5)
+    c.limb((-9, 24, -1), (-11, 2, 0), 10.5, 13.0, 6)
+    c.limb((7, 24, -3), (13, 2, -3), 8.5, 10.0, 6)
+    # Le buste.
+    c.limb((-2.5, 96, -0.5), (-1, 112, 0), 11.0, 11.0, 5)
+    c.ball((-0.5, 121, 0), (14.0, 14, 9.6), 5)
+    c.limb((-11.5, 133.0, -1.5), (11.5, 134.0, -1.5), 5.0, 5.0, 5)
+    for s in (-1, 1):
+        c.ball((s * 6.4 - 0.5, 120.5, 6.6), (5.6, 5.8, 5.2), 3.5)
+    c.limb((0, 133, -1.5), (1.0, 146, 0), 6.4, 4.9, 4)
+    for s in (-1, 1):
+        c.limb((s * 2.0, 139, -2.0), (s * 10.5, 135.5, -2.0), 4.2, 4.6, 4)
+
+    def tunic(x, y, z):
+        """La jupe de dessous : des plis droits, plus profonds vers le sol."""
+        a = np.arctan2(x + 1, z + 1)
+        deep = smoothstep(56 - y, 0, 50)
+        fold = ridges(a * 15 + 0.9 * np.sin(y * 0.07) + 0.8 * np.sin(a * 4)) + 0.4 * ridges(a * 31 + 2.0 + 0.05 * y)
+        knee = 1 - 0.75 * np.exp(-((x - 10) ** 2 + (y - 50) ** 2) / 160.0) * smoothstep(z, 0, 8)
+        return (0.6 + 3.0 * deep * fold * knee) * smoothstep(92 - y, 0, 4)
+    c.push((-34, 0, -28), (36, 94, 34), tunic)
+
+    def blouse(x, y, z):
+        """Le corsage : des plis en V qui tombent des épaules, bouffants au-dessus de la ceinture."""
+        neck = 131.0 - 6.0 * smoothstep(z, 0, 6) + 0.055 * x * x
+        on = smoothstep(neck - y, -0.6, 0.6) * smoothstep(y, 99, 102) * smoothstep(21 - np.abs(x), 0, 2)
+        front = smoothstep(z, -4, 4)
+        v = ridges((y - 0.052 * x * x) * 1.35 + 0.6 * np.sin(x * 0.35), 0.8) * front * smoothstep(y, 113, 120)
+        a = np.arctan2(x, z)
+        low = ridges(a * 17 + 0.5 * np.sin(y * 0.3), 0.8) * smoothstep(121 - y, 0, 7)
+        puff = 1.8 * np.exp(-((y - 107.5) / 4.2) ** 2)
+        return (1.1 + 1.15 * v + 1.0 * low + puff) * on
+    c.push((-24, 97, -22), (24, 141, 24), blouse)
+    # L'encolure, la ceinture.
+    c.cord(spline([(-13.5, 138.6, -1), (-8.5, 134, 6.0), (0, 127.8, 9.6), (8.5, 134, 6.0), (13.5, 138.6, -1)], 5), [0.9, 0.7, 0.6, 0.7, 0.9], 0.8)
+    c.cord([(-1.5 + 12.4 * math.sin(a), 101.5 + 0.6 * math.sin(a), -0.2 + 11.6 * math.cos(a)) for a in np.linspace(0, 2 * PI, 33)], 1.15, 0.35)
+    c.cord([(-1.5 + 12.6 * math.sin(a), 99.6 + 0.6 * math.sin(a), -0.2 + 11.8 * math.cos(a)) for a in np.linspace(0, 2 * PI, 33)], 0.6, 0.25)
+
+    def mantle(x, y, z):
+        """Le manteau noué aux hanches : de grands plis en berceau, l'ourlet en biais."""
+        front = smoothstep(z, -8, 4)
+        top = 90 + 0.16 * x
+        hem = 27 + front * 0.85 * np.maximum(x + 6, 0) + 2.0 * np.sin(x * 0.5) - 5 * (1 - front)
+        on = smoothstep(top - y, -0.8, 0.8) * smoothstep(y - hem, -0.7, 0.7)
+        cradle = (y - 0.045 * (x - 2.0) ** 2 + 0.22 * x) * 0.62
+        swag = ridges(cradle + 0.7 * np.sin(x * 0.23 + 0.05 * y), 0.8) * (0.55 + 0.45 * np.sin(y * 0.11 + 1.0) ** 2)
+        a = np.arctan2(x + 1, z + 1)
+        back = ridges(a * 13 + 0.02 * y, 0.8)
+        fold = swag * front + back * (1 - front)
+        knee = 1 - 0.6 * np.exp(-((x - 10) ** 2 + (y - 52) ** 2) / 120.0) * front
+        return (1.8 + 2.1 * fold * knee * smoothstep(top - y, 2, 14)) * on
+    c.push((-34, 14, -28), (36, 100, 36), mantle)
+    # Le bourrelet du manteau, de la hanche droite jusque sous l'amphore.
+    for k, (dy, dz, r) in enumerate(((0.0, 0.0, 3.0), (-4.2, 1.2, 2.7), (3.2, -0.6, 2.2), (-8.0, 1.2, 2.0))):
+        roll = [(14, 97 + dy * 0.6, 8 + dz), (6, 91.5 + dy, 13.0 + dz), (-4, 86.5 + dy, 13.2 + dz), (-13, 84.5 + dy, 9.4 + dz), (-19.0, 87 + dy, 0.5), (-16, 91 + dy, -9.5 - dz), (-4, 93 + dy, -14 - dz), (9, 95 + dy, -11.5 - dz), (17, 97 + dy * 0.7, -2)]
+        c.cord(spline(roll, 5), [r * 0.75, r, r * 1.1, r, r * 0.9, r * 0.8], 0.7)
+    # Le pan qui tombe sur la hanche droite, l'ourlet en cascade.
+    for k in range(4):
+        x, z = -18.2 + 1.2 * k, -2.5 + 3.6 * k
+        c.cord(spline([(x + 1, 84, z), (x - 1.4, 66, z + 0.6), (x - 1.0, 46, z + 0.2), (x - 0.2 + 0.6 * (k % 2), 33 - 5 * k, z)], 4), [1.4, 1.7, 1.8, 1.2], 1.0)
+
+    # Le bras droit (à gauche de l'image) : la main soutient le bas de l'amphore.
+    shoulder, elbow, wrist = np.array((-15.8, 132.0, -1.5)), np.array((-21.5, 104.5, 1.5)), np.array((1.0, 92.5, 18.5))
+    c.ball(shoulder, 5.2, 4)
+    c.limb(shoulder, elbow, 4.8, 3.9, 2.5)
+    c.ball(shoulder + (-1.4, -11, 1.0), (4.6, 7.0, 4.7), 3)
+    c.limb(elbow, wrist, 4.1, 2.5, 1.6)
+    c.ball(elbow + (5.0, -2.2, 4.6), (5.8, 3.8, 4.0), 3, (0, -35, -20))
+    hand(c, wrist, (0.93, -0.12, 0.2), (0.1, 0.9, -0.42), spread=False)
+    # Le bras gauche : il passe derrière l'amphore, la main sur son flanc.
+    shoulder2, elbow2, wrist2 = np.array((15.4, 132.5, -1.5)), np.array((25.5, 108.0, -3.5)), np.array((32.5, 103.5, 10.0))
+    c.ball(shoulder2, 5.2, 4)
+    c.limb(shoulder2, elbow2, 5.0, 3.9, 2.5)
+    c.limb(elbow2, wrist2, 4.0, 2.5, 1.6)
+    hand(c, wrist2, (-0.1, 0.12, 1.0), (-1.0, 0.0, 0.1), spread=False)
+
+    def sleeves(x, y, z):
+        """Les manches courtes, agrafées sur l'épaule."""
+        side = np.abs(x)
+        on = smoothstep(side, 11.0, 14.5) * smoothstep(y, 116.5, 118) * smoothstep(140.5 - y, 0, 2.5) * smoothstep(26 - side, 0, 1.5)
+        fold = ridges(np.arctan2(z + 1.5, 1.0) * 5 + side * 0.9 - y * 0.25, 0.8)
+        return (0.9 + 0.9 * fold) * on
+    c.push((-28, 114, -14), (28, 143, 12), sleeves)
+    for s in (-1, 1):
+        for k in range(3):
+            c.ball((s * (12.4 + 2.5 * k), 138.4 - 0.8 * k - 0.6 * k * k, 0.6), 0.9, 0.25)
+
+    # L'amphore, penchée contre l'épaule.
+    with c.at((20.0, 105.0, 12.5), (4, 0, -15)):
+        c.ball((0, 1.5, 0), (10.6, 12.5, 10.6), 0.4)
+        c.limb((0, -4, 0), (0, -15.5, 0), 7.6, 3.0, 4)
+        c.limb((0, -16, 0), (0, -17.6, 0), 3.6, 3.9, 0.4)
+        c.limb((0, 10, 0), (0, 21.5, 0), 5.0, 3.7, 2.5)
+        for y, r, thick in ((11.6, 5.6, 0.7), (22.8, 4.6, 1.3), (24.4, 4.9, 0.9)):
+            c.cord([(r * math.cos(a), y, r * math.sin(a)) for a in np.linspace(0, 2 * PI, 25)], thick, 0.3)
+        c.limb((0, 22.0, 0), (0, 24.6, 0), 4.2, 4.6, 0.4)
+        c.limb((0, 23.6, 0), (0, 28, 0), 2.7, 3.2, 0.3, mode="cut")
+        for s in (-1, 1):
+            c.cord(spline([(s * 3.8, 20.5, 0), (s * 8.4, 22.0, 0), (s * 10.6, 17.5, 0), (s * 9.4, 9.0, 0)], 5), [1.0, 1.15, 1.15, 1.3], 0.5)
+
+    # Les pieds nus sous l'ourlet.
+    for at, turn in (((-9.5, 0, 8.5), -100), ((13.5, 0, 9.0), -62)):
+        with c.at(at, (0, turn, 0)):
+            foot(c, np.array((0.0, 7.5, 0.0)), (0.97, -0.26, 0.0))
+
+    # La tête, tournée vers l'amphore et un peu baissée ; une mèche tombe sur l'épaule.
+    with c.at((1.2, 154.8, 1.6), (14, 36, 0), 0.97):
+        head(c, False)
+        for s in (-1, 1):
+            ear(c, s)
+        hair_lady(c)
+    for k in range(3):
+        c.cord(spline([(-7.0 - 0.6 * k, 154, -2.0 - 1.6 * k), (-9.4 - 0.4 * k, 147, -2.6 - 1.2 * k), (-8.6 - 1.0 * k, 140.5, -1.0 - 1.6 * k), (-10.6 - 0.6 * k, 134.5, 1.6 - 1.4 * k), (-9.4 - 0.8 * k, 129, 4.2 - 1.6 * k)], 5), [1.2, 1.5, 1.35, 1.1, 0.35], 0.4)
+    return c, "garden_stone", garden_pedestal
+
+
+def scooped(half_w, y0, y1, r, steps=5):
+    """Un rectangle aux coins rentrés en quart de rond."""
+    out = []
+    for cx, cy, start in ((half_w, y1, -0.5), (-half_w, y1, 0.0), (-half_w, y0, 0.5), (half_w, y0, 1.0)):
+        for k in range(steps):
+            a = PI * (start - 0.5 * k / (steps - 1))
+            out.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return out
+
+
+def garden_pedestal(material):
+    """Le piédestal carré : base et corniche moulurées, un panneau aux coins rentrés sur chaque face."""
+    cm = 0.01
+
+    def slab_(half, y0, y1, bevel=0.6):
+        kit.box((0, (y0 + y1) / 2 * cm, 0), (2 * half * cm, (y1 - y0) * cm, 2 * half * cm), material, bevel=bevel * cm, segments=1)
+
+    def square(profile):
+        kit.loft([([(s * cm, s * cm), (-s * cm, s * cm), (-s * cm, -s * cm), (s * cm, -s * cm)], y * cm) for s, y in profile], material)
+    slab_(23.5, -10.0, 0.6)
+    y = PEDESTAL
+    square([(33.0, y), (33.0, y + 9.5), (31.8, y + 10.0), (30.6, y + 12.5), (29.0, y + 13.4), (28.4, y + 15.6), (27.0, y + 16.4), (27.0, -20.0), (28.2, -19.4), (28.6, -17.6), (30.4, -16.6), (31.0, -14.8), (33.0, -14.2), (33.0, -10.4), (32.4, -9.9)])
+    for k in range(4):
+        with kit.group((0, 0, 0), (0, 90 * k, 0)):
+            z = 27.0 * cm
+            ridge = [(-0.011, -0.003), (-0.005, 0.009), (0.005, 0.009), (0.011, -0.003)]
+            outline = scooped(0.205, (y + 21.5) * cm, -0.245, 0.05)
+            deco.sweep([(px, py, z) for px, py in outline], ridge, material, (0, 0, 1), closed=True)
+
+
 # --- Fabrication -------------------------------------------------------------------------------------------------------
 
 # id : (fonction, vue de l'image, hauteur finale en mètres, triangles de la sculpture, texture, part gardée des étoffes)
@@ -782,6 +964,7 @@ SCULPTURES = {
     "bust_ancestor": (bust_ancestor, (0.62, 0.14, 1.0), 0.75, 9200, 1024, 1.0),
     "bust_lady": (bust_lady, (0.42, 0.16, 1.0), 0.7, 9200, 1024, 1.0),
     "statue_deco_bronze": (statue_deco_bronze, (0.42, 0.2, 1.0), 0.8, 7000, 1024, 0.55),
+    "garden_statue": (garden_statue, (0.55, 0.16, 1.0), 2.2, 9000, 2048, 1.0),
 }
 
 

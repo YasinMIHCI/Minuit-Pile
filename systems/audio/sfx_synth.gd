@@ -1,6 +1,6 @@
 class_name SfxSynth
-## Des bruitages fabriqués par le calcul, en attendant les vrais sons (phase 7) :
-## le coup de feu, le tic-tac de la montre, le souffle du retour en arrière, les cris étouffés.
+## Des bruitages fabriqués par le calcul : le coup de feu, le tic-tac de la montre, le souffle du
+## retour en arrière, les cris étouffés, le feu, l'eau, et ceux de l'interface (étape 8.7 bis).
 ## Les sons sont gardés en mémoire après le premier calcul.
 
 const MIX_RATE: int = 22050
@@ -109,6 +109,153 @@ static func engine_idle() -> AudioStreamWAV:
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	stream.loop_end = count
 	_cache["engine"] = stream
+	return stream
+
+
+## Survol d'un bouton : une touche de feutre, à peine un souffle.
+static func ui_hover() -> AudioStreamWAV:
+	return _cached("ui_hover", func() -> PackedFloat32Array:
+		return _tone(0.05, [Vector2(620.0, 1.0), Vector2(1240.0, 0.25)], 95.0))
+
+
+## Un bouton pressé : le déclic d'un interrupteur de laiton.
+static func ui_click() -> AudioStreamWAV:
+	return _cached("ui_click", func() -> PackedFloat32Array:
+		var samples := _tone(0.12, [Vector2(330.0, 1.0), Vector2(660.0, 0.5), Vector2(2100.0, 0.35)], 48.0)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		for i: int in int(0.004 * MIX_RATE):
+			samples[i] += rng.randf_range(-0.8, 0.8)
+		return samples)
+
+
+## Une plume qui gratte le papier (trois traits rapides) : on note quelque chose dans le carnet.
+static func pen_scratch() -> AudioStreamWAV:
+	return _cached("pen", func() -> PackedFloat32Array:
+		var duration := 0.75
+		var count := int(duration * MIX_RATE)
+		var samples := PackedFloat32Array()
+		samples.resize(count)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 44
+		var low := 0.0
+		for i: int in count:
+			var t := float(i) / MIX_RATE
+			var noise := rng.randf_range(-1.0, 1.0)
+			low = lerpf(low, noise, 0.55)
+			var strokes := pow(absf(sin(PI * t * 5.3)), 3.0) * (0.6 + 0.4 * sin(TAU * 31.0 * t))
+			samples[i] = (noise - low) * strokes * minf(t / 0.03, 1.0) * minf((duration - t) / 0.1, 1.0)
+		return samples)
+
+
+## Deux notes de célesta : un nouveau souvenir.
+static func memory_chime() -> AudioStreamWAV:
+	return _cached("memory", func() -> PackedFloat32Array:
+		return _melody([Vector2(0.0, 659.3), Vector2(0.13, 987.8)], 1.3))
+
+
+## Quatre notes qui montent : un mystère s'éclaircit.
+static func solve_chime() -> AudioStreamWAV:
+	return _cached("solve", func() -> PackedFloat32Array:
+		return _melody([Vector2(0.0, 523.3), Vector2(0.12, 659.3), Vector2(0.24, 784.0), Vector2(0.4, 1046.5), Vector2(0.4, 1318.5)], 2.0))
+
+
+## Un battement de cœur (deux coups sourds).
+static func heartbeat() -> AudioStreamWAV:
+	return _cached("heart", func() -> PackedFloat32Array:
+		var count := int(0.6 * MIX_RATE)
+		var samples := PackedFloat32Array()
+		samples.resize(count)
+		for i: int in count:
+			var t := float(i) / MIX_RATE
+			var value := sin(TAU * 52.0 * t) * exp(-t * 17.0)
+			if t > 0.2:
+				value += sin(TAU * 46.0 * (t - 0.2)) * exp(-(t - 0.2) * 19.0) * 0.7
+			samples[i] = value * minf(t / 0.006, 1.0)
+		return samples)
+
+
+## Le feu dans l'âtre : un souffle grave et des craquements (son en boucle).
+static func fire_crackle() -> AudioStreamWAV:
+	return _looped("fire", 4.0, func(rng: RandomNumberGenerator, samples: PackedFloat32Array) -> void:
+		var low := 0.0
+		var pop := 0.0
+		for i: int in samples.size():
+			var noise := rng.randf_range(-1.0, 1.0)
+			low = lerpf(low, noise, 0.03)
+			if rng.randf() < 0.0005:
+				pop = rng.randf_range(0.35, 1.0)
+			pop *= 0.985
+			samples[i] = low * 0.9 + noise * pop * pop * 0.8)
+
+
+## L'eau qui retombe dans le bassin (son en boucle).
+static func water_fall() -> AudioStreamWAV:
+	return _looped("water", 3.0, func(rng: RandomNumberGenerator, samples: PackedFloat32Array) -> void:
+		var low := 0.0
+		var lower := 0.0
+		for i: int in samples.size():
+			var t := float(i) / MIX_RATE
+			var noise := rng.randf_range(-1.0, 1.0)
+			low = lerpf(low, noise, 0.4)
+			lower = lerpf(lower, low, 0.06)
+			samples[i] = (low - lower) * (0.75 + 0.25 * sin(TAU * 1.0 * t) * sin(TAU * 7.0 * t)))
+
+
+## Calcule d'avance les sons qui serviront en pleine partie (pendant le chargement).
+static func warm_up() -> void:
+	for build: Callable in [tick, ui_hover, ui_click, pen_scratch, memory_chime, solve_chime, heartbeat, gunshot, crowd_scream]:
+		build.call()
+
+
+## Une note brève : des harmoniques (fréquence, poids) qui s'éteignent.
+static func _tone(duration: float, partials: Array[Vector2], decay: float) -> PackedFloat32Array:
+	var count := int(duration * MIX_RATE)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	for i: int in count:
+		var t := float(i) / MIX_RATE
+		var value := 0.0
+		for partial: Vector2 in partials:
+			value += sin(TAU * partial.x * t) * partial.y
+		samples[i] = value * exp(-t * decay) * minf(t / 0.002, 1.0)
+	return samples
+
+
+## Un petit air de célesta : chaque note est (début en secondes, fréquence).
+static func _melody(notes: Array[Vector2], duration: float) -> PackedFloat32Array:
+	var count := int(duration * MIX_RATE)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	for note: Vector2 in notes:
+		var start := int(note.x * MIX_RATE)
+		for i: int in range(start, count):
+			var t := float(i - start) / MIX_RATE
+			var ring := sin(TAU * note.y * t) * exp(-t * 4.2) + sin(TAU * note.y * 3.0 * t) * 0.18 * exp(-t * 9.0) + sin(TAU * note.y * 6.2 * t) * 0.08 * exp(-t * 22.0)
+			samples[i] += ring * minf(t / 0.003, 1.0)
+	return samples
+
+
+## Un son qui tourne en boucle : la fin est fondue dans le début, on n'entend pas le raccord.
+static func _looped(key: String, duration: float, fill: Callable) -> AudioStreamWAV:
+	if _cache.has(key):
+		return _cache[key]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	var count := int(duration * MIX_RATE)
+	var overlap := int(0.25 * MIX_RATE)
+	# Un tableau passé à une fonction est partagé : fill le remplit sur place.
+	var raw := PackedFloat32Array()
+	raw.resize(count + overlap)
+	fill.call(rng, raw)
+	for i: int in overlap:
+		var part := float(i) / overlap
+		raw[i] = raw[i] * sqrt(part) + raw[count + i] * sqrt(1.0 - part)
+	raw.resize(count)
+	var stream := to_stream(raw)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = count
+	_cache[key] = stream
 	return stream
 
 

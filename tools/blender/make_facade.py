@@ -128,6 +128,38 @@ class Source:
         return bm
 
 
+def close_sides(bm, planes, back):
+    """Referme une coque creuse le long d'une ouverture : ses bords posés sur planes (axe, valeur, sens
+    de la normale) sont tirés jusqu'au mur (y = back). Sinon, depuis le seuil, on voit à travers."""
+    layer = bm.loops.layers.uv.verify()
+    added = 0
+    for axis, value, toward in planes:
+        behind = {}
+        edges = [e for e in bm.edges if len(e.link_faces) == 1 and all(abs(v.co[axis] - value) < 0.01 for v in e.verts)]
+        for edge in edges:
+            coords = {loop.vert: loop[layer].uv.copy() for loop in edge.link_faces[0].loops}
+            first, second = edge.verts
+            if max(back - first.co.y, back - second.co.y) < 0.05:
+                continue
+            for vert in edge.verts:
+                if vert not in behind:
+                    behind[vert] = bm.verts.new((vert.co.x, back, vert.co.z))
+                coords[behind[vert]] = coords[vert]
+            corners = [first, second, behind[second], behind[first]]
+            try:
+                face = bm.faces.new(corners)
+            except ValueError:
+                continue
+            face.normal_update()
+            if face.normal[axis] * toward < 0.0:
+                face.normal_flip()
+            for loop in face.loops:
+                loop[layer].uv = coords[loop.vert]
+            added += 1
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    print("Côtés refermés : %d faces" % added)
+
+
 def limits(box):
     (x0, x1), (s0, s1), (z0, z1) = box
     return np.array([x0, -s1, z0]), np.array([x1, -s0, z1])
@@ -255,16 +287,22 @@ def make_openings(source):
     opening = ((x0, x1), (400, 500), (z0, z1))
     as_window = dict(x=lambda v: (v - (x0 + x1) / 2) * 1.4 / (x1 - x0), y=lambda v: (v + WALL_BAY) * WIDE,
                      z=lambda v: (v - z0) * 2.4 / (z1 - z0))
-    result["window"] = moved(reduce(source.crop(surround, [opening]), 900), **as_window)
+    sides = [(0, x0, 1.0), (0, x1, -1.0), (2, z1, -1.0)]
+    window = source.crop(surround, [opening])
+    close_sides(window, sides + [(2, z0, 1.0)], -WALL_BAY)
+    result["window"] = moved(reduce(window, 1000), **as_window)
     # Une porte ordinaire : le haut de l'encadrement, sans l'appui.
     bottom = z0 + 6
     above = ((695.5, 745.0), (WALL_BAY, 480), (bottom, 125))
     as_door = dict(as_window, z=lambda v: (v - bottom) * 2.4 / (z1 - bottom))
-    result["doorway"] = moved(reduce(source.crop(above, [opening]), 700), **as_door)
+    doorway = source.crop(above, [opening])
+    close_sides(doorway, sides, -WALL_BAY)
+    result["doorway"] = moved(reduce(doorway, 800), **as_door)
     # L'entrée : pilastres, lanternes et fronton.
     x0, x1, z0, z1 = 540.7, 587.4, 23.5, 116.3
     entrance = source.crop(((522.5, 605.5), (WALL_ENTRANCE - 9.0, 515), (z0, 147.5)), [((x0 - 2.5, x1 + 2.5), (400, 520), (0, z1 + 1.0))])
-    result["entrance"] = moved(reduce(entrance, 3500), x=lambda v: (v - (x0 + x1) / 2) * 1.6 / (x1 - x0),
+    close_sides(entrance, [(0, x0 - 2.5, 1.0), (0, x1 + 2.5, -1.0), (2, z1 + 1.0, -1.0)], 9.0 - WALL_ENTRANCE)
+    result["entrance"] = moved(reduce(entrance, 4200), x=lambda v: (v - (x0 + x1) / 2) * 1.6 / (x1 - x0),
                                y=lambda v: (v + WALL_ENTRANCE - 8.5) * 0.034, z=lambda v: (v - z0) * 2.8 / (z1 - z0))
     return result
 

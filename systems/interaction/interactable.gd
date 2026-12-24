@@ -59,6 +59,14 @@ func get_alt_prompt_text() -> String:
 	return tr("UI_PROMPT") % [InputLabels.get_action_label(&"interact_alt"), tr(alt_action_key)]
 
 
+## Les actions possibles, pour l'invite : [touche, verbe] chacune.
+func get_actions() -> Array[PackedStringArray]:
+	var actions: Array[PackedStringArray] = [PackedStringArray([InputLabels.get_action_label(&"interact"), tr(action_key)])]
+	if not alt_action_key.is_empty():
+		actions.append(PackedStringArray([InputLabels.get_action_label(&"interact_alt"), tr(alt_action_key)]))
+	return actions
+
+
 func interact(interactor_owner: Node) -> void:
 	if is_available():
 		interacted.emit(interactor_owner)

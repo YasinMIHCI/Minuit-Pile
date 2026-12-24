@@ -150,7 +150,7 @@ static func _rooms() -> Array[Dictionary]:
 		# Les deux passages secrets (« secret » : hors de la zone de marche des personnages).
 		room("passage_bibliotheque", [-7.5, -20, -6, -11], {"secret": true, "height": UPPER_FLOOR + UPPER_HEIGHT, "floor_mat": "wood_dark", "wall_mat": "plaster", "ambient_energy": 0.25}),
 		room("passage_office", [20, -9.5, 28, -8], {"secret": true, "floor": CELLAR_FLOOR, "height": 3.5 - CELLAR_FLOOR, "floor_mat": "stone", "wall_mat": "cellar", "facade_mat": "cellar", "ambient_energy": 0.25}),
-		room("descente_cave", [28, -14.5, 30, -8.5], {"floor": CELLAR_FLOOR, "height": 2.0 - CELLAR_FLOOR, "floor_mat": "stone", "wall_mat": "cellar", "roof_mat": "slate"}),
+		room("descente_cave", [28, -14.5, 30, -8.5], {"floor": CELLAR_FLOOR, "height": 2.0 - CELLAR_FLOOR, "floor_mat": "stone", "wall_mat": "cellar", "roof_mat": "slate", "overhang": 0.12}),
 	]
 	rooms.append_array(_upper_rooms())
 	rooms.append(room("cave", [6, -20, 28, -9.5], {"floor": CELLAR_FLOOR, "height": CELLAR_HEIGHT, "floor_mat": "stone", "wall_mat": "cellar", "facade_mat": "cellar", "ceiling_mat": "cellar", "ambient": Color(0.45, 0.42, 0.38), "ambient_energy": 0.3}))
@@ -199,7 +199,10 @@ static func _zones() -> Array[Dictionary]:
 
 static func _surfaces() -> Array[Dictionary]:
 	return [
-		{"room": "cour", "rect": [-3, 6, 3, 44], "mat": "gravel"},
+		# Jamais deux surfaces l'une sur l'autre : en OpenGL, la lune éclairerait deux fois le même sol
+		# (des rayures claires qui scintillent).
+		{"room": "cour", "rect": [-3, 6, 3, 6.4], "mat": "gravel"},
+		{"room": "cour", "rect": [-3, 16, 3, 44], "mat": "gravel"},
 		{"room": "cour", "rect": [-16, 6.4, 16, 16], "mat": "gravel"},
 		{"room": "cour", "rect": [16, 4, 38, 9], "mat": "gravel"},
 		{"room": "avenue", "rect": [-3.5, 44, 3.5, 132], "mat": "road"},
@@ -383,8 +386,8 @@ static func _platforms() -> Array[Dictionary]:
 		# Le perron.
 		{"room": "cour", "name": "Perron", "rect": [-3, 4, 3, 5.2], "top": 0.0, "bottom": GROUND, "mat": "stone"},
 		# La balustrade de la terrasse (le sol de la terrasse est une zone surélevée).
-		{"room": "terrasse", "name": "TerrasseBord", "rect": [-26, -20.2, 14, -20], "top": 0.0, "bottom": GROUND, "mat": "stone",
-			"rails": [[-26, -26, -3, -26], [3, -26, 14, -26], [-26, -26, -26, -20.2], [14, -26, 14, -20.2]], "rail_mat": "stone"},
+		{"room": "terrasse", "name": "TerrasseBord", "rect": [-26, -20.2, 14, -20], "top": -0.02, "bottom": GROUND, "mat": "stone",
+			"rails": [[-25.8, -25.8, -3.2, -25.8], [3.2, -25.8, 13.8, -25.8], [-25.8, -25.8, -25.8, -20.5], [13.8, -25.8, 13.8, -20.5]], "rail_model": "balustrade"},
 	]
 
 
@@ -571,7 +574,7 @@ static func _spots() -> Array[Dictionary]:
 		spot("salle_de_bal.assistance_6", 7.2, -17.0, "E"),
 		spot("salle_de_bal.photo", 7.6, -12.2, [11.15, -14.0]),
 		# L'orchestre sur l'estrade.
-		spot("salle_de_bal.estrade_pianiste", 12.2, -16.6, "E", 0.6),
+		spot("salle_de_bal.estrade_pianiste", 11.86, -16.6, "E", 0.6),
 		spot("salle_de_bal.estrade_contrebasse", 13.4, -13.8, "W", 0.6),
 		spot("salle_de_bal.estrade_batterie", 13.6, -12.4, "W", 0.6),
 		spot("salle_de_bal.estrade_trompette", 12.2, -10.4, "W", 0.6),
@@ -775,7 +778,7 @@ static func _props() -> Array[Dictionary]:
 		block("fumoir", "plant", -15.3, 3.3),
 		# Bibliothèque
 		block("bibliotheque", "bookcase", -14.8, -19.6, "S", {"size": [2.0, 2.6, 0.42]}),
-		block("bibliotheque", "bookcase", -11.0, -19.6, "S", {"size": [2.4, 2.6, 0.42]}),
+		block("bibliotheque", "bookcase", -11.0, -19.6, "S", {"size": [2.4, 2.6, 0.42], "rail": 2.5}),
 		block("bibliotheque", "bookcase", -8.6, -19.6, "S", {"size": [1.8, 2.6, 0.42]}),
 		block("bibliotheque", "bookcase", -15.6, -17.4, "E", {"size": [2.6, 2.6, 0.42]}),
 		block("bibliotheque", "bookcase", -7.86, -15.6, "W", {"size": [2.4, 2.6, 0.42]}),
@@ -786,7 +789,7 @@ static func _props() -> Array[Dictionary]:
 		block("bibliotheque", "rug", -11.0, -14.0, "N", {"size": [4.0, 0.01, 3.0]}),
 		# Salle de bal
 		block("salle_de_bal", "lectern", 10.6, -14.0, "W", {}, 0.6),
-		block("salle_de_bal", "piano", 13.0, -16.6, "W", {}, 0.6),
+		block("salle_de_bal", "piano", 12.66, -16.6, "W", {}, 0.6),
 		block("salle_de_bal", "drum", 13.2, -11.2, "W", {}, 0.6),
 		block("salle_de_bal", "music_stand", 12.2, -11.2, "W", {}, 0.6),
 		block("salle_de_bal", "radio_desk", -5.3, -18.0, "E"),
@@ -805,12 +808,8 @@ static func _props() -> Array[Dictionary]:
 		block("loge", "coat_rack", 17.4, -19.4),
 		block("loge", "crate", 17.3, -17.6, "N", {"size": [0.6, 0.5, 1.2]}),
 		# Serre
+		block("serre", "greenhouse_frame", -21.0, -14.0, "N"),
 		block("serre", "bench", -21.0, -10.6, "N"),
-		block("serre", "workbench", -25.3, -15.0, "E", {"size": [2.6, 0.85, 0.8]}),
-		block("serre", "plant", -24.6, -9.2, "N", {"scale": 1.6}),
-		block("serre", "plant", -17.2, -9.2, "N", {"scale": 1.4}),
-		block("serre", "plant", -24.6, -19.0, "N", {"scale": 1.8}),
-		block("serre", "plant", -18.6, -18.8, "N", {"scale": 1.5}),
 		block("serre", "plant", -21.0, -15.6, "N", {"scale": 2.0}),
 		# Office et cuisine
 		# La table au milieu de l'office, avec la place de passer autour des quatre chaises.
@@ -819,8 +818,7 @@ static func _props() -> Array[Dictionary]:
 		block("office", "chair", 22.65, -11.75, "E", {"model": "simple"}),
 		block("office", "chair", 25.35, -11.75, "W", {"model": "simple"}),
 		block("office", "chair", 24.0, -10.95, "N", {"model": "simple"}),
-		block("office", "cabinet", 26.6, -9.9, "S", {"size": [1.8, 2.0, 0.5]}),
-		block("office", "sideboard", 21.0, -13.5, "N"),
+		block("office", "sideboard", 21.0, -13.5, "S"),
 		block("office", "radio_set", 27.6, -12.6, "W"),
 		block("cuisine", "table", 24.0, -17.1, "N", {"size": [2.6, 0.8, 1.2]}),
 		block("cuisine", "chair", 23.2, -16.15, "N", {"model": "simple"}),
@@ -832,13 +830,14 @@ static func _props() -> Array[Dictionary]:
 		block("cuisine", "bench", 20.6, -19.2, "E", {"model": "wood"}),
 		block("cuisine", "bench", 20.6, -15.4, "E", {"model": "wood"}),
 		block("cuisine", "stove", 27.4, -18.9, "W"),
-		block("cuisine", "counter", 23.0, -14.5, "N", {"size": [3.0, 0.9, 0.6]}),
+		# L'évier de pierre est entre deux plans de travail (_service_decor).
+		block("cuisine", "counter", 21.9, -14.5, "N", {"size": [0.9, 0.86, 0.6]}),
+		block("cuisine", "counter", 24.1, -14.5, "N", {"size": [0.9, 0.86, 0.6]}),
 		# Chambre noire
 		block("chambre_noire", "workbench", 25.5, -22.0, "W", {"size": [2.0, 0.9, 0.7]}),
 		block("chambre_noire", "tanks", 22.0, -23.6, "S"),
 		block("chambre_noire", "cabinet", 25.4, -23.6, "S", {"size": [0.9, 1.8, 0.4]}),
 		# Garage
-		block("garage", "workbench", 36.4, -3.4, "S"),
 		block("garage", "car", 33.0, 1.0, "S", {"mat": "ceramic_blue", "two_tone": false}),
 		# Cour : la grille, les voitures, la camionnette de la radio, le poteau du téléphone.
 		block("cour", "pillar", -2.6, 44.0),
@@ -878,8 +877,6 @@ static func _props() -> Array[Dictionary]:
 		# Terrasse
 		block("terrasse", "lamp_post", -20.0, -25.4),
 		block("terrasse", "lamp_post", 10.0, -25.4),
-		block("terrasse", "table", 9.0, -22.6, "N", {"size": [0.9, 0.75, 0.9], "mat": "iron"}),
-		block("terrasse", "chair", 9.0, -21.6, "N", {"mat": "iron"}),
 	]
 	# Le mur du domaine, et l'allée de tilleuls derrière la grille.
 	props.append_array([
@@ -911,7 +908,7 @@ static func decor(room_id: String, model_id: String, x: float, z: float, face: V
 ## (ManorBuilder._build_wall_decor). Contre un mur intérieur, le centre d'une console est à 37 cm de
 ## la ligne du mur, celui d'un miroir à 20 cm, celui d'une chaise à 42 cm.
 static func _decor_props() -> Array[Dictionary]:
-	return _small_decor() + _sculptures() + _pilasters() + _dining_decor() + _ballroom_decor()
+	return _small_decor() + _sculptures() + _pilasters() + _dining_decor() + _ballroom_decor() + _study_decor() + _bedroom_decor() + _service_decor() + _garden_decor()
 
 
 ## Les sculptures sur leur gaine de marbre, et les meubles du hall, du salon et du fumoir (lot 2).
@@ -1016,6 +1013,229 @@ static func _ballroom_decor() -> Array[Dictionary]:
 	return result
 
 
+## Le fumoir, la bibliothèque et le bureau du maître (lot 3), et leurs cousins des pièces voisines.
+static func _study_decor() -> Array[Dictionary]:
+	const LADDER_RAIL_Z: float = -19.07    # les crochets de l'échelle tombent sur la tringle du rayonnage
+	var up := UPPER_FLOOR
+	return [
+		# Fumoir
+		block("fumoir", "bar_cart", -6.4, 0.95, "W"),
+		block("fumoir", "humidor_cabinet", -9.6, -7.63, "S"),
+		decor("fumoir", "cue_rack", -15.69, -1.0, "E", 0.4),
+		decor("fumoir", "antlers_trophy", -13.6, -7.74, "S", 2.2),
+		decor("fumoir", "antlers_trophy", -6.26, -1.3, "W", 1.95),
+		block("fumoir", "ashtray_stand", -7.95, 1.2),
+		block("fumoir", "ashtray_stand", -12.55, 2.0),
+		block("salon", "ashtray_stand", 14.6, -1.0),
+		block("salle_de_bal", "ashtray_stand", 7.25, -8.75, "N", {}, 0.0),
+		# Bibliothèque
+		block("bibliotheque", "library_ladder", -10.3, LADDER_RAIL_Z, "S"),
+		block("bibliotheque", "globe_stand", -13.5, -12.4, 30.0),
+		block("bibliotheque", "map_cabinet", -8.1, -17.75, "W"),
+		# Bureau du maître : les tiroirs du grand bureau sont du côté de son fauteuil.
+		block("bureau", "desk_minister", -11.7, -17.4, "N"),
+		block("bureau", "globe_stand", -10.3, -19.35, 200.0),
+		block("bureau", "filing_cabinet", -12.3, -13.45, "N"),
+		block("loge", "filing_cabinet", 17.54, -14.0, "W"),
+		# Couloir de la famille
+		decor("couloir_famille", "antlers_trophy", -6.26, -0.6, "W", up + 1.75),
+	]
+
+
+## Les pièces de service (lot 5) : office, cuisine, chambre noire, loge, cave.
+static func _service_decor() -> Array[Dictionary]:
+	const BENCH_TOP: float = 0.9
+	const STAGE: float = 0.6
+	return [
+		# Office
+		decor("office", "bell_board", 21.0, -13.78, "S", 1.7),
+		block("office", "icebox", 22.7, -13.56, "S"),
+		block("office", "pantry_shelves", 26.2, -13.62, "S"),
+		block("office", "dresser", 26.2, -9.93, "N"),
+		# Cuisine
+		block("cuisine", "kitchen_sink", 23.0, -14.45, "N"),
+		decor("cuisine", "copper_pans", 24.1, -14.26, "N", 1.5),
+		block("cuisine", "kitchen_table", 23.7, -19.49, "S"),
+		decor("cuisine", "copper_pans", 23.7, -19.74, "S", 1.45),
+		block("cuisine", "pantry_shelves", 22.0, -19.62, "S"),
+		block("cuisine", "vegetable_crate", 25.2, -19.6, "S"),
+		block("cuisine", "vegetable_crate", 25.2, -14.45, "N"),
+		# Chambre noire
+		decor("chambre_noire", "photo_enlarger", 25.52, -22.06, "W", BENCH_TOP),
+		decor("chambre_noire", "light_safelight", 25.6, -22.82, "W", BENCH_TOP),
+		# Loge : les baies de la radio et le micro de secours.
+		block("loge", "equipment_rack", 14.43, -12.0, "E"),
+		block("loge", "equipment_rack", 14.43, -12.7, "E"),
+		block("loge", "microphone", 14.5, -13.5, "E"),
+		block("salle_de_bal", "microphone", 10.8, -12.6, "W", {}, STAGE),
+		# Cave : les tonneaux contre le mur du fond, les provisions.
+		block("cave", "wine_barrel", 7.2, -10.27, "N"),
+		block("cave", "wine_barrel", 8.25, -10.27, "N"),
+		block("cave", "wine_barrel", 9.3, -10.27, "N"),
+		block("cave", "wine_barrel", 10.35, -10.27, "N"),
+		block("cave", "wine_barrel", 11.4, -10.27, "N"),
+		block("cave", "wine_barrel", 12.45, -10.27, "N"),
+		block("cave", "pantry_shelves", 14.2, -19.57, "S"),
+		block("cave", "vegetable_crate", 15.3, -19.56, "S"),
+		block("cave", "vegetable_crate", 13.7, -9.95, "N"),
+	]
+
+
+## La serre, la terrasse, le jardin, la cour et le garage (lot 6). La balustrade de la terrasse est dans
+## _platforms (« rail_model »).
+static func _garden_decor() -> Array[Dictionary]:
+	const TABLE_TOP: float = 0.75
+	const WICKER_TOP: float = 0.69
+	var props: Array[Dictionary] = [
+		# Serre : le rempotage contre la verrière ouest, les orchidées sur leur tablette, un coin pour s'asseoir.
+		block("serre", "plant_table", -25.52, -14.3, "E"),
+		block("serre", "plant_table", -25.52, -15.7, "E"),
+		block("serre", "table", -25.5, -17.95, "N", {"size": [0.5, TABLE_TOP, 2.5], "mat": "iron"}),
+		block("serre", "citrus_planter", -25.0, -9.0),
+		block("serre", "citrus_planter", -17.0, -9.0),
+		block("serre", "wicker_table", -17.8, -17.4),
+		block("serre", "wicker_armchair", -17.7, -18.6, "S"),
+		block("serre", "wicker_armchair", -17.7, -16.2, "N"),
+		block("serre", "wicker_armchair", -19.1, -17.5, "E"),
+		decor("serre", "orchid_pot", -17.85, -17.35, "N", WICKER_TOP),
+		# Terrasse : les orangers entre les fenêtres, deux tables de fer.
+		block("terrasse", "citrus_planter", -4.4, -20.95),
+		block("terrasse", "citrus_planter", 1.0, -20.95),
+		block("terrasse", "citrus_planter", 5.0, -20.95),
+		block("terrasse", "citrus_planter", 9.0, -20.95),
+		block("terrasse", "bistro_set", 6.6, -23.3, "S"),
+		block("terrasse", "bistro_set", -9.6, -23.0, "S"),
+		block("terrasse", "garden_urn", -13.6, -24.9),
+		block("terrasse", "garden_urn", 12.7, -24.7),
+		# Jardin : des vases au pied des marches et devant la fontaine, les nymphes, la brouette.
+		block("jardin", "garden_urn", -3.9, -28.0),
+		block("jardin", "garden_urn", 3.9, -28.0),
+		block("jardin", "garden_urn", -3.0, -39.6),
+		block("jardin", "garden_urn", 3.0, -39.6),
+		block("jardin", "garden_statue", -13.0, -34.2, "S"),
+		block("jardin", "garden_statue", 13.0, -34.2, "S"),
+		block("jardin", "garden_statue", 0.0, -61.4, "S"),
+		block("jardin", "topiary", -3.4, -33.6),
+		block("jardin", "topiary", 3.4, -33.6),
+		block("jardin", "topiary", -3.4, -55.5),
+		block("jardin", "topiary", 3.4, -55.5),
+		block("jardin", "wheelbarrow", 5.0, -39.0, 215.0),
+		# Cour : quatre ifs contre la façade.
+		block("cour", "topiary", -5.6, 5.5),
+		block("cour", "topiary", 5.6, 5.5),
+		block("cour", "topiary", -13.8, 5.5),
+		block("cour", "topiary", 13.8, 5.5),
+		# Garage : l'établi, les bidons, les pneus.
+		block("garage", "garage_workbench", 36.4, -3.42, "S"),
+		decor("garage", "jerrycan", 34.95, -3.7, "S", 0.0),
+		decor("garage", "jerrycan", 34.55, -3.68, 170.0, 0.0),
+		decor("garage", "jerrycan", 34.15, -3.7, 186.0, 0.0),
+		decor("garage", "jerrycan", 37.6, 5.3, "W", 0.0),
+		block("garage", "tire_stack", 30.7, -3.3),
+		block("garage", "tire_stack", 37.35, 1.7),
+	]
+	for i: int in 5:
+		props.append(decor("serre", "orchid_pot", -25.5, -18.95 + i * 0.49, 90.0 + 23.0 * i, TABLE_TOP))
+	return props
+
+
+## Les chambres et les salles de bains (lot 4). Les lits et les armoires sont dans _upper_props.
+## Contre un mur intérieur, le dos d'un meuble est à 15 cm de la ligne du mur ; 20 cm contre un mur
+## extérieur.
+static func _bedroom_decor() -> Array[Dictionary]:
+	const NIGHTSTAND_TOP: float = 0.6
+	const CHEST_TOP: float = 0.85
+	var up := UPPER_FLOOR
+	return [
+		# Chambre du maître
+		block("chambre_maitre", "nightstand", -13.7, -12.63, "S"),
+		block("chambre_maitre", "nightstand", -11.3, -12.63, "S"),
+		decor("chambre_maitre", "light_table_lamp", -13.7, -12.66, "S", up + NIGHTSTAND_TOP),
+		decor("chambre_maitre", "book_stack", -11.3, -12.63, "S", up + NIGHTSTAND_TOP),
+		block("chambre_maitre", "chest_drawers", -13.4, -7.94, "N"),
+		decor("chambre_maitre", "vase_flowers_small", -13.1, -7.9, "N", up + CHEST_TOP),
+		block("chambre_maitre", "bergere", -15.2, -11.9, 300.0),
+		# Salle de bains de la famille
+		block("salle_de_bains", "washbasin", -12.2, -7.12, "S"),
+		decor("salle_de_bains", "mirror_deco", -12.2, -7.3, "S", up + 1.25),
+		block("salle_de_bains", "toilet", -13.6, -4.98, "N"),
+		block("salle_de_bains", "towel_rail", -13.8, -7.17, "S"),
+		# Chambre de Madame
+		block("chambre_madame", "nightstand", -13.4, -4.13, "S"),
+		block("chambre_madame", "nightstand", -11.0, -4.13, "S"),
+		decor("chambre_madame", "light_table_lamp", -11.0, -4.16, "S", up + NIGHTSTAND_TOP),
+		decor("chambre_madame", "vase_flowers_small", -13.4, -4.13, "S", up + NIGHTSTAND_TOP),
+		block("chambre_madame", "chest_drawers", -12.3, -0.44, "N"),
+		block("chambre_madame", "bergere", -15.2, -3.75, 250.0),
+		# Chambre de Julien
+		block("chambre_julien", "nightstand", -13.72, 0.37, "S"),
+		decor("chambre_julien", "light_table_lamp", -13.72, 0.34, "S", up + NIGHTSTAND_TOP),
+		block("chambre_julien", "wardrobe", -11.2, 0.46, "S"),
+		block("chambre_julien", "chest_drawers", -10.1, 3.51, "N"),
+		block("chambre_julien", "bergere", -15.2, 3.3, 300.0),
+		# Chambre du député
+		block("chambre_depute", "nightstand", 11.13, 0.35, "W"),
+		block("chambre_depute", "nightstand", 11.13, 2.65, "W"),
+		decor("chambre_depute", "light_table_lamp", 11.16, 0.35, "W", up + NIGHTSTAND_TOP),
+		block("chambre_depute", "chest_drawers", 6.9, -0.56, "S"),
+		block("chambre_depute", "writing_desk", 6.9, 3.49, "N"),
+		block("chambre_depute", "side_chair", 6.9, 2.9, "S"),
+		block("chambre_depute", "bergere", 10.6, 3.35, 30.0),
+		# Chambre du diplomate
+		block("chambre_diplomate", "nightstand", 16.63, 0.35, "W"),
+		block("chambre_diplomate", "nightstand", 16.63, 2.65, "W"),
+		decor("chambre_diplomate", "light_table_lamp", 16.66, 0.35, "W", up + NIGHTSTAND_TOP),
+		block("chambre_diplomate", "chest_drawers", 12.7, -0.56, "S"),
+		block("chambre_diplomate", "writing_desk", 12.6, 3.49, "N"),
+		block("chambre_diplomate", "side_chair", 12.6, 2.9, "S"),
+		block("chambre_diplomate", "trunk", 11.97, 1.85, "E"),
+		block("chambre_diplomate", "bergere", 16.1, 3.35, 30.0),
+		# Chambre du banquier
+		block("chambre_banquier", "nightstand", 22.13, 0.35, "W"),
+		block("chambre_banquier", "nightstand", 22.13, 2.65, "W"),
+		decor("chambre_banquier", "light_table_lamp", 22.16, 0.35, "W", up + NIGHTSTAND_TOP),
+		block("chambre_banquier", "wardrobe", 21.7, -0.55, "S"),
+		block("chambre_banquier", "chest_drawers", 17.9, -0.56, "S"),
+		block("chambre_banquier", "trunk", 17.47, 0.95, "E"),
+		block("chambre_banquier", "bergere", 21.6, 3.35, 30.0),
+		# Chambre du docteur
+		block("chambre_docteur", "nightstand", 27.58, 0.2, "W"),
+		block("chambre_docteur", "nightstand", 27.58, 2.5, "W"),
+		decor("chambre_docteur", "light_table_lamp", 27.61, 0.2, "W", up + NIGHTSTAND_TOP),
+		decor("chambre_docteur", "book_stack", 27.58, 2.5, "W", up + NIGHTSTAND_TOP),
+		block("chambre_docteur", "wardrobe", 26.9, -0.55, "S"),
+		block("chambre_docteur", "chest_drawers", 23.6, -0.56, "S"),
+		block("chambre_docteur", "trunk", 22.97, 1.0, "E"),
+		block("chambre_docteur", "writing_desk", 26.8, 3.49, "N"),
+		block("chambre_docteur", "side_chair", 26.8, 2.9, "S"),
+		# Chambre de la journaliste
+		block("chambre_journaliste", "nightstand", 21.63, -5.05, "W"),
+		decor("chambre_journaliste", "light_table_lamp", 21.66, -5.05, "W", up + NIGHTSTAND_TOP),
+		block("chambre_journaliste", "writing_desk", 20.75, -3.96, "N"),
+		block("chambre_journaliste", "side_chair", 20.75, -4.55, "S"),
+		block("chambre_journaliste", "chest_drawers", 16.45, -5.4, "E"),
+		block("chambre_journaliste", "trunk", 17.1, -3.97, "N"),
+		decor("chambre_journaliste", "book_stack", 17.3, -3.97, "N", up + 0.59),
+		block("chambre_journaliste", "bergere", 21.2, -7.3, 200.0),
+		# Chambre du photographe
+		block("chambre_photographe", "nightstand", 27.58, -5.05, "W"),
+		decor("chambre_photographe", "light_table_lamp", 27.61, -5.05, "W", up + NIGHTSTAND_TOP),
+		block("chambre_photographe", "wardrobe", 22.46, -5.6, "E"),
+		block("chambre_photographe", "chest_drawers", 23.2, -3.94, "N"),
+		block("chambre_photographe", "writing_desk", 26.75, -3.96, "N"),
+		block("chambre_photographe", "side_chair", 26.75, -4.55, "S"),
+		block("chambre_photographe", "bergere", 27.1, -7.3, 160.0),
+		# Salle de bains des invités
+		block("salle_de_bains_invites", "washbasin", 10.8, -7.57, "S"),
+		decor("salle_de_bains_invites", "mirror_deco", 10.8, -7.75, "S", up + 1.25),
+		block("salle_de_bains_invites", "toilet", 8.98, -5.2, "E"),
+		block("salle_de_bains_invites", "towel_rail", 12.2, -7.6, "S"),
+		# Débarras
+		block("debarras", "trunk", 16.85, -8.48, "N"),
+		decor("debarras", "trunk_travel", 17.3, -19.4, "S", up + 0.8),
+	]
+
+
 ## Les consoles et ce qu'on pose dessus, les chaises d'appoint, les fougères, les livres (lot 1).
 static func _small_decor() -> Array[Dictionary]:
 	const CONSOLE_TOP: float = 0.85
@@ -1093,14 +1313,9 @@ static func _small_decor() -> Array[Dictionary]:
 		decor("chambre_julien", "light_table_lamp", -11.6, 3.5, "N", up + 0.76),
 		decor("chambre_julien", "book_stack", -12.35, 3.5, "N", up + 0.76),
 		# Chambres des invités
-		block("chambre_depute", "side_chair", 10.9, 3.5, "N"),
-		block("chambre_diplomate", "side_chair", 12.2, 3.5, "N"),
 		decor("chambre_diplomate", "mirror_deco", 12.7, -0.8, "S", up + MIRROR),
 		decor("chambre_banquier", "light_table_lamp", 18.8, 3.0, "N", up + 0.76),
 		decor("chambre_docteur", "mirror_deco", 23.6, -0.8, "S", up + MIRROR),
-		block("chambre_journaliste", "side_chair", 17.0, -3.93, "N"),
-		decor("chambre_journaliste", "book_stack", 16.4, -3.9, "N", up),
-		block("chambre_photographe", "side_chair", 23.2, -3.93, "N"),
 	]
 
 
@@ -1150,7 +1365,6 @@ static func _upper_props() -> Array[Dictionary]:
 		scene("couloir_etage", SIDE_TABLE, 7.6, -7.4, "S"),
 		block("couloir_etage", "plant", 27.3, -1.6),
 		# Bureau du maître
-		block("bureau", "table", -11.7, -17.4, "S", {"size": [1.8, 0.78, 0.9]}),
 		block("bureau", "chair", -11.7, -18.4, "S", {"model": "armchair"}),
 		block("bureau", "chair", -11.7, -16.35, "N"),
 		block("bureau", "safe", -15.35, -14.4, "E"),
@@ -1164,27 +1378,27 @@ static func _upper_props() -> Array[Dictionary]:
 		block("chambre_maitre", "wardrobe", -10.2, -12.5, "S"),
 		block("salle_de_bains", "bathtub", -15.35, -6.0, "N"),
 		block("salle_de_bains", "cabinet", -10.0, -7.1, "S", {"size": [0.9, 0.9, 0.45], "mat": "cloth_white"}),
-		block("chambre_madame", "bed", -12.2, -3.3, "S", {"mat": "fabric_green"}),
+		block("chambre_madame", "bed", -12.2, -3.3, "S"),
 		block("chambre_madame", "dressing_table", -15.5, -0.9, "E"),
 		block("chambre_madame", "wardrobe", -9.9, -4.0, "S"),
-		block("chambre_julien", "bed", -14.7, 1.6, "E"),
+		block("chambre_julien", "bed", -14.6, 1.2, "S", {"single": true}),
 		block("chambre_julien", "table", -12.0, 3.4, "N", {"size": [1.2, 0.76, 0.7]}),
 		block("chambre_julien", "chair", -12.0, 2.7, "S"),
 		# Chambres des invités
 		block("chambre_depute", "bed", 10.25, 1.5, "W"),
 		block("chambre_depute", "fireplace", 6.45, 1.5, "E"),
-		block("chambre_depute", "wardrobe", 10.7, -0.55, "S", {"size": [1.2, 2.1, 0.55]}),
+		block("chambre_depute", "wardrobe", 10.7, -0.55, "S"),
 		block("chambre_diplomate", "bed", 15.75, 1.5, "W"),
-		block("chambre_diplomate", "wardrobe", 12.2, 0.2, "E", {"size": [1.2, 2.1, 0.55]}),
+		block("chambre_diplomate", "wardrobe", 11.96, 0.6, "E"),
 		block("chambre_banquier", "bed", 21.25, 1.5, "W"),
 		block("chambre_banquier", "table", 18.4, 2.8, "N", {"size": [1.2, 0.76, 0.8]}),
 		block("chambre_banquier", "chair", 18.4, 2.1, "S"),
-		block("chambre_docteur", "bed", 26.7, 1.2, "W"),
+		block("chambre_docteur", "bed", 26.7, 1.35, "W"),
 		scene("chambre_docteur", ARMCHAIR, 23.3, 2.6, "E"),
-		block("chambre_journaliste", "bed", 20.75, -5.9, "W"),
+		block("chambre_journaliste", "bed", 20.75, -5.9, "W", {"single": true}),
 		block("chambre_journaliste", "wardrobe", 17.2, -7.5, "S"),
-		block("chambre_photographe", "bed", 26.7, -5.9, "W"),
-		block("chambre_photographe", "crate", 23.0, -7.5, "S", {"size": [0.7, 0.4, 0.45], "mat": "rug"}),
+		block("chambre_photographe", "bed", 26.7, -5.9, "W", {"single": true}),
+		block("chambre_photographe", "trunk", 23.0, -7.49, "S"),
 		block("salle_de_bains_invites", "bathtub", 13.4, -6.0, "N"),
 		block("salle_de_bains_invites", "cabinet", 9.2, -7.6, "S", {"size": [0.9, 0.9, 0.45], "mat": "cloth_white"}),
 		# Débarras
@@ -1254,17 +1468,17 @@ static func _story_props() -> Array[Dictionary]:
 			"model": "dynamite_charge", "look": [["Charge", [0, 0.75, 0], [0.18, 0.12, 0.3], "fabric_red"]], "show": "cellar_rigged",
 			"zone": [[0, 0.7, 0], [0.4, 0.4, 0.5]],
 			"switch": {"flags": ["cellar_rigged"], "item": "detonator", "consume": true, "message": "MSG_CELLAR_RIGGED", "missing": "MSG_NEED_DETONATOR"}}, CELLAR_FLOOR),
-		# Les détonateurs de Morel, dans une boîte à outils sur l'établi du garage.
-		story("garage", "clue", 36.0, -3.4, "S", {"name": "Detonators",
+		# Les détonateurs de Morel, dans une boîte à outils sur l'établi du garage (là où le plateau est libre).
+		story("garage", "clue", 36.5, -3.28, "S", {"name": "Detonators",
 			"model": "detonator_box", "look": [["Box", [0, 0.06, 0], [0.4, 0.12, 0.22], "iron"], ["Wires", [0.05, 0.13, 0], [0.2, 0.02, 0.1], "fabric_red"]],
 			"zone": [[0, 0.1, 0], [0.5, 0.3, 0.35]],
 			"read": {"title": "STORY_DETONATORS_TITLE", "text": "STORY_DETONATORS_TEXT", "memories": ["detonators"], "suspicious": true},
 			"pick": "detonator"}, GROUND + 0.05 + 0.9),
 		# La lettre du chef de l'Agence, rangée dans le sous-main du bureau (l'Agence savait).
-		story("bureau", "clue", -11.4, -17.3, "S", {"name": "AgencyLetter",
+		story("bureau", "clue", -11.62, -17.5, "S", {"name": "AgencyLetter",
 			"look": [["Letter", [0, 0.004, 0], [0.21, 0.006, 0.29], "paper"]],
 			"zone": [[0, 0.05, 0], [0.35, 0.14, 0.4]],
-			"read": {"title": "STORY_AGENCY_LETTER_TITLE", "text": "STORY_AGENCY_LETTER_TEXT", "memories": ["agency_knew"], "suspicious": true}}, UPPER_FLOOR + 0.78),
+			"read": {"title": "STORY_AGENCY_LETTER_TITLE", "text": "STORY_AGENCY_LETTER_TEXT", "memories": ["agency_knew"], "suspicious": true}}, UPPER_FLOOR + 0.79),
 		# Le disque de secours lui-même : on peut le prendre une fois qu'on sait qu'il existe.
 		story("salle_de_bal", "clue", -5.6, -16.1, "E", {"name": "BackupDiscTake", "need_memory": "backup_disc_case", "action": "ACTION_TAKE",
 			"zone": [[0, 0.22, 0], [0.4, 0.3, 0.2]], "pick": "backup_disc"}),

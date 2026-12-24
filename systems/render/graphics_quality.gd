@@ -50,6 +50,8 @@ const LEVELS: Array[Dictionary] = [
 const SMALL_SIZE: float = 1.6
 ## Les personnages restent visibles plus loin que les petits objets.
 const CHARACTER_RANGE_FACTOR: float = 2.0
+## Points de l'image qui sert à trouver ce que cachent les murs (l'équivalent d'un processeur à 6 cœurs).
+const OCCLUSION_RAYS: int = 3072
 ## Longueur du fondu d'une lampe qui s'éteint au loin (m).
 const LIGHT_FADE_LENGTH: float = 6.0
 ## Marge pour que les objets ne clignotent pas à la limite (m).
@@ -106,8 +108,16 @@ static func apply(tree: SceneTree, level: int) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(filter)
 	RenderingServer.positional_soft_shadow_filter_set_quality(filter)
 	RenderingServer.global_shader_parameter_set(SUN_INDOORS_PARAMETER, 1.0 if bool(settings["sun_indoors"]) else 0.0)
+	RenderingServer.viewport_set_occlusion_rays_per_thread(occlusion_rays_per_thread(OS.get_processor_count()))
 	if tree.current_scene != null:
 		apply_to_scene(tree.current_scene, settings)
+
+
+## Ce qui est caché derrière un mur n'est pas dessiné : Godot le cherche dans une petite image en
+## noir et blanc, d'autant plus grande que le processeur a de cœurs. Au-delà de OCCLUSION_RAYS points,
+## elle coûte plus qu'elle ne rapporte (2,5 ms par image sur un processeur à 20 cœurs) : on la borne.
+static func occlusion_rays_per_thread(threads: int) -> int:
+	return clampi(OCCLUSION_RAYS / maxi(threads, 1), 64, 512)
 
 
 ## Applique les réglages d'un niveau aux lumières, à l'environnement et aux objets d'une scène.
@@ -122,11 +132,13 @@ static func apply_to_scene(scene: Node, settings: Dictionary) -> void:
 	var detail_range := float(settings["detail_range"])
 	var small_shadows := bool(settings["small_shadows"])
 	for props: Node in scene.find_children(String(PROPS_NODE), "Node3D", true, false):
+		var layers := int(props.get_meta(ShadowLayers.META, ShadowLayers.EVERYTHING))
 		for node: Node in props.find_children("*", "GeometryInstance3D", true, false):
 			var geometry := node as GeometryInstance3D
 			var small := is_small(geometry)
 			geometry.visibility_range_end = detail_range if small else 0.0
 			geometry.visibility_range_end_margin = RANGE_MARGIN
+			geometry.layers = layers
 			_apply_shadow(geometry, small_shadows or not small)
 	for npc: Node in scene.get_tree().get_nodes_in_group(Npc.GROUP) if scene.is_inside_tree() else []:
 		for node: Node in npc.find_children("*", "GeometryInstance3D", true, false):
@@ -164,6 +176,7 @@ static func _apply_light(light: Light3D, settings: Dictionary) -> void:
 				directional.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 			_:
 				directional.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		directional.shadow_caster_mask = ShadowLayers.SUN_MASK
 		IndoorSunGate.attach(directional)
 		return
 	light.shadow_enabled = bool(light.get_meta(SHADOW_META)) and bool(settings["omni_shadows"])

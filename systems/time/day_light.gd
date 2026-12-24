@@ -45,6 +45,9 @@ func _ready() -> void:
 	var lamps_root := get_node_or_null(lamps_root_path)
 	if lamps_root != null:
 		for node: Node in lamps_root.find_children("*", "OmniLight3D", true, false):
+			# Le feu de la cheminée vacille tout seul (LivingEffect) et brûle aussi le jour.
+			if node.is_in_group(LivingEffect.LIVING_LIGHTS):
+				continue
 			_lamps.append(node as Light3D)
 			_lamp_energy.append((node as Light3D).light_energy)
 	apply(Clock.get_precise_minute())

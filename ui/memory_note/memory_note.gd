@@ -12,6 +12,7 @@ const HOLD_BASE_TIME: float = 3.0
 const HOLD_TIME_PER_LETTER: float = 0.03
 const HOLD_MAX_TIME: float = 7.0
 const TILT_DEGREES: float = -1.8
+const WRITE_TIME: float = 0.7
 ## Place de la fiche : marge depuis le bord droit et le haut de l'écran.
 const MARGIN_RIGHT: float = 56.0
 const MARGIN_TOP: float = 48.0
@@ -51,6 +52,20 @@ func show_memory(memory_id: StringName) -> void:
 		_show_next()
 
 
+## Le titre du mystère que ce souvenir vient d'éclaircir ("" s'il n'y en a pas, ou s'il l'était déjà).
+static func get_solved_mystery(memory_id: StringName, known: Array[StringName]) -> String:
+	var def := MemoryLibrary.get_def(memory_id)
+	if def == null:
+		return ""
+	for mystery_id: StringName in def.resolves:
+		if not known.has(mystery_id):
+			continue
+		var already := MemoryLibrary.get_answers(mystery_id).any(func(answer: MemoryDef) -> bool: return answer.memory_id != memory_id and known.has(answer.memory_id))
+		if not already:
+			return MemoryLibrary.get_title(mystery_id)
+	return ""
+
+
 ## Le souvenir affiché en ce moment (vide s'il n'y en a pas).
 func get_shown_memory() -> StringName:
 	return _shown
@@ -82,7 +97,16 @@ func _show_next() -> void:
 		return
 	_shown = _queue.pop_front()
 	var def := MemoryLibrary.get_def(_shown)
-	_header.text = tr("MEMORY_NOTE_HEADER").to_upper()
+	var solved := get_solved_mystery(_shown, Memory.get_known_ids())
+	var is_question := def != null and MemoryLibrary.is_question(_shown)
+	var header := tr("MEMORY_NOTE_MYSTERY") if is_question else tr("MEMORY_NOTE_HEADER")
+	if not solved.is_empty():
+		header = tr("MEMORY_NOTE_SOLVED") % solved
+	_header.text = header.to_upper()
+	# Le titre s'écrit sous les yeux du joueur ; un mystère éclairci sonne plus fort.
+	_title.visible_ratio = 0.0
+	UiFeel.play(&"pen")
+	UiFeel.play(&"solve" if not solved.is_empty() else &"memory")
 	_title.text = def.get_title() if def != null else String(_shown)
 	_text.text = def.get_text() if def != null else ""
 	_text.visible = not _text.text.is_empty()
@@ -99,6 +123,9 @@ func _show_next() -> void:
 	_tween.set_parallel(true)
 	_tween.tween_property(_card, ^"modulate:a", 1.0, FADE_IN_TIME)
 	_tween.tween_property(_card, ^"position", rest, FADE_IN_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_title, ^"visible_ratio", 1.0, WRITE_TIME).set_delay(FADE_IN_TIME * 0.5)
+	_card.rotation_degrees = TILT_DEGREES + 5.0
+	_tween.tween_property(_card, ^"rotation_degrees", TILT_DEGREES, FADE_IN_TIME * 1.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.chain().tween_interval(hold)
 	_tween.chain().tween_property(_card, ^"modulate:a", 0.0, FADE_OUT_TIME)
 	_tween.chain().tween_callback(_show_next)

@@ -168,10 +168,8 @@ colors, flat even daylight, no cast shadows, no reflections, no outlines, no tex
 
 ## 4. Le décor qui manque
 
-Aujourd'hui, les grandes pièces du rez-de-chaussée ont 8 à 16 objets et les chambres 2 à 4 : il
-manque surtout ce qui remplit les murs et les coins (radiateurs, appliques, tableaux, plantes,
-consoles), et presque tout le mobilier de l'étage. Les lots sont rangés **par effet sur
-l'image** : commencer par le lot 1.
+**Les six lots sont posés (2026-12-24).** Il reste les tableaux et les tapis (§5). Les lots étaient
+rangés **par effet sur l'image**.
 
 ### 4.1 Le modèle de prompt d'un objet
 Remplacer `[OBJET]` par la colonne « Prompt » du tableau :
@@ -233,6 +231,9 @@ déposer un nouveau `.glb` dans leur dossier, puis le passer dans `clean_asset.p
 
 ### 4.4 Lot 3 : le fumoir, la bibliothèque, le bureau
 
+**Fait le 2026-12-24** : les 10 modèles fabriqués par script (`tools/blender/make_decor_lot3.py`) d'après
+les images de l'utilisateur, posés dans le manoir. 
+
 | id | Quoi | Hauteur | Combien | Où | Prompt |
 |---|---|---|---|---|---|
 | `bar_cart` | chariot à alcools | 0,9 m | 1 | fumoir | Brass bar cart with crystal decanters of whisky and cognac, glasses and a soda siphon |
@@ -247,6 +248,9 @@ déposer un nouveau `.glb` dans leur dossier, puis le passer dans `clean_asset.p
 | `filing_cabinet` | classeur | 1,3 m | 2 | bureau, loge | 1930s oak filing cabinet with four drawers and brass label holders |
 
 ### 4.5 Lot 4 : les chambres et les salles de bains
+
+**Fait le 2026-12-24** : les 11 modèles fabriqués par script (`tools/blender/make_decor_lot4.py`) d'après
+les images de l'utilisateur, posés dans le manoir. 
 
 | id | Quoi | Hauteur | Combien | Où | Prompt |
 |---|---|---|---|---|---|
@@ -263,6 +267,9 @@ déposer un nouveau `.glb` dans leur dossier, puis le passer dans `clean_asset.p
 | `towel_rail` | porte-serviettes | 0,9 m | 2 | salles de bains | Chrome standing towel rail with two folded white towels |
 
 ### 4.6 Lot 5 : le service, la cave, la chambre noire, la loge
+
+**Fait le 2026-12-24** : les 13 modèles fabriqués par script (`tools/blender/make_decor_lot5.py`) d'après
+les images de l'utilisateur, posés dans le manoir. 
 
 | id | Quoi | Hauteur | Combien | Où | Prompt |
 |---|---|---|---|---|---|
@@ -281,6 +288,10 @@ déposer un nouveau `.glb` dans leur dossier, puis le passer dans `clean_asset.p
 | `microphone_1930` | micro sur pied | 1,6 m | 2 | loge, estrade de la salle de bal | 1930s ribbon microphone with a pill-shaped chrome head on a tall chrome floor stand |
 
 ### 4.7 Lot 6 : la serre, le jardin, le garage
+
+**Fait le 2026-12-24** : les 14 modèles fabriqués par script (`tools/blender/make_decor_lot6.py`) d'après
+les images de l'utilisateur, posés dans le manoir. `tire_stack` n'avait pas
+d'image : il est fait d'après sa description. La statue du jardin est modelée par `make_sculptures.py`.
 
 | id | Quoi | Hauteur | Combien | Où | Prompt |
 |---|---|---|---|---|---|

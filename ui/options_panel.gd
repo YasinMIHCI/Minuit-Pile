@@ -17,6 +17,7 @@ const SLIDERS: Array = [
 	["OPTIONS_MOUSE_SENSITIVITY", "mouse_sensitivity", 0.0005, 0.008, 0.0005],
 	["OPTIONS_GAMEPAD_SPEED", "gamepad_look_speed", 60.0, 300.0, 10.0],
 	["OPTIONS_FIELD_OF_VIEW", "field_of_view", 60.0, 100.0, 1.0],
+	["OPTIONS_CAMERA_MOTION", "camera_motion", 0.0, 1.0, 0.1],
 	["OPTIONS_TIME_SPEED", "real_seconds_per_game_hour", 60.0, 360.0, 30.0],
 	["OPTIONS_TEXT_SCALE", "text_scale", 0.75, 1.5, 0.05],
 	["OPTIONS_TEXT_SPEED", "text_speed", 0.5, 4.0, 0.25],

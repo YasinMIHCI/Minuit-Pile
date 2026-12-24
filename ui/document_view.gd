@@ -71,6 +71,8 @@ func open(title_key: String, text_key: String, handwritten: bool) -> void:
 	_hint.text = tr("DOCUMENT_HINT") % InputLabels.get_action_label(&"interact")
 	visible = true
 	is_open = true
+	UiMotion.deal(_paper, -5.0, TILT_DEGREES)
+	UiFeel.play_paper()
 
 
 func get_title() -> String:
@@ -87,6 +89,7 @@ func close() -> void:
 		return
 	is_open = false
 	visible = false
+	UiFeel.play_paper(-18.0)
 	closed.emit()
 
 

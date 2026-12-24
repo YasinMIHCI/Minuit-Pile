@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://player/pocket_watch.gd" id="2_watch"]
 [ext_resource type="PackedScene" path="res://ui/memory_note/memory_note.tscn" id="3_note"]
+[ext_resource type="Script" path="res://ui/crosshair.gd" id="4_crosshair"]
+[ext_resource type="Script" path="res://ui/action_prompt.gd" id="5_prompt"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_prompt"]
 font_size = 28
@@ -13,23 +15,23 @@ outline_color = Color(0, 0, 0, 0.85)
 layer = 6
 script = ExtResource("1_hud")
 
-[node name="Crosshair" type="ColorRect" parent="."]
+[node name="Crosshair" type="Control" parent="."]
 unique_name_in_owner = true
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -3.0
-offset_top = -3.0
-offset_right = 3.0
-offset_bottom = 3.0
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 40.0
+offset_bottom = 40.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 0.75)
+script = ExtResource("4_crosshair")
 
-[node name="Prompt" type="Label" parent="."]
+[node name="Prompt" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 anchors_preset = 8
 anchor_left = 0.5
@@ -37,14 +39,11 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -500.0
-offset_top = 40.0
+offset_top = 44.0
 offset_right = 500.0
-offset_bottom = 150.0
+offset_bottom = 160.0
 grow_horizontal = 2
-grow_vertical = 2
-auto_translate_mode = 2
-label_settings = SubResource("LabelSettings_prompt")
-horizontal_alignment = 1
+script = ExtResource("5_prompt")
 
 [node name="PocketWatch" type="Control" parent="."]
 unique_name_in_owner = true

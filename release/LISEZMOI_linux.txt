@@ -1,0 +1,48 @@
+MINUIT PILE - version 0.9.2 (Linux 64 bits)
+===========================================
+
+Jeu d'enquête à la première personne avec boucle temporelle, dans un manoir des années 30.
+Version de test avant la sortie : le jeu se joue en entier, le décor du manoir sera encore
+enrichi.
+
+LANCER LE JEU
+1. Décompresser l'archive (MinuitPile.x86_64 et MinuitPile.pck doivent rester côte à côte) :
+      tar -xzf MinuitPile_linux_0.9.2.tar.gz
+2. Double-cliquer sur MinuitPile.x86_64, ou dans un terminal :
+      cd MinuitPile && ./MinuitPile.x86_64
+Si le système refuse de le lancer : chmod +x MinuitPile.x86_64
+
+SI LE JEU RAME (ordinateur portable, vieux PC)
+Le jeu choisit tout seul la qualité de l'image selon la carte graphique (basse sur une puce
+graphique intégrée), et la baisse d'un cran tout seul s'il rame. Dans Options, « Qualité de
+l'image » : 0 minimale, 1 basse, 2 moyenne, 3 haute (le choix est alors gardé ; « Qualité
+automatique » rend la main au jeu).
+Toujours trop lent, ou le jeu s'arrête au lancement : cocher « Mode compatibilité OpenGL »
+dans les Options, puis relancer le jeu. Il est plus léger pour les vieux PC. Sans Vulkan, le
+jeu passe tout seul dans ce mode ; s'il s'arrête pendant son démarrage, il y passe aussi au
+lancement suivant.
+Sur un portable, brancher le chargeur aide beaucoup.
+
+MAL AU CŒUR ?
+Options, « Mouvements de la caméra » : 0 supprime le balancement de la marche et tous les
+effets de caméra. « Flashs lumineux » coupe aussi les battements de l'image avant minuit.
+
+TOUCHES (modifiables dans les Options ; liste complète : menu pause, « Commandes »)
+ZQSD (WASD sur un clavier QWERTY) : marcher - Maj : courir - Ctrl : s'accroupir - E : agir - F : verrouiller
+T : sortir la montre - R maintenu (montre sortie) : revenir à 9h00 - Tab : carnet - Échap : pause
+Alt+Entrée ou F11 : plein écran
+
+MANETTE (Xbox, PlayStation, Steam Deck)
+Stick gauche : marcher - stick droit : regarder - A : agir - X : deuxième action - Y : montre
+Vue : carnet - Menu : pause - LB ou clic du stick gauche : courir - LT : s'accroupir
+RB ou RT maintenu (montre sortie) : revenir à 9h00 - LB / RB : onglets du carnet
+Les boutons affichés à l'écran suivent ce que tu utilises (clavier ou manette).
+
+SAUVEGARDE
+Automatique. Elle est dans ~/.local/share/MinuitPile (avec une copie de secours). Une sauvegarde
+d'une version précédente est reprise toute seule au premier lancement.
+
+CRÉDITS ET LICENCES
+Dans le jeu : écran-titre, « Crédits » (et « Licences »). La liste complète des ressources
+libres utilisées (modèles, musiques, bruitages, polices) est dans CREDITS.csv ; les licences de
+Godot Engine et des bibliothèques qu'il contient sont dans LICENCES.txt.

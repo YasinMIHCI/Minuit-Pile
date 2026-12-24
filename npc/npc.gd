@@ -49,6 +49,8 @@ const FAR_DISTANCE: float = 25.0
 const FAR_UPDATE_INTERVAL: float = 0.25
 const ANIMATION_DISTANCE: float = 45.0
 const VIEW_CHECK_INTERVAL: float = 0.25
+## Au-delà de cette distance en un pas de la physique, il a été déplacé d'un coup : on ne glisse pas.
+const SMOOTH_LIMIT: float = 1.0
 ## Rayon de la sphère qui l'englobe, pour savoir s'il est dans le champ de la caméra.
 const VIEW_RADIUS: float = 1.2
 ## Bruitages (Sfx) : on entend ses pas et ce qu'il fait (verres, couverts, casseroles)
@@ -100,6 +102,12 @@ var _ground_point: Vector3 = Vector3.ZERO
 var _animated: bool = true
 var _view_wait: float = 0.0
 var _player_node: Node3D
+## Fluidité : sa place et son orientation aux deux derniers pas de la physique (voir _process).
+var _tick_previous: Vector3 = Vector3.ZERO
+var _tick_current: Vector3 = Vector3.ZERO
+var _tick_previous_yaw: float = 0.0
+var _tick_current_yaw: float = 0.0
+var _visual_height: float = 0.0
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _body_mesh: MeshInstance3D = $Visual/Body
@@ -128,6 +136,7 @@ func _ready() -> void:
 	Clock.time_jumped.connect(_on_time_jumped)
 	NavigationServer3D.map_changed.connect(_on_map_changed)
 	_snap_to_plan()
+	set_process(false)
 
 
 func _physics_process(delta: float) -> void:
@@ -157,6 +166,40 @@ func _physics_process(delta: float) -> void:
 	if _animated and animator != null and animator.uses_shared_library():
 		animator.drive(state, get_activity(), character.character_id, character.is_staff, _find_seat(plan), delta)
 	_update_label()
+	_remember_tick()
+
+
+## La physique avance 60 fois par seconde, l'image peut être affichée bien plus souvent : entre deux
+## pas, le modèle (pas le corps) glisse de l'ancienne place à la nouvelle. Seulement s'il bouge.
+func _process(_delta: float) -> void:
+	var fraction := clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+	var behind := _tick_previous.lerp(_tick_current, fraction) - _tick_current
+	_visual.position = global_basis.inverse() * behind + Vector3(0.0, _visual_height, 0.0)
+	_visual.rotation.y = lerp_angle(_tick_previous_yaw, _tick_current_yaw, fraction) - _tick_current_yaw
+
+
+func _remember_tick() -> void:
+	var here := global_position
+	var follows := _animated and _tick_current.distance_squared_to(here) < SMOOTH_LIMIT * SMOOTH_LIMIT
+	_tick_previous = _tick_current if follows else here
+	_tick_previous_yaw = _tick_current_yaw if follows else rotation.y
+	_tick_current = here
+	_tick_current_yaw = rotation.y
+	var moving := not _tick_previous.is_equal_approx(_tick_current) or absf(angle_difference(_tick_previous_yaw, _tick_current_yaw)) > 0.0005
+	if moving != is_processing():
+		set_process(moving)
+		if not moving:
+			_visual.position = Vector3(0.0, _visual_height, 0.0)
+			_visual.rotation.y = 0.0
+
+
+## Où est son visage (pour le regard du joueur) : l'os de la tête, ou une hauteur d'homme.
+func get_head_position() -> Vector3:
+	if animator != null:
+		var head := animator.get_head_position()
+		if head != Vector3.INF:
+			return head
+	return global_position + Vector3.UP * 1.55
 
 
 ## Le joueur (gardé en mémoire : le chercher à chaque image coûte).
@@ -575,7 +618,8 @@ func _update_pose() -> void:
 	# Sans animation de chute, on couche le modèle (ou la capsule) sur le sol.
 	if animator == null or not animator.has_lying_animation():
 		_visual.rotation.x = -PI / 2.0 if lying else 0.0
-		_visual.position.y = 0.3 if lying else 0.0
+		_visual_height = 0.3 if lying else 0.0
+		_visual.position.y = _visual_height
 
 
 ## Vrai si le personnage a un vrai modèle 3D (pas la capsule).

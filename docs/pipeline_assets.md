@@ -180,7 +180,7 @@ marbre, métal, tissu, verre), des formes (balayages, nappes, pièces tournées)
 le détail dans une seule texture. Pour une sculpture, `tools/blender/clay.py` modèle des volumes qui
 se fondent ; la version très fine est ensuite peinte sur une version légère.
 
-- `make_decor_lot2.py` et `make_sculptures.py` écrivent `sources/models/<id>/<id>.glb`. Options :
+- `make_decor_lot2.py` à `make_decor_lot6.py` et `make_sculptures.py` écrivent `sources/models/<id>/<id>.glb`. Options :
   `--only a,b`, `--preview <dossier>` (une image de chacun), `--fast` (essai rapide).
 - Ensuite `clean_asset.py`, comme pour un modèle d'IA.
 - **Traits d'encre** : un objet de `assets/models/props/` qui a une texture reçoit `soft_lines`
@@ -188,4 +188,8 @@ se fondent ; la version très fine est ensuite peinte sur une version légère.
   des cannelures deviennent noirs. Si l'on change ce script d'import, effacer
   `.godot/imported/<nom>.glb-*` pour que Godot refasse l'import.
 - **Textures** : dans le `.jpg.import`, `compress/mode=2` (VRAM), sinon la mémoire vidéo grimpe.
-- **Beaucoup d'exemplaires dans une pièce** : ajouter le modèle à `ManorBuilder.REPEATED_MODELS`.
+- **Beaucoup d'exemplaires dans une pièce** : rien à faire, `ManorBuilder._share_copies` dessine d'un seul
+  coup tout modèle posé au moins deux fois dans une pièce. Dehors, on n'en regroupe que quelques-uns
+  (`REPEATED_OUTDOORS` : la balustrade), sinon tout le jardin serait dessiné dès qu'on en voit un bout.
+- **Deux sols ne se superposent jamais** (`ManorPlan._surfaces`) : en OpenGL, la lune les éclairerait deux
+  fois et des rayures scintilleraient (test `test_ground_surfaces_never_overlap`).

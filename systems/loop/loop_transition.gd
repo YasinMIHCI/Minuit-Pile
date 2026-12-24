@@ -99,6 +99,16 @@ func play_out(text: String, delay: float) -> void:
 	await _show_text(text)
 
 
+## Le bilan de la boucle sur fond noir : ce qu'on a appris, la question à creuser.
+func show_recap(data: Dictionary) -> void:
+	if not LoopRecap.has_content(data):
+		return
+	var recap := LoopRecap.new()
+	add_child(recap)
+	await recap.play(data)
+	recap.queue_free()
+
+
 ## Affiche text sur fond noir, puis rallume l'image.
 func play_in(text: String) -> void:
 	await _show_text(text)

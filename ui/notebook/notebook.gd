@@ -111,6 +111,8 @@ func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	refresh()
+	UiMotion.deal(_page, -3.0, 0.0)
+	UiFeel.play_paper()
 	opened.emit()
 
 
@@ -119,6 +121,7 @@ func close() -> void:
 		return
 	visible = false
 	get_tree().paused = false
+	UiFeel.play_paper(-18.0)
 	closed.emit()
 
 
@@ -127,8 +130,13 @@ func is_open() -> bool:
 
 
 func set_tab(tab: int) -> void:
+	var changed := int(current_tab) != tab
 	current_tab = tab as NotebookModel.Tab
 	refresh()
+	# On tourne la page.
+	if changed and visible:
+		UiMotion.appear(_content, 0.985, 0.18)
+		UiFeel.play_paper(-15.0)
 
 
 ## Le texte de l'onglet affiché, sans mise en forme (pour les tests et le debug).

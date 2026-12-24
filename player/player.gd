@@ -20,6 +20,8 @@ const MAX_PITCH: float = 1.4835
 ## Couches qui bloquent le joueur : 1 « monde » et 4 « objets ».
 const BLOCKING_MASK: int = 1 | 8
 const SIT_TWEEN_TIME: float = 0.45
+## Vitesse à laquelle le regard se pose sur la personne à qui l'on parle.
+const TALK_LOOK_SPEED: float = 5.0
 
 @export_group("Déplacement")
 @export var walk_speed: float = 2.6
@@ -53,6 +55,14 @@ var frozen: bool = false
 var _shake: float = 0.0
 ## Ce qu'il reste à marcher avant le prochain bruit de pas (mètres).
 var _stride_left: float = 0.0
+## La longueur de la foulée en cours, et le nombre de pas faits (pour le balancement de la caméra).
+var _stride_length: float = STRIDE_WALK
+var _steps_done: int = 0
+## Vitesse de chute à l'image d'avant (pour fléchir les genoux à la réception).
+var _fall_speed: float = 0.0
+var _camera_feel: CameraFeel
+var _highlight: TargetHighlight
+var _letterbox: Letterbox
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
@@ -69,6 +79,15 @@ var _stride_left: float = 0.0
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	# Les bruitages sont lus maintenant, pendant le chargement, pas au premier pas.
+	Sfx.warm_up()
+	_camera_feel = CameraFeel.new()
+	_camera_feel.name = &"CameraFeel"
+	_camera_feel.setup(self, _head, _camera)
+	add_child(_camera_feel)
+	_highlight = TargetHighlight.new()
+	_highlight.name = &"TargetHighlight"
+	add_child(_highlight)
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 	_current_height = stand_height
 	_apply_height(stand_height)
@@ -80,6 +99,12 @@ func _ready() -> void:
 	_code_lock_view.closed.connect(_on_examine_closed)
 	_wait_panel.stand_up_requested.connect(stand_up)
 	_dialogue.finished.connect(_on_dialogue_finished)
+	_dialogue.line_shown.connect(_on_line_shown)
+	_dialogue.typing_finished.connect(_quiet_talk_npc)
+	_letterbox = Letterbox.new()
+	_letterbox.name = &"Letterbox"
+	add_child(_letterbox)
+	state_changed.connect(func(new_state: State) -> void: _letterbox.set_shown(new_state == State.TALKING))
 	Loop.loop_ending.connect(_on_loop_ending)
 
 
@@ -87,6 +112,7 @@ func _process(delta: float) -> void:
 	_update_shake(delta)
 	_update_mouse_mode()
 	_update_stick_look(delta)
+	_update_talk_look(delta)
 	_interactor.active = state == State.FREE and not Loop.is_ending
 	_hud.set_crosshair_visible(state == State.FREE)
 	_update_prompt()
@@ -100,9 +126,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_look((event as InputEventMouseMotion).screen_relative)
 	elif event.is_action_pressed(&"interact"):
 		if state == State.FREE and _interactor.try_interact(self):
+			_hud.pop_crosshair()
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact_alt"):
 		if state == State.FREE and _interactor.try_alt_interact(self):
+			_hud.pop_crosshair()
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"toggle_watch"):
 		if state != State.EXAMINING:
@@ -112,6 +140,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	if state == State.SEATED or frozen:
+		_camera_feel.hold()
 		return
 	var can_move := state == State.FREE and not Loop.is_ending
 	_update_crouch(delta, can_move)
@@ -129,9 +158,14 @@ func _physics_process(delta: float) -> void:
 	velocity.x = lerpf(velocity.x, target_velocity.x, weight)
 	velocity.z = lerpf(velocity.z, target_velocity.z, weight)
 
+	var was_on_floor := is_on_floor()
+	_fall_speed = -velocity.y
 	move_and_slide()
+	if is_on_floor() and not was_on_floor and _fall_speed > 1.5:
+		_camera_feel.bump(_fall_speed)
 	_push_bodies(delta)
 	_update_footsteps(delta)
+	_camera_feel.tick()
 
 
 # --- Examiner ----------------------------------------------------------------
@@ -233,13 +267,13 @@ func start_dialogue(resource: DialogueResource, cue: String, context: DialogueCo
 	_dialogue.open(resource, cue, context)
 
 
-## Secoue la caméra (un coup de feu, une chute) : strength en mètres, qui s'éteint en une demi-seconde
-## environ. Le regard du joueur ne bouge pas : seule l'image tremble.
-## Les réglages qui touchent la caméra (champ de vision).
+## Les réglages qui touchent la caméra (champ de vision ; CameraFeel l'ouvre un peu en courant).
 func _apply_settings() -> void:
 	_camera.fov = Settings.field_of_view
 
 
+## Secoue la caméra (un coup de feu, une chute) : strength en mètres, qui s'éteint en une demi-seconde
+## environ. Le regard du joueur ne bouge pas : seule l'image tremble.
 func shake_camera(strength: float) -> void:
 	# Accessibilité : les secousses peuvent être coupées dans les options.
 	if not Settings.camera_shake:
@@ -283,6 +317,7 @@ func teleport_to(target: Transform3D) -> void:
 	_pitch = 0.0
 	_head.rotation.x = 0.0
 	velocity = Vector3.ZERO
+	_camera_feel.hold()
 
 
 ## Rend la caméra du joueur active (après une scène vue par une autre caméra).
@@ -383,6 +418,25 @@ func _update_stick_look(delta: float) -> void:
 	_turn_head(stick * deg_to_rad(Settings.gamepad_look_speed) * delta)
 
 
+## En conversation, le regard glisse tout seul vers le visage de la personne (sans à-coup).
+func _update_talk_look(delta: float) -> void:
+	if state != State.TALKING or _talk_npc == null or not is_instance_valid(_talk_npc) or Loop.is_ending:
+		return
+	var to_face := _talk_npc.get_head_position() - _head.global_position
+	var flat := Vector2(to_face.x, to_face.z).length()
+	if flat < 0.2:
+		return
+	var weight := 1.0 - exp(-TALK_LOOK_SPEED * delta)
+	rotation.y = lerp_angle(rotation.y, atan2(-to_face.x, -to_face.z), weight)
+	_pitch = lerpf(_pitch, clampf(atan2(to_face.y, flat), -0.7, 0.7), weight)
+	_head.rotation.x = _pitch
+
+
+## Où en est la marche : un pas entier = 1 (le bruit de pas tombe pile sur les nombres entiers).
+func get_stride_phase() -> float:
+	return float(_steps_done) - clampf(_stride_left / maxf(_stride_length, 0.01), 0.0, 1.0)
+
+
 ## Tourne la tête : angle.x vers la droite, angle.y vers le bas (radians).
 func _turn_head(angle: Vector2) -> void:
 	rotate_y(-angle.x)
@@ -414,6 +468,8 @@ func _update_footsteps(delta: float) -> void:
 		return
 	var sprinting := speed > walk_speed * 1.15
 	_stride_left = STRIDE_CROUCH if _is_crouching else (STRIDE_SPRINT if sprinting else STRIDE_WALK)
+	_stride_length = _stride_left
+	_steps_done += 1
 	var volume := STEP_VOLUME_CROUCH if _is_crouching else (STEP_VOLUME_SPRINT if sprinting else STEP_VOLUME_WALK)
 	Sfx.play_flat(self, Sfx.step_set(ManorPlan.floor_at(global_position)), volume)
 
@@ -499,21 +555,18 @@ static func _closest_angle(current: float, target: float) -> float:
 	return current + wrapf(target - current, -PI, PI)
 
 
-func _on_target_changed(_target: Interactable) -> void:
+func _on_target_changed(target: Interactable) -> void:
+	_highlight.set_target(target)
 	_update_prompt()
 
 
 ## L'invite d'action, recalculée à chaque image : une porte passe d'« Ouvrir » à « Fermer »...
 func _update_prompt() -> void:
 	var target := _interactor.target if _interactor.active else null
-	if target == null:
-		_hud.set_prompt("")
-		return
-	var text := target.get_prompt_text()
-	var alt := target.get_alt_prompt_text()
-	if not alt.is_empty():
-		text += "\n" + alt
-	_hud.set_prompt(text)
+	var actions: Array[PackedStringArray] = []
+	if target != null:
+		actions = target.get_actions()
+	_hud.set_actions(actions)
 
 
 func _on_examine_closed() -> void:
@@ -527,7 +580,20 @@ func _close_views() -> void:
 	_code_lock_view.close()
 
 
+## Le personnage à qui l'on parle murmure pendant que sa réplique s'écrit.
+func _on_line_shown(line: DialogueLine) -> void:
+	if _talk_npc == null or not is_instance_valid(_talk_npc):
+		return
+	_talk_npc.set_voice(StringName(line.character) == _talk_npc.get_character_id() and _dialogue.is_typing())
+
+
+func _quiet_talk_npc() -> void:
+	if _talk_npc != null and is_instance_valid(_talk_npc):
+		_talk_npc.set_voice(false)
+
+
 func _on_dialogue_finished() -> void:
+	_quiet_talk_npc()
 	if _talk_npc != null and is_instance_valid(_talk_npc):
 		_talk_npc.release()
 	_talk_npc = null

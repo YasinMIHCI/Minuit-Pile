@@ -154,6 +154,7 @@
 [ext_resource type="Script" path="res://systems/story/player_presence.gd" id="152_skijg"]
 [ext_resource type="Script" path="res://systems/time/day_light.gd" id="200_daylight"]
 [ext_resource type="Script" path="res://systems/audio/ambience.gd" id="201_ambience"]
+[ext_resource type="Script" path="res://systems/life/world_life.gd" id="202_life"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
 sky_top_color = Color(0.015, 0.022, 0.06, 1)
@@ -206,6 +207,9 @@ script = ExtResource("200_daylight")
 
 [node name="Ambience" type="Node" parent="." unique_id=186074719]
 script = ExtResource("201_ambience")
+
+[node name="WorldLife" type="Node3D" parent="."]
+script = ExtResource("202_life")
 
 [node name="Building" parent="." unique_id=817143779 instance=ExtResource("2_r")]
 

@@ -17,7 +17,14 @@ const DEFAULT_DISTANCE: float = 2.2
 ## Inclinaison de départ pour voir l'objet un peu par-dessus.
 const START_TILT: float = 0.35
 
+## L'arrivée de l'objet (secondes), et son élan quand on le lâche.
+const APPEAR_TIME: float = 0.3
+const SPIN_FRICTION: float = 3.5
+const MAX_SPIN: float = 5.0
+
 var is_open: bool = false
+var _spin: Vector2 = Vector2.ZERO
+var _grow: float = 1.0
 
 ## Manette : vitesse de rotation (radians par seconde) et de rapprochement (unités par seconde).
 const PAD_ROTATE_SPEED: float = 3.0
@@ -50,6 +57,10 @@ func open(visual: Node3D, title_key: String, description_key: String, start_rota
 	_pivot.add_child(holder)
 	_pivot.transform = Transform3D(Basis(Vector3.RIGHT, START_TILT), Vector3.ZERO)
 	_camera.position = Vector3(0.0, 0.0, DEFAULT_DISTANCE)
+	_spin = Vector2.ZERO
+	# L'objet arrive dans la main : il grandit et finit de tourner.
+	_pivot.scale = Vector3.ONE * 0.55
+	_grow = 0.0
 
 	_title.text = tr(title_key)
 	_description.text = tr(description_key)
@@ -72,6 +83,16 @@ func close() -> void:
 func _process(delta: float) -> void:
 	if not is_open:
 		return
+	if _grow < 1.0:
+		_grow = minf(_grow + delta / APPEAR_TIME, 1.0)
+		var eased := 1.0 - pow(1.0 - _grow, 3.0)
+		_pivot.scale = Vector3.ONE * lerpf(0.55, 1.0, eased)
+		_pivot.rotate(Vector3.UP, (1.0 - eased) * 5.0 * delta)
+	# Lancé, l'objet continue de tourner un peu puis s'arrête.
+	if _spin.length_squared() > 0.0001:
+		_pivot.rotate(Vector3.UP, _spin.x * delta)
+		_pivot.rotate(Vector3.RIGHT, _spin.y * delta)
+		_spin *= exp(-SPIN_FRICTION * delta)
 	var stick := Gamepad.get_look_vector()
 	if stick != Vector2.ZERO:
 		_pivot.rotate(Vector3.UP, stick.x * PAD_ROTATE_SPEED * delta)
@@ -88,6 +109,7 @@ func _input(event: InputEvent) -> void:
 		var motion := (event as InputEventMouseMotion).screen_relative
 		_pivot.rotate(Vector3.UP, motion.x * ROTATE_SPEED)
 		_pivot.rotate(Vector3.RIGHT, motion.y * ROTATE_SPEED)
+		_spin = _spin.lerp((event as InputEventMouseMotion).screen_velocity * ROTATE_SPEED * 0.35, 0.3).limit_length(MAX_SPIN)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		match (event as InputEventMouseButton).button_index:

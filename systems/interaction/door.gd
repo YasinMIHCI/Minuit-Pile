@@ -59,6 +59,9 @@ var _open_now: bool = false
 ## Un personnage est tout près (vérifié toutes les NPC_CHECK_INTERVAL secondes).
 var _npc_near: bool = false
 var _npc_check_wait: float = 0.0
+## Le tremblement d'une porte verrouillée qu'on essaie d'ouvrir (radians).
+var _rattle: float = 0.0
+var _rattle_tween: Tween
 
 @onready var _hinge: Node3D = $Hinge
 @onready var _interactable: Interactable = $Hinge/Panel/Interactable
@@ -183,6 +186,7 @@ func _is_secret() -> bool:
 func _on_interacted(_interactor_owner: Node) -> void:
 	if not toggle_open():
 		play_sound(&"door_locked")
+		_shake_handle()
 
 
 func _on_alt_interacted(_interactor_owner: Node) -> void:
@@ -231,8 +235,26 @@ func _npc_nearby() -> bool:
 	return false
 
 
+## Le battant part et arrive en douceur (la mesure _angle, elle, avance à vitesse constante).
 func _apply_angle() -> void:
-	_hinge.rotation.y = _angle * signf(swing_direction)
+	var full := deg_to_rad(OPEN_ANGLE_DEGREES)
+	var part := clampf(_angle / full, 0.0, 1.0)
+	_hinge.rotation.y = (part * part * (3.0 - 2.0 * part) * full + _rattle) * signf(swing_direction)
+
+
+## Verrouillée : le battant tremble un peu contre sa serrure.
+func _shake_handle() -> void:
+	if _rattle_tween != null and _rattle_tween.is_valid():
+		_rattle_tween.kill()
+	_rattle_tween = create_tween()
+	for angle: float in [0.012, -0.004, 0.009, 0.0]:
+		_rattle_tween.tween_method(_set_rattle, _rattle, angle, 0.055)
+	Gamepad.rumble(0.25, 0.0, 0.12)
+
+
+func _set_rattle(angle: float) -> void:
+	_rattle = angle
+	_apply_angle()
 
 
 func _update_prompts() -> void:

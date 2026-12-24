@@ -129,10 +129,88 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 			return _decor(builder, "serving_trolley", Vector3(0.85, 0.9, 0.5))
 		"pilaster":
 			return _decor(builder, "pilaster_deco", Vector3.ZERO)
+		"desk_minister":
+			return _decor(builder, "desk_minister", Vector3(1.8, 0.78, 0.9))
+		"filing_cabinet":
+			return _decor(builder, "filing_cabinet", Vector3(0.62, 1.3, 0.6))
+		"map_cabinet":
+			return _decor(builder, "map_cabinet", Vector3(1.55, 0.9, 0.86))
+		"globe_stand":
+			return _decor(builder, "globe_stand", Vector3(0.7, 1.0, 0.7))
+		"library_ladder":
+			return _decor(builder, "library_ladder", Vector3(0.6, 2.4, 0.5))
+		"ashtray_stand":
+			return _decor(builder, "ashtray_stand", Vector3(0.28, 0.7, 0.28))
+		"humidor_cabinet":
+			return _decor(builder, "humidor_cabinet", Vector3(0.54, 1.3, 0.42))
+		"bar_cart":
+			return _decor(builder, "bar_cart", Vector3(0.82, 0.9, 0.47))
+		"nightstand":
+			return _decor(builder, "nightstand", Vector3(0.52, 0.6, 0.42))
+		"chest_drawers":
+			return _decor(builder, "chest_drawers", Vector3(0.97, 0.85, 0.56))
+		"writing_desk":
+			return _decor(builder, "writing_desk", Vector3(1.1, 0.95, 0.6))
+		"bergere":
+			return _bergere(builder)
+		"trunk":
+			return _decor(builder, "trunk_travel", Vector3(1.1, 0.58, 0.62))
+		"washbasin":
+			return _decor(builder, "washbasin", Vector3(0.62, 0.9, 0.46))
+		"toilet":
+			return _decor(builder, "toilet_1930", Vector3(0.45, 0.45, 0.65))
+		"towel_rail":
+			return _decor(builder, "towel_rail", Vector3(0.6, 0.9, 0.34))
+		"dresser":
+			return _decor(builder, "dresser_kitchen", Vector3(1.44, 2.1, 0.56))
+		"icebox":
+			return _decor(builder, "icebox", Vector3(0.89, 1.29, 0.58))
+		"pantry_shelves":
+			return _decor(builder, "shelves_pantry", Vector3(1.18, 1.88, 0.46))
+		"kitchen_sink":
+			return _decor(builder, "sink_stone", Vector3(1.24, 0.86, 0.6))
+		"kitchen_table":
+			return _decor(builder, "kitchen_table", Vector3(1.44, 0.86, 0.72))
+		"vegetable_crate":
+			return _decor(builder, "crate_vegetables", Vector3(0.78, 0.4, 0.42))
+		"wine_barrel":
+			return _decor(builder, "wine_barrel", Vector3(0.82, 0.92, 1.05))
+		"equipment_rack":
+			return _decor(builder, "equipment_rack", Vector3(0.63, 1.78, 0.54))
+		"microphone":
+			return _decor(builder, "microphone_1930", Vector3(0.3, 1.55, 0.3))
+		# La serre, le jardin et le garage (lot 6).
+		"plant_table":
+			return _decor(builder, "plant_table", Vector3(1.3, 0.9, 0.6))
+		"wicker_table":
+			return _decor(builder, "wicker_table", Vector3(0.6, 0.7, 0.6))
+		"wicker_armchair":
+			return _wicker_armchair(builder)
+		"citrus_planter":
+			return _decor(builder, "citrus_planter", Vector3(0.62, 1.2, 0.62))
+		"garden_urn":
+			return _decor(builder, "garden_urn", Vector3(0.44, 1.4, 0.44))
+		"garden_statue":
+			return _decor(builder, "garden_statue", Vector3(0.86, 2.1, 0.86))
+		"topiary":
+			return _topiary(builder)
+		"bistro_set":
+			return _bistro_set(builder)
+		"wheelbarrow":
+			return _decor(builder, "wheelbarrow", Vector3(0.62, 0.75, 1.5))
+		"garage_workbench":
+			return _decor(builder, "workbench_garage", Vector3(1.6, 0.9, 0.7))
+		"tire_stack":
+			return _decor(builder, "tire_stack", Vector3(0.68, 0.6, 0.68))
+		"greenhouse_frame":
+			return _greenhouse_frame(builder, params.get("size", Vector3(10.0, 4.3, 12.0)) as Vector3)
 		"tall_mirror":
 			return _decor(builder, "mirror_tall", Vector3.ZERO)
 		"decor":
-			return _decor(builder, String(params.get("model", "")), Vector3.ZERO)
+			var plain := _decor(builder, String(params.get("model", "")), Vector3.ZERO)
+			if String(params.get("model", "")) == "candelabra":
+				_add_life(plain, LivingEffect.Kind.CANDLES, Vector3.ZERO, _candle_tips())
+			return plain
 	return null
 
 
@@ -153,6 +231,22 @@ static func model(parent: Node3D, model_id: String, at: Vector3 = Vector3.ZERO, 
 	instance.scale = Vector3.ONE * scale
 	parent.add_child(instance, true)
 	return instance
+
+
+## Les mèches du candélabre (tools/blender/make_decor_lot2.py) : une au centre, quatre autour.
+static func _candle_tips() -> PackedVector3Array:
+	return PackedVector3Array([Vector3(0.0, 0.588, 0.0), Vector3(-0.114, 0.524, -0.072), Vector3(0.114, 0.524, -0.072),
+		Vector3(-0.114, 0.524, 0.072), Vector3(0.114, 0.524, 0.072)])
+
+
+## Une chose vivante (feu, bougies, vapeur, papillons, eau) : voir LivingEffect.
+static func _add_life(body: Node3D, kind: LivingEffect.Kind, at: Vector3, points: PackedVector3Array = []) -> void:
+	var life := LivingEffect.new()
+	life.name = &"Life"
+	life.kind = kind
+	life.points = points
+	life.position = at
+	body.add_child(life)
 
 
 ## Une place assise pour les personnages (NpcSeat), au milieu de l'assise.
@@ -203,6 +297,68 @@ static func _decor(b: ManorBuilder, model_id: String, size: Vector3) -> Node3D:
 	if model(_visual(body), model_id) == null:
 		b.warnings.append("Modèle de décor introuvable : %s" % model_id)
 	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	return body
+
+
+## L'armature de fer d'une serre posée contre la maison (côté +X) : montants, traverses et chevrons.
+## Au milieu de la pièce ; pas de collision, elle est collée aux murs de verre.
+static func _greenhouse_frame(b: ManorBuilder, size: Vector3) -> Node3D:
+	var root := Node3D.new()
+	var half := Vector2(size.x * 0.5 - 0.06, size.z * 0.5 - 0.06)
+	var top := size.y - 0.05
+	var bays_x := roundi(size.x / 2.0)
+	var bays_z := roundi(size.z / 2.0)
+	for i: int in bays_x + 1:
+		var x := lerpf(-half.x, half.x, float(i) / bays_x)
+		for side: float in [-1.0, 1.0]:
+			b.add_box(root, "Post", Vector3(x, top * 0.5, half.y * side), Vector3(0.06, top, 0.06), "iron")
+	for i: int in bays_z + 1:
+		var z := lerpf(-half.y, half.y, float(i) / bays_z)
+		if i > 0 and i < bays_z:
+			b.add_box(root, "Post", Vector3(-half.x, top * 0.5, z), Vector3(0.06, top, 0.06), "iron")
+		b.add_box(root, "Rafter", Vector3(0.0, top, z), Vector3(half.x * 2.0, 0.08, 0.06), "iron")
+	b.add_box(root, "Purlin", Vector3(0.0, top, 0.0), Vector3(0.08, 0.1, half.y * 2.0), "iron")
+	for y: float in [0.06, 0.95, 2.85, top]:
+		b.add_box(root, "Rail", Vector3(-half.x, y, 0.0), Vector3(0.05, 0.07, half.y * 2.0), "iron")
+		b.add_box(root, "Rail", Vector3(0.0, y, half.y), Vector3(half.x * 2.0, 0.07, 0.05), "iron")
+		if y > 2.7:
+			b.add_box(root, "Rail", Vector3(0.0, y, -half.y), Vector3(half.x * 2.0, 0.07, 0.05), "iron")
+			continue
+		# La porte de la terrasse, au milieu du mur nord : la traverse s'arrête de chaque côté.
+		for side: float in [-1.0, 1.0]:
+			b.add_box(root, "Rail", Vector3((half.x + 1.0) * 0.5 * side, y, -half.y), Vector3(half.x - 1.0, 0.07, 0.05), "iron")
+	return root
+
+
+## Un fauteuil de rotin : on peut s'y asseoir.
+static func _wicker_armchair(b: ManorBuilder) -> Node3D:
+	var body := _decor(b, "wicker_armchair", Vector3(0.74, 0.5, 0.74))
+	_add_seat(body, Vector3(0, 0.45, -0.02))
+	return body
+
+
+## Un if taillé : on bute sur le bas du cône, pas sur sa pointe.
+static func _topiary(b: ManorBuilder) -> Node3D:
+	var body := _body()
+	if model(_visual(body), "topiary_cone") == null:
+		b.warnings.append("Modèle de décor introuvable : topiary_cone")
+	b.add_collision(body, "Body", Vector3(0, 0.6, 0), Vector3(0.62, 1.2, 0.62))
+	return body
+
+
+## La table de jardin en fer forgé et ses deux chaises (à 60 cm du milieu, un peu en arrière).
+static func _bistro_set(b: ManorBuilder) -> Node3D:
+	var body := _decor(b, "bistro_set", Vector3(0.7, 0.74, 0.7))
+	for side: int in [-1, 1]:
+		var at := Vector3(0.62 * side, 0.0, 0.24)
+		b.add_collision(body, "Chair", at + Vector3(0, 0.45, 0), Vector3(0.42, 0.9, 0.42))
+	return body
+
+
+## Une bergère : on peut s'y asseoir.
+static func _bergere(b: ManorBuilder) -> Node3D:
+	var body := _decor(b, "armchair_bergere", Vector3(0.74, 0.55, 0.8))
+	_add_seat(body, Vector3(0, 0.5, -0.05))
 	return body
 
 
@@ -279,6 +435,12 @@ static func _bookcase(b: ManorBuilder, params: Dictionary) -> Node3D:
 	b.add_box(v, "Plinth", Vector3(0, 0.05, -0.01), Vector3(size.x + 0.04, 0.1, size.z + 0.02), "wood_dark")
 	b.add_box(v, "Cornice", Vector3(0, size.y + 0.03, -0.01), Vector3(size.x + 0.08, 0.06, size.z + 0.04), "wood_mid")
 	b.add_box(v, "CorniceStep", Vector3(0, size.y + 0.09, 0.0), Vector3(size.x * 0.5, 0.06, size.z), "wood_mid")
+	# La tringle de laiton où s'accroche l'échelle de la bibliothèque (« rail » : sa hauteur).
+	if params.has("rail"):
+		var rail_y := float(params["rail"])
+		b.add_box(v, "Rail", Vector3(0, rail_y, -size.z * 0.5 - 0.05), Vector3(size.x - 0.1, 0.035, 0.03), "brass")
+		for side: float in [-1.0, 0.0, 1.0]:
+			b.add_box(v, "RailHolder", Vector3(side * (size.x * 0.5 - 0.1), rail_y, -size.z * 0.5 - 0.02), Vector3(0.03, 0.05, 0.05), "brass")
 	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
 	return body
 
@@ -406,6 +568,7 @@ static func _fireplace(b: ManorBuilder, params: Dictionary) -> Node3D:
 	var body := _body()
 	var v := _visual(body)
 	# Le modèle Art déco est fait pour la largeur habituelle (1,9 m) ; les autres restent en blocs.
+	_add_life(body, LivingEffect.Kind.FIRE, Vector3(0.0, 0.2, 0.0))
 	if is_equal_approx(width, 1.9) and model(v, "fireplace") != null:
 		b.add_collision(body, "Body", Vector3(0, 0.7, 0), Vector3(width, 1.4, 0.55))
 		return body
@@ -536,6 +699,7 @@ static func _stove(b: ManorBuilder) -> Node3D:
 		b.add_box(v, "Top", Vector3(0, 0.92, 0), Vector3(1.85, 0.04, 0.85), "brass")
 		b.add_box(v, "Hood", Vector3(0, 2.2, 0.1), Vector3(1.9, 0.6, 0.9), "plaster")
 		b.add_cylinder(v, "Pot", Vector3(-0.4, 1.05, 0), 0.18, 0.16, 0.22, "brass", 10)
+	_add_life(body, LivingEffect.Kind.STEAM, Vector3.ZERO, [Vector3(-0.42, 1.2, 0.0), Vector3(0.62, 1.16, -0.02)])
 	b.add_collision(body, "Body", Vector3(0, 0.45, 0), Vector3(1.8, 0.9, 0.8))
 	return body
 
@@ -655,6 +819,7 @@ static func _fountain(b: ManorBuilder) -> Node3D:
 	(collision.shape as CylinderShape3D).height = 0.7
 	collision.position = Vector3(0, 0.35, 0)
 	body.add_child(collision)
+	_add_life(body, LivingEffect.Kind.FOUNTAIN, Vector3.ZERO)
 	return body
 
 
@@ -810,6 +975,7 @@ static func _lamp_post(b: ManorBuilder) -> Node3D:
 	light.omni_range = 6.0
 	light.omni_attenuation = 1.0
 	body.add_child(light)
+	_add_life(body, LivingEffect.Kind.MOTHS, Vector3(0, 2.95, 0))
 	b.add_collision(body, "Body", Vector3(0, 1.4, 0), Vector3(0.25, 2.8, 0.25))
 	return body
 
@@ -818,36 +984,39 @@ static func _lamp_post(b: ManorBuilder) -> Node3D:
 
 ## Un lit : la tête contre le mur (côté +Z), le pied vers l'avant (-Z).
 static func _bed(b: ManorBuilder, params: Dictionary) -> Node3D:
-	var size := _size(params, Vector3(1.6, 0.55, 2.1))
+	var single := bool(params.get("single", false))
+	var size := _size(params, Vector3(1.1 if single else 1.7, 0.55, 2.1))
 	var body := _body()
 	var v := _visual(body)
-	b.add_box(v, "Frame", Vector3(0, 0.2, 0), Vector3(size.x, 0.3, size.z), "wood_dark")
-	b.add_box(v, "Mattress", Vector3(0, 0.45, 0.05), Vector3(size.x - 0.08, 0.2, size.z - 0.1), "cloth_white")
-	b.add_box(v, "Cover", Vector3(0, 0.56, -0.25), Vector3(size.x - 0.02, 0.04, size.z * 0.65), _mat(params, "velvet_red"))
-	b.add_box(v, "Pillow", Vector3(0, 0.6, size.z * 0.5 - 0.3), Vector3(size.x - 0.3, 0.1, 0.35), "cloth_white")
-	b.add_box(v, "Headboard", Vector3(0, 0.6, size.z * 0.5 - 0.03), Vector3(size.x + 0.04, 1.2, 0.06), "wood_dark")
-	b.add_box(v, "HeadboardStep", Vector3(0, 1.26, size.z * 0.5 - 0.03), Vector3(size.x * 0.6, 0.12, 0.07), "wood_dark")
-	b.add_box(v, "HeadboardTop", Vector3(0, 1.36, size.z * 0.5 - 0.03), Vector3(size.x * 0.25, 0.08, 0.07), "wood_dark")
-	b.add_box(v, "HeadboardFillet", Vector3(0, 0.75, size.z * 0.5 - 0.065), Vector3(size.x - 0.2, 0.6, 0.01), "wood_mid")
-	for side: float in [-1.0, 1.0]:
-		b.add_box(v, "CoverDrop", Vector3(side * (size.x * 0.5 + 0.005), 0.42, -0.25), Vector3(0.02, 0.3, size.z * 0.65), _mat(params, "velvet_red"))
-	b.add_box(v, "Footboard", Vector3(0, 0.35, -size.z * 0.5 + 0.03), Vector3(size.x + 0.04, 0.7, 0.06), "wood_dark")
+	if model(v, "bed_single" if single else "bed_double") == null:
+		b.add_box(v, "Frame", Vector3(0, 0.2, 0), Vector3(size.x, 0.3, size.z), "wood_dark")
+		b.add_box(v, "Mattress", Vector3(0, 0.45, 0.05), Vector3(size.x - 0.08, 0.2, size.z - 0.1), "cloth_white")
+		b.add_box(v, "Cover", Vector3(0, 0.56, -0.25), Vector3(size.x - 0.02, 0.04, size.z * 0.65), _mat(params, "velvet_red"))
+		b.add_box(v, "Pillow", Vector3(0, 0.6, size.z * 0.5 - 0.3), Vector3(size.x - 0.3, 0.1, 0.35), "cloth_white")
+		b.add_box(v, "Headboard", Vector3(0, 0.6, size.z * 0.5 - 0.03), Vector3(size.x + 0.04, 1.2, 0.06), "wood_dark")
+		b.add_box(v, "HeadboardStep", Vector3(0, 1.26, size.z * 0.5 - 0.03), Vector3(size.x * 0.6, 0.12, 0.07), "wood_dark")
+		b.add_box(v, "HeadboardTop", Vector3(0, 1.36, size.z * 0.5 - 0.03), Vector3(size.x * 0.25, 0.08, 0.07), "wood_dark")
+		b.add_box(v, "HeadboardFillet", Vector3(0, 0.75, size.z * 0.5 - 0.065), Vector3(size.x - 0.2, 0.6, 0.01), "wood_mid")
+		for side: float in [-1.0, 1.0]:
+			b.add_box(v, "CoverDrop", Vector3(side * (size.x * 0.5 + 0.005), 0.42, -0.25), Vector3(0.02, 0.3, size.z * 0.65), _mat(params, "velvet_red"))
+		b.add_box(v, "Footboard", Vector3(0, 0.35, -size.z * 0.5 + 0.03), Vector3(size.x + 0.04, 0.7, 0.06), "wood_dark")
 	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
 	return body
 
 
 ## Une armoire haute à deux portes.
 static func _wardrobe(b: ManorBuilder, params: Dictionary) -> Node3D:
-	var size := _size(params, Vector3(1.4, 2.2, 0.6))
+	var size := _size(params, Vector3(1.25, 2.1, 0.58))
 	var body := _body()
 	var v := _visual(body)
-	b.add_box(v, "Body", Vector3(0, size.y * 0.5, 0), size, _mat(params, "wood_dark"))
-	b.add_box(v, "Cornice", Vector3(0, size.y + 0.03, 0), Vector3(size.x + 0.08, 0.06, size.z + 0.06), "wood_mid")
-	b.add_box(v, "Crown", Vector3(0, size.y + 0.09, 0.02), Vector3(size.x * 0.6, 0.06, size.z), "wood_mid")
-	b.add_box(v, "Plinth", Vector3(0, 0.04, -0.01), Vector3(size.x + 0.04, 0.08, size.z + 0.02), "wood_dark")
-	for side: float in [-1.0, 1.0]:
-		b.add_box(v, "Door", Vector3(side * size.x * 0.25, size.y * 0.5, -size.z * 0.5 - 0.005), Vector3(size.x * 0.5 - 0.08, size.y - 0.2, 0.01), "wood_mid")
-		b.add_sphere(v, "Knob", Vector3(side * 0.06, size.y * 0.5, -size.z * 0.5 - 0.02), 0.025, "brass")
+	if model(v, "wardrobe") == null:
+		b.add_box(v, "Body", Vector3(0, size.y * 0.5, 0), size, _mat(params, "wood_dark"))
+		b.add_box(v, "Cornice", Vector3(0, size.y + 0.03, 0), Vector3(size.x + 0.08, 0.06, size.z + 0.06), "wood_mid")
+		b.add_box(v, "Crown", Vector3(0, size.y + 0.09, 0.02), Vector3(size.x * 0.6, 0.06, size.z), "wood_mid")
+		b.add_box(v, "Plinth", Vector3(0, 0.04, -0.01), Vector3(size.x + 0.04, 0.08, size.z + 0.02), "wood_dark")
+		for side: float in [-1.0, 1.0]:
+			b.add_box(v, "Door", Vector3(side * size.x * 0.25, size.y * 0.5, -size.z * 0.5 - 0.005), Vector3(size.x * 0.5 - 0.08, size.y - 0.2, 0.01), "wood_mid")
+			b.add_sphere(v, "Knob", Vector3(side * 0.06, size.y * 0.5, -size.z * 0.5 - 0.02), 0.025, "brass")
 	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
 	return body
 

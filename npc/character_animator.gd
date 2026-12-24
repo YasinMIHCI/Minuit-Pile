@@ -20,6 +20,10 @@ const SHARED_SKELETON_PATH: NodePath = ^"Armature/Skeleton3D"
 ## Le seul os qui garde sa position animée (il monte et descend) ; les autres ne font que tourner,
 ## pour respecter la taille de chacun.
 const MOVING_BONE: StringName = &"pelvis"
+const HEAD_BONE: StringName = &"Head"
+const NECK_BONE: StringName = &"neck_01"
+## Le visage est un peu au-dessus de la base du crâne (m).
+const FACE_ABOVE_HEAD_BONE: float = 0.09
 
 ## Mots cherchés pour chaque état, dans l'ordre de préférence (modèles qui ont leurs animations).
 const WORDS: Dictionary[StringName, PackedStringArray] = {
@@ -96,6 +100,8 @@ var _shared: bool = false
 var _model: Node3D
 var _skeleton: Skeleton3D
 var _pelvis_index: int = -1
+var _head_index: int = -1
+var _head_look: HeadLook
 var _seat: NpcSeat
 var _last_position: Vector3
 var _has_last_position: bool = false
@@ -119,11 +125,18 @@ func setup(model: Node) -> bool:
 	if _skeleton == null or library == null:
 		return false
 	_pelvis_index = _skeleton.find_bone(MOVING_BONE)
+	_head_index = _skeleton.find_bone(HEAD_BONE)
 	_player = AnimationPlayer.new()
 	_player.name = &"SharedAnimations"
 	model.add_child(_player)
 	_player.root_node = _player.get_path_to(model)
 	_player.add_animation_library(&"", library)
+	var npc := get_parent() as Npc
+	if npc != null and _head_index >= 0:
+		_head_look = HeadLook.new()
+		_head_look.name = &"HeadLook"
+		_head_look.setup(npc, _head_index, _skeleton.find_bone(NECK_BONE))
+		_skeleton.add_child(_head_look)
 	_shared = true
 	return true
 
@@ -134,6 +147,8 @@ func set_enabled(value: bool) -> void:
 	if _player == null or _player.active == value:
 		return
 	_player.active = value
+	if _head_look != null:
+		_head_look.active = value
 	if not value:
 		return
 	# Il revient dans le champ : on ne mesure pas sa vitesse sur le temps où il était figé, et ce
@@ -151,6 +166,13 @@ func _finish_one_shot() -> void:
 	var animation := _player.get_animation(playing)
 	if animation != null and animation.loop_mode == Animation.LOOP_NONE:
 		_player.seek(animation.length, true)
+
+
+## Où est le visage dans le monde (Vector3.INF si le modèle n'a pas d'os de tête connu).
+func get_head_position() -> Vector3:
+	if _skeleton == null or _head_index < 0:
+		return Vector3.INF
+	return _skeleton.global_transform * _skeleton.get_bone_global_pose(_head_index).origin + Vector3.UP * FACE_ABOVE_HEAD_BONE
 
 
 ## Vrai si le modèle joue les animations de la bibliothèque partagée.

@@ -10,9 +10,11 @@ const MESSAGE_HOLD_TIME: float = 2.5
 ## Vrai si la montre a été sortie automatiquement par une attente.
 var _watch_shown_by_wait: bool = false
 var _message_tween: Tween
+## Le nombre d'objets affichés : la poche tressaute quand il augmente.
+var _pocket_count: int = 0
 
-@onready var _crosshair: Control = %Crosshair
-@onready var _prompt: Label = %Prompt
+@onready var _crosshair: Crosshair = %Crosshair
+@onready var _prompt: ActionPrompt = %Prompt
 @onready var _watch: PocketWatch = %PocketWatch
 @onready var _memory_note: MemoryNote = %MemoryNote
 @onready var _message: Label = %Message
@@ -21,7 +23,6 @@ var _message_tween: Tween
 
 
 func _ready() -> void:
-	_prompt.text = ""
 	_message.text = ""
 	_message.modulate.a = 0.0
 	_pocket.add_theme_stylebox_override(&"panel", DecoStyle.paper_panel(14.0))
@@ -36,25 +37,40 @@ func _ready() -> void:
 	Settings.changed.connect(refresh_pocket)
 	refresh_pocket()
 	# Les premiers pas (conseils sur les commandes, une seule fois chacun).
+	_message.label_settings = _message.label_settings.duplicate() as LabelSettings
+	_message.label_settings.font = DecoStyle.title_font()
 	add_child(TutorialHints.new())
+	# La tension des dernières minutes, derrière tout le reste, et le nom des pièces.
+	var tension := TensionOverlay.new()
+	add_child(tension)
+	move_child(tension, 0)
+	var room_title := RoomTitle.new()
+	room_title.setup(get_parent() as Player)
+	add_child(room_title)
 
 
-func set_prompt(text: String) -> void:
-	_prompt.text = text
+## Les actions possibles sur l'objet visé : [touche, verbe] chacune (vide : rien de visé).
+func set_actions(actions: Array[PackedStringArray]) -> void:
+	_prompt.show_actions(actions)
+	_crosshair.set_focused(not actions.is_empty())
 
 
+## L'invite en une phrase (« E : Examiner »), une ligne par action (vide s'il n'y en a pas).
 func get_prompt() -> String:
-	return _prompt.text
+	var lines := PackedStringArray()
+	for action: PackedStringArray in _prompt.get_rows():
+		lines.append(tr("UI_PROMPT") % [action[0], action[1]])
+	return "\n".join(lines)
 
 
-## Accessibilité : un viseur plus gros, cerclé de noir, se voit sur tous les fonds.
+## Le viseur « claque » : on vient d'agir.
+func pop_crosshair() -> void:
+	_crosshair.pop()
+
+
+## Accessibilité : un viseur plus gros et plus clair (Crosshair lit le réglage).
 func _apply_settings() -> void:
-	var half := 6.0 if Settings.large_crosshair else 3.0
-	_crosshair.offset_left = -half
-	_crosshair.offset_top = -half
-	_crosshair.offset_right = half
-	_crosshair.offset_bottom = half
-	(_crosshair as ColorRect).color = Color(1.0, 0.9, 0.4, 1.0) if Settings.large_crosshair else Color(1, 1, 1, 0.75)
+	_crosshair.queue_redraw()
 
 
 func set_crosshair_visible(crosshair_visible: bool) -> void:
@@ -88,6 +104,10 @@ func get_pocket_text() -> String:
 ## Met à jour l'étiquette de la poche (« Poche : Clé du bureau »).
 func refresh_pocket() -> void:
 	var names := PackedStringArray()
+	var count := Pocket.get_items().size()
+	if count > _pocket_count:
+		UiMotion.pulse(_pocket)
+	_pocket_count = count
 	for item_id: StringName in Pocket.get_items():
 		names.append(ItemLibrary.get_display_name(item_id))
 	_pocket.visible = not names.is_empty()

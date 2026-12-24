@@ -2,18 +2,19 @@
 
 | Version | Date | Système | Fichier |
 |---|---|---|---|
-| 0.9.1 (jouable sur les petits PC : 4 niveaux de qualité, qualité automatique, mode compatibilité OpenGL) | 17 décembre 2026 | Windows 64 bits | [MinuitPile_windows_0.9.1.zip](MinuitPile_windows_0.9.1.zip) (79 Mo) |
+| 0.9.2 (manoir entièrement meublé, plus fluide, feu, sons et animations partout, bilan entre deux boucles) | 24 décembre 2026 | Windows 64 bits | [MinuitPile_windows_0.9.2.zip](MinuitPile_windows_0.9.2.zip) (144 Mo) |
+| 0.9.2 (la même) | 24 décembre 2026 | Linux 64 bits | [MinuitPile_linux_0.9.2.tar.gz](MinuitPile_linux_0.9.2.tar.gz) (135 Mo) |
 
 Le jeu se joue en entier, de 9h00 à minuit et quart, avec ses 9 fins, au clavier et à la souris
-ou à la manette. C'est la version de test avant la sortie : le décor du manoir sera encore
-enrichi. (Les versions précédentes restent dans l'historique Git.)
+ou à la manette. C'est la version de test avant la sortie : il manque encore les
+tableaux et les tapis. (Les versions précédentes restent dans l'historique Git.)
 
 **Si le jeu rame** : la qualité de l'image se règle toute seule (selon la carte graphique, puis
 elle baisse d'un cran si le jeu rame). Options → « Qualité de l'image » (0 minimale, 1 basse,
 2 moyenne, 3 haute) pour la choisir soi-même. Sur un vieux PC : Options → « Mode compatibilité
 OpenGL », puis relancer le jeu (sans Vulkan, le jeu y passe tout seul).
 
-## Jouer
+## Jouer sous Windows
 1. Télécharger l'archive (bouton « Download raw file » sur la page du fichier).
 2. La décompresser : `MinuitPile.exe` et `MinuitPile.pck` doivent rester côte à côte.
 3. Double-cliquer sur `MinuitPile.exe`.
@@ -30,24 +31,31 @@ Le jeu n'est pas signé. Si Windows le bloque :
   & "C:\chemin\vers\Godot_v4.7.2-stable_win64.exe" --main-pack MinuitPile.pck
   ```
 
-Le mode d'emploi complet (touches, crédits) est dans [LISEZMOI.txt](LISEZMOI.txt), aussi
-présent dans l'archive.
+## Jouer sous Linux
+Il faut un Linux 64 bits (x86_64) de 2018 ou plus récent (glibc 2.28), avec Vulkan ou OpenGL 3.3.
+
+```sh
+tar -xzf MinuitPile_linux_0.9.2.tar.gz
+cd MinuitPile && ./MinuitPile.x86_64
+```
+
+Cette version n'a pas encore été essayée sur un vrai Linux : ses données ont été jouées avec Godot
+sous Windows, et le programme est le modèle d'export officiel de Godot 4.7.2.
+
+Le mode d'emploi complet (touches, crédits) est dans [LISEZMOI.txt](LISEZMOI.txt) (Windows) et
+[LISEZMOI_linux.txt](LISEZMOI_linux.txt), aussi présent dans chaque archive.
 
 ## Refaire une version
-Il faut les modèles d'export de Godot 4.7.2 (Éditeur → Gérer les modèles d'export).
-Depuis le dossier du projet :
+Il faut les modèles d'export de Godot 4.7.2 (Éditeur → Gérer les modèles d'export) du système visé.
+Une seule commande, dans Git Bash, depuis le dossier du projet :
 
-```powershell
-& "C:\Users\yasmi\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --export-release "Windows" builds/windows/MinuitPile.exe
+```sh
+sh tools/release/make_release.sh windows
+sh tools/release/make_release.sh linux
 ```
 
-Le réglage « Windows » est dans `export_presets.cfg` (le jeu dans un `.pck` à côté du `.exe`,
-sans les tests, GUT ni les documents). Puis écrire les licences :
-
-```powershell
-& "C:\Users\yasmi\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe" --headless --path . -s res://tools/release/write_licenses.gd -- "$PWD/builds/windows/LICENCES.txt"
-```
-
-Ensuite, mettre `MinuitPile.exe`, `MinuitPile.pck`, `LICENCES.txt`, `LISEZMOI.txt` et
-`assets/CREDITS.csv` dans une archive `MinuitPile_windows_<version>.zip` (dossier `MinuitPile/`)
-et ajouter une ligne au tableau ci-dessus. Pour Steam, voir `docs/steam/README.md`.
+Elle exporte le jeu dans `builds/`, écrit les licences et fabrique l'archive dans `release/`
+(`.zip` pour Windows ; `.tar.gz` pour Linux, qui garde le droit d'exécution). Les réglages sont dans
+`export_presets.cfg` (le jeu dans un `.pck` à côté du programme, sans les tests, GUT ni les
+documents), le numéro de version dans `project.godot`. Ajouter ensuite une ligne au tableau
+ci-dessus. Pour Steam, voir `docs/steam/README.md`.

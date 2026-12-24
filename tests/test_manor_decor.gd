@@ -9,6 +9,21 @@ const LOT_2: Dictionary[String, int] = {"bust_ancestor": 4, "bust_lady": 2, "sta
 	"hall_bench": 2, "umbrella_stand": 1, "pilaster_deco": 30, "display_cabinet": 2, "card_table": 1, "cocktail_table": 7,
 	"chair_ballroom": 18, "champagne_buffet": 1, "mirror_tall": 4, "bandstand_sunburst": 1, "sideboard_deco": 2,
 	"candelabra": 4, "table_setting": 12, "serving_trolley": 2}
+## Le lot 3 : le bureau, le fumoir et la bibliothèque.
+const LOT_3: Dictionary[String, int] = {"bar_cart": 1, "humidor_cabinet": 1, "cue_rack": 1, "antlers_trophy": 3,
+	"ashtray_stand": 4, "library_ladder": 1, "globe_stand": 2, "map_cabinet": 1, "desk_minister": 1, "filing_cabinet": 2}
+## Le lot 4 : les chambres et les salles de bains.
+const LOT_4: Dictionary[String, int] = {"bed_double": 6, "bed_single": 3, "nightstand": 14, "wardrobe": 9,
+	"chest_drawers": 8, "writing_desk": 5, "armchair_bergere": 8, "trunk_travel": 6, "washbasin": 2, "toilet_1930": 2,
+	"towel_rail": 2}
+## Le lot 5 : l'office, la cuisine, la cave, la chambre noire et la régie.
+const LOT_5: Dictionary[String, int] = {"bell_board": 1, "dresser_kitchen": 1, "copper_pans": 2, "kitchen_table": 1,
+	"sink_stone": 1, "icebox": 1, "shelves_pantry": 3, "crate_vegetables": 4, "wine_barrel": 6, "photo_enlarger": 1,
+	"light_safelight": 1, "equipment_rack": 2, "microphone_1930": 2}
+## Le lot 6 : la serre, la terrasse, le jardin, la cour et le garage.
+const LOT_6: Dictionary[String, int] = {"plant_table": 2, "wicker_armchair": 3, "wicker_table": 1, "citrus_planter": 6,
+	"orchid_pot": 6, "garden_urn": 6, "garden_statue": 3, "balustrade": 20, "topiary_cone": 8, "bistro_set": 2,
+	"wheelbarrow": 1, "workbench_garage": 1, "jerrycan": 4, "tire_stack": 2}
 const PIECES: Array[String] = ["window", "doorway", "entrance", "cornice", "band", "plinth", "pilaster", "corner",
 	"pediment", "tower_roof", "roof", "roof_lining"]
 
@@ -50,6 +65,18 @@ func test_every_new_object_is_in_the_manor() -> void:
 func test_second_batch_is_in_the_manor() -> void:
 	for model_id: String in LOT_2:
 		assert_gte(_count(model_id), LOT_2[model_id], "%s est posé dans le manoir" % model_id)
+
+
+func test_next_batches_are_in_the_manor() -> void:
+	for batch: Dictionary[String, int] in [LOT_3, LOT_4, LOT_5, LOT_6]:
+		for model_id: String in batch:
+			assert_gte(_count(model_id), batch[model_id], "%s est posé dans le manoir" % model_id)
+
+
+## La balustrade ferme la terrasse, mais laisse libre le passage vers le jardin.
+func test_the_terrace_balustrade_leaves_the_stairs_open() -> void:
+	for place: Vector3 in _places("balustrade"):
+		assert_false(absf(place.x) < 3.0 and place.z < -25.0, "rien devant les marches (%.1f, %.1f)" % [place.x, place.z])
 
 
 func test_every_diner_has_a_place_setting() -> void:
@@ -120,3 +147,19 @@ func test_roof_covers_the_main_building() -> void:
 
 func test_facade_shape_is_not_copied_into_the_scene() -> void:
 	assert_lt(FileAccess.get_file_as_bytes(BUILDING).size(), 5_000_000, "building.tscn reste léger")
+
+
+## Les encadrements de la façade ne sont pas creux du côté de l'ouverture : depuis le seuil, on ne voit
+## pas à travers (les lanternes de l'entrée semblaient flotter en l'air).
+func test_facade_surrounds_are_closed_towards_the_opening() -> void:
+	for piece: String in ["window", "doorway", "entrance"]:
+		var faces := FacadePieces.mesh_of(piece).get_faces()
+		for side: float in [-1.0, 1.0]:
+			var area := 0.0
+			for i: int in range(0, faces.size(), 3):
+				# Godot : les faces visibles tournent dans le sens des aiguilles d'une montre.
+				var normal := (faces[i + 2] - faces[i]).cross(faces[i + 1] - faces[i])
+				var middle := (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0
+				if middle.x * side > 0.5 and normal.normalized().x * side < -0.95:
+					area += normal.length() * 0.5
+			assert_gt(area, 0.3, "%s : le côté %s est fermé (%.2f m²)" % [piece, "gauche" if side < 0.0 else "droit", area])

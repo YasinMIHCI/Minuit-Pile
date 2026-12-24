@@ -149,3 +149,14 @@ func _count_nodes(node: Node) -> int:
 	for child: Node in node.get_children():
 		count += _count_nodes(child)
 	return count
+
+
+func test_ground_surfaces_never_overlap() -> void:
+	# En OpenGL, deux sols superposés sont éclairés deux fois par la lune : des rayures scintillent.
+	var areas: Array[Rect2] = []
+	for surface: Dictionary in ManorPlan.get_plan()["surfaces"]:
+		var area := ManorBuilder.rect_of(surface)
+		for other: Rect2 in areas:
+			var shared := area.intersection(other)
+			assert_lt(shared.size.x * shared.size.y, 0.001, "%s et %s se superposent" % [area, other])
+		areas.append(area)

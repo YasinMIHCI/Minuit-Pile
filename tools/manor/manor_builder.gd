@@ -73,10 +73,21 @@ const PROP_HALF_SIZES: Dictionary[String, Vector2] = {
 	"tall_vase": Vector2(0.35, 0.18), "pedestal": Vector2(0.3, 0.2), "hall_bench": Vector2(0.74, 0.24),
 	"umbrella_stand": Vector2(0.18, 0.15), "display_cabinet": Vector2(0.55, 0.22), "pilaster": Vector2(0.25, 0.1),
 	"tall_mirror": Vector2(0.6, 0.1), "serving_trolley": Vector2(0.43, 0.25), "champagne_buffet": Vector2(1.1, 0.45),
+	"desk_minister": Vector2(0.9, 0.45), "filing_cabinet": Vector2(0.31, 0.3), "map_cabinet": Vector2(0.78, 0.43),
+	"globe_stand": Vector2(0.39, 0.39), "library_ladder": Vector2(0.33, 0.32), "ashtray_stand": Vector2(0.16, 0.16),
+	"humidor_cabinet": Vector2(0.27, 0.21), "bar_cart": Vector2(0.41, 0.24), "nightstand": Vector2(0.26, 0.21),
+	"chest_drawers": Vector2(0.49, 0.29), "writing_desk": Vector2(0.55, 0.3), "bergere": Vector2(0.39, 0.42),
+	"trunk": Vector2(0.55, 0.31), "washbasin": Vector2(0.31, 0.23), "toilet": Vector2(0.31, 0.33), "towel_rail": Vector2(0.3, 0.17),
+	"dresser": Vector2(0.72, 0.28), "icebox": Vector2(0.45, 0.29), "pantry_shelves": Vector2(0.59, 0.23),
+	"kitchen_sink": Vector2(0.62, 0.3), "kitchen_table": Vector2(0.72, 0.36), "vegetable_crate": Vector2(0.39, 0.21),
+	"wine_barrel": Vector2(0.41, 0.54), "equipment_rack": Vector2(0.32, 0.27), "microphone": Vector2(0.17, 0.17),
+	"plant_table": Vector2(0.65, 0.3), "wicker_table": Vector2(0.36, 0.36), "wicker_armchair": Vector2(0.4, 0.42),
+	"citrus_planter": Vector2(0.52, 0.52), "garage_workbench": Vector2(0.81, 0.39), "tire_stack": Vector2(0.38, 0.37),
 }
 
-## Les modèles posés en de nombreux exemplaires dans une pièce (voir _share_copies).
-const REPEATED_MODELS: Array[String] = ["pilaster_deco", "table_setting", "mirror_tall"]
+## Dans une pièce, tout modèle posé au moins deux fois est dessiné d'un seul coup (_share_copies).
+## Dehors, où l'on voit loin, seulement ceux-ci : ils sont serrés les uns contre les autres.
+const REPEATED_OUTDOORS: Array[String] = ["balustrade"]
 
 ## Problèmes trouvés pendant la construction (ouverture hors d'un mur, spot dans une pièce inconnue…).
 var warnings: PackedStringArray = []
@@ -94,6 +105,8 @@ var _bodies: Dictionary[String, StaticBody3D] = {}
 var _names: Dictionary[String, int] = {}
 ## Les cases de chaque niveau (id du niveau → {case → pièce}), pour savoir où une pièce continue.
 var _level_cells: Dictionary[String, Dictionary] = {}
+## Les dés de pierre déjà posés au bout des balustrades (deux balustrades partagent un angle).
+var _rail_ends: Dictionary[Vector2, bool] = {}
 ## Les moulures en cours, par « pièce|matière ».
 var _trims: Dictionary[String, SurfaceTool] = {}
 var _trim_meshes: Dictionary[String, BoxMesh] = {}
@@ -128,6 +141,7 @@ func build(plan: Dictionary) -> Node3D:
 	_share_copies()
 	_merge_static_meshes(_root)
 	_build_ambient_zones()
+	_assign_shadow_layers()
 	for zone: Dictionary in _list("private_zones"):
 		_build_private_zone(zone)
 	_set_owners(_root)
@@ -461,7 +475,9 @@ func _build_room_slabs() -> void:
 				continue
 			add_box(group, "Ceiling", Vector3(center.x, top + ceiling_thickness * 0.5, center.y), Vector3(rect.size.x, ceiling_thickness, rect.size.y), ceiling, body)
 			if not roof.is_empty():
-				add_box(group, "Roof", Vector3(center.x, top + SLAB + 0.05, center.y), Vector3(rect.size.x + 0.6, 0.1, rect.size.y + 0.6), roof)
+				# « overhang » : de combien le toit dépasse des murs (peu, s'il touche une autre pièce).
+				var overhang := float(room.get("overhang", 0.3)) * 2.0
+				add_box(group, "Roof", Vector3(center.x, top + SLAB + 0.05, center.y), Vector3(rect.size.x + overhang, 0.1, rect.size.y + overhang), roof)
 	# Les zones extérieures surélevées (la terrasse) : un plateau plein.
 	for zone: Dictionary in _list("zones"):
 		if not zone.has("slab_bottom"):
@@ -489,6 +505,9 @@ class WallRun:
 	## Vrai si un autre mur continue sur la même ligne à ce bout (les pièces changent d'un côté).
 	var joined_start: bool = false
 	var joined_end: bool = false
+	## Vrai si une cloison (mur intérieur, plus mince) part de ce bout, à angle droit.
+	var thin_start: bool = false
+	var thin_end: bool = false
 
 
 func _build_walls() -> void:
@@ -506,15 +525,24 @@ func _build_walls() -> void:
 ## Repère les murs qui se continuent bout à bout sur la même ligne. On ne les prolonge pas l'un
 ## dans l'autre à leur jonction : leurs peaux, souvent de couleurs différentes, se superposeraient
 ## (un trait de la mauvaise couleur dans l'angle). Le mur perpendiculaire de la jonction la ferme.
+## Un mur extérieur qui bute sur une cloison n'est prolongé que de l'épaisseur de celle-ci : sinon
+## son bout ressort de l'autre côté, dans la pièce voisine.
 static func _mark_joins(runs: Array[WallRun]) -> void:
 	var starts := {}
 	var ends := {}
+	var thin := {}
 	for run: WallRun in runs:
 		starts[_join_key(run, run.start)] = true
 		ends[_join_key(run, run.end)] = true
+		if run.before != OUTSIDE and run.after != OUTSIDE:
+			for at: float in [run.start, run.end]:
+				var key := _join_key(run, at)
+				thin[Vector3i(1 - key.x, key.z, key.y)] = true
 	for run: WallRun in runs:
 		run.joined_start = ends.has(_join_key(run, run.start))
 		run.joined_end = starts.has(_join_key(run, run.end))
+		run.thin_start = thin.has(_join_key(run, run.start))
+		run.thin_end = thin.has(_join_key(run, run.end))
 
 
 static func _join_key(run: WallRun, at: float) -> Vector3i:
@@ -656,8 +684,8 @@ func _build_run(run: WallRun) -> void:
 	# bout reste caché derrière la face du mur voisin. Sinon les deux faces, souvent de couleurs
 	# différentes, se superposent et l'angle montre une bande de la mauvaise couleur.
 	# Pas de dépassement là où un autre mur continue sur la même ligne (voir _mark_joins).
-	var start := run.start - (0.0 if run.joined_start else thickness * 0.5 - CORNER_GAP)
-	var end := run.end + (0.0 if run.joined_end else thickness * 0.5 - CORNER_GAP)
+	var start := run.start - (0.0 if run.joined_start else (INTERIOR_THICKNESS if run.thin_start else thickness) * 0.5 - CORNER_GAP)
+	var end := run.end + (0.0 if run.joined_end else (INTERIOR_THICKNESS if run.thin_end else thickness) * 0.5 - CORNER_GAP)
 	var cuts: Array[float] = [start, end]
 	for hole: Dictionary in run.holes:
 		cuts.append(clampf(float(hole["a"]), start, end))
@@ -1158,7 +1186,12 @@ func _build_platform(platform: Dictionary) -> void:
 	add_box(group, String(platform.get("name", "Platform")), Vector3(center.x, (top + bottom) * 0.5, center.y), Vector3(rect.size.x, top - bottom, rect.size.y), String(platform.get("mat", "parquet")), body)
 	for rail: Variant in platform.get("rails", []):
 		var points: Array = rail
-		_build_rail(group, body, Vector2(float(points[0]), float(points[1])), Vector2(float(points[2]), float(points[3])), top, String(platform.get("rail_mat", "wood_dark")))
+		var from := Vector2(float(points[0]), float(points[1]))
+		var to := Vector2(float(points[2]), float(points[3]))
+		if platform.has("rail_model"):
+			_build_model_rail(room_id, body, from, to, top, String(platform["rail_model"]))
+		else:
+			_build_rail(group, body, from, to, top, String(platform.get("rail_mat", "wood_dark")))
 
 
 ## Une balustrade droite de from à to (à hauteur d'appui), posée sur un sol à la hauteur y.
@@ -1179,6 +1212,36 @@ func _build_rail(group: Node3D, body: StaticBody3D, from: Vector2, to: Vector2, 
 		add_box(group, "Baluster", Vector3(point.x, y + 0.5, point.y), Vector3(0.07, 0.9, 0.07), material_name)
 	var col_size := Vector3(length, 1.0, 0.12) if along_x else Vector3(0.12, 1.0, length)
 	add_collision(body, "Rail", Vector3(middle.x, y + 0.5, middle.y), col_size)
+
+
+## Une balustrade faite d'un vrai modèle de 2 m répété (à peine étiré pour tomber juste), entre deux
+## dés de pierre.
+func _build_model_rail(room_id: String, body: StaticBody3D, from: Vector2, to: Vector2, y: float, model_id: String) -> void:
+	const PIECE: float = 2.0
+	const END_WIDTH: float = 0.36
+	var direction := (to - from).normalized()
+	for point: Vector2 in [from, to]:
+		if _rail_ends.has(point):
+			continue
+		_rail_ends[point] = true
+		var group := _group(room_id)
+		add_box(group, "RailBase", Vector3(point.x, y + 0.07, point.y), Vector3(END_WIDTH + 0.08, 0.14, END_WIDTH + 0.08), "stone")
+		add_box(group, "RailEnd", Vector3(point.x, y + 0.5, point.y), Vector3(END_WIDTH, 0.94, END_WIDTH), "stone")
+		add_box(group, "RailCap", Vector3(point.x, y + 1.02, point.y), Vector3(END_WIDTH + 0.1, 0.1, END_WIDTH + 0.1), "stone")
+		add_collision(body, "RailEnd", Vector3(point.x, y + 0.53, point.y), Vector3(END_WIDTH, 1.06, END_WIDTH))
+	var length := from.distance_to(to) - END_WIDTH
+	var count := maxi(1, roundi(length / PIECE))
+	var yaw := 0.0 if absf(direction.x) > absf(direction.y) else 90.0
+	for i: int in count:
+		var at := from + direction * (END_WIDTH * 0.5 + length * (float(i) + 0.5) / float(count))
+		var piece := add_model(_sub_group(room_id, "Props"), "Balustrade", model_id, Vector3(at.x, y, at.y))
+		if piece == null:
+			return
+		piece.rotation_degrees.y = yaw
+		piece.scale.x = length / (PIECE * float(count))
+	var middle := (from + to) * 0.5
+	var size := Vector3(length, 1.0, 0.24) if yaw == 0.0 else Vector3(0.24, 1.0, length)
+	add_collision(body, "Rail", Vector3(middle.x, y + 0.5, middle.y), size)
 
 
 ## Un escalier droit : marches pleines jusqu'au sol, et une rampe du côté ouvert.
@@ -1369,6 +1432,45 @@ func _build_lights() -> void:
 		omni.shadow_blur = 2.0
 		parent.add_child(omni)
 		_add_fixture(light, room_id, parent, omni.position)
+
+
+## Note, sur les meubles de chaque pièce, les lumières pour lesquelles ils font de l'ombre, et sur
+## chaque lustre à ombre les meubles qu'il doit regarder (voir ShadowLayers).
+func _assign_shadow_layers() -> void:
+	var layers: Dictionary[String, int] = {}
+	# Dehors, et dans les pièces qui ont une fenêtre ou une porte sur le dehors : la lune et le soleil.
+	for opening: Dictionary in _list("openings"):
+		var rooms: Array = opening.get("rooms", [])
+		if rooms.any(func(id: Variant) -> bool: return not _room_index.has(String(id))):
+			for id: Variant in rooms:
+				layers[String(id)] = ShadowLayers.SUNLIT
+	# Chaque lustre à ombre : sa pièce, et celles qui s'ouvrent dessus.
+	var lamp_index := 0
+	for light: Dictionary in _list("lights"):
+		if not bool(light.get("shadow", false)):
+			continue
+		var room_id := String(light.get("room", ""))
+		var bit := ShadowLayers.lamp_layer(lamp_index)
+		lamp_index += 1
+		if bit == 0:
+			warnings.append("Trop de lustres à ombre : %s regarde tout" % room_id)
+			continue
+		layers[room_id] = layers.get(room_id, 0) | bit
+		for opening: Dictionary in _list("openings"):
+			var rooms: Array = opening.get("rooms", [])
+			if rooms.has(room_id) and String(opening.get("kind", "")) != "window":
+				for id: Variant in rooms:
+					layers[String(id)] = layers.get(String(id), 0) | bit
+		for node: Node in _sub_group(room_id, "Lights").get_children():
+			var omni := node as OmniLight3D
+			if omni != null and omni.shadow_enabled:
+				omni.shadow_caster_mask = ShadowLayers.EVERYTHING | bit
+	for group_id: String in _groups:
+		var props := _groups[group_id].get_node_or_null(^"Props")
+		if props == null:
+			continue
+		var wanted := int(layers.get(group_id, 0)) if _room_index.has(group_id) else (int(layers.get(group_id, 0)) | ShadowLayers.SUNLIT)
+		props.set_meta(ShadowLayers.META, wanted if wanted != 0 else ShadowLayers.NONE)
 
 
 ## Le luminaire qu'on voit autour d'une lampe. « fixture » : false (aucun), ou le nom d'un
@@ -1613,34 +1715,71 @@ func _hang(run: WallRun, side: int, index: int, base_name: String, model_id: Str
 		instance.rotation_degrees.y = 180.0 if direction > 0.0 else 0.0
 
 
-## Les modèles répétés dans une même pièce, sans collision, deviennent un seul ModelCopies.
+## Les modèles répétés dans une même pièce deviennent un seul ModelCopies. Un meuble solide garde sa
+## collision et ses places assises, seul son dessin est partagé.
 func _share_copies() -> void:
-	for group: Node3D in _groups.values():
-		var props := group.get_node_or_null(^"Props") as Node3D
+	var outdoors: Dictionary[String, bool] = {"": true}
+	for zone: Dictionary in _list("zones"):
+		outdoors[String(zone["id"])] = true
+	var single: Dictionary[String, bool] = {}
+	for room_id: String in _groups:
+		var props := _groups[room_id].get_node_or_null(^"Props") as Node3D
 		if props == null:
 			continue
 		var found: Dictionary[String, Array] = {}
 		for child: Node in props.get_children():
-			# BlockProps._decor : un nœud simple qui ne contient que le modèle.
-			if child is CollisionObject3D or child.get_child_count() != 1:
+			var shape := _shared_shape(child)
+			if shape == null:
 				continue
-			var path := child.get_child(0).scene_file_path
-			for model_id: String in REPEATED_MODELS:
-				if path == BlockProps.MODEL_PATH % [model_id, model_id]:
-					if not found.has(model_id):
-						found[model_id] = []
-					found[model_id].append(child)
+			var path := shape.scene_file_path
+			var model_id := path.get_file().get_basename()
+			if path != BlockProps.MODEL_PATH % [model_id, model_id]:
+				continue
+			if outdoors.has(room_id) and not REPEATED_OUTDOORS.has(model_id):
+				continue
+			if not single.has(model_id):
+				var source := ModelCopies.source_of(model_id)
+				single[model_id] = source != null
+				if source != null:
+					source.free()
+			if not single[model_id]:
+				continue
+			if not found.has(model_id):
+				found[model_id] = []
+			found[model_id].append(shape)
 		for model_id: String in found:
 			if found[model_id].size() < 2:
 				continue
 			var copies := ModelCopies.new()
 			copies.model_id = model_id
 			copies.name = _unique_name(props, model_id.to_pascal_case() + "Copies")
-			for node: Node3D in found[model_id]:
-				copies.places.append(node.transform * (node.get_child(0) as Node3D).transform)
-				props.remove_child(node)
-				node.free()
+			for shape: Node3D in found[model_id]:
+				var place := shape.transform
+				# Le nœud à retirer : le dessin, et le meuble entier s'il n'a pas de collision.
+				var removed := shape
+				var parent := shape.get_parent() as Node3D
+				while parent != props:
+					place = parent.transform * place
+					if removed == shape and not parent.get_parent() is CollisionObject3D and not parent is CollisionObject3D:
+						removed = parent
+					parent = parent.get_parent() as Node3D
+				copies.places.append(place)
+				removed.get_parent().remove_child(removed)
+				removed.free()
 			props.add_child(copies)
+
+
+## Le modèle d'un meuble, s'il n'est fait que de lui : une applique, un objet posé (BlockProps._decor)
+## ou le « Visual » d'un meuble solide. Null si le meuble a d'autres morceaux.
+static func _shared_shape(prop: Node) -> Node3D:
+	if prop.get_script() != null:
+		return null
+	if not prop.scene_file_path.is_empty():
+		return prop as Node3D
+	var holder := prop.get_node_or_null(^"Visual") if prop is CollisionObject3D else prop
+	if holder == null or holder.get_child_count() != 1 or holder.get_child(0).get_child_count() > 1:
+		return null
+	return holder.get_child(0) as Node3D
 
 
 # --- Fin -----------------------------------------------------------------------------------

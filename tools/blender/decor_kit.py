@@ -33,7 +33,11 @@ FINISHES = {
     "gloss": (0.3, 0.0, 1.0),
     "metal": (0.4, 0.6, 1.0),
     "glass": (0.1, 0.0, 0.3),
+    "glow_red": (0.3, 0.0, 1.0),
+    "glow_amber": (0.3, 0.0, 1.0),
 }
+# Les finitions qui ont leur propre lumière : (couleur, force).
+GLOWS = {"glow_red": ("#7a0a08", 0.75), "glow_amber": ("#ff9a3c", 0.55)}
 _INFO = {}
 
 
@@ -523,6 +527,9 @@ def final_material(name, image, finish):
     material.node_tree.links.new(texture.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
+    if finish in GLOWS:
+        bsdf.inputs["Emission Color"].default_value = linear(GLOWS[finish][0])
+        bsdf.inputs["Emission Strength"].default_value = GLOWS[finish][1]
     return material
 
 
@@ -671,6 +678,9 @@ def preview(obj, size, path, view, resolution=700, ambient=0.7, target=0.5, zoom
     for extra in (camera, sun):
         scene.collection.objects.link(extra)
     scene.camera = camera
+    # Comme dans le jeu, l'envers d'une face ne se voit pas : une face retournée saute aux yeux.
+    for material in obj.data.materials:
+        material.use_backface_culling = True
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
     for extra in (camera, sun):

@@ -47,8 +47,10 @@ func take() -> Result:
 		if not witnesses.is_empty():
 			Witnesses.blow_cover(get_tree(), witnesses[0])
 			return Result.CAUGHT
+	PickupFlight.play(visual, get_viewport().get_camera_3d())
 	Pocket.add_item(item_id)
 	Sfx.play_at(self, &"pickup", Sfx.position_of(self), -8.0)
+	Gamepad.rumble(0.15, 0.25, 0.08)
 	return Result.TAKEN
 
 

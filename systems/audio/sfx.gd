@@ -51,6 +51,22 @@ static var _cache: Dictionary[String, AudioStream] = {}
 static var _rng := RandomNumberGenerator.new()
 
 
+## Lit tous les bruitages d'avance (pendant le chargement) : le premier pas sur un nouveau sol ou la
+## première porte ne fait plus attendre l'image le temps de lire un fichier.
+static func warm_up() -> void:
+	if not _cache.is_empty():
+		return
+	for set_name: StringName in SETS:
+		for index: int in SETS[set_name]:
+			_stream_of(path_of(set_name, index))
+
+
+static func _stream_of(path: String) -> AudioStream:
+	if not _cache.has(path):
+		_cache[path] = load(path) as AudioStream if ResourceLoader.exists(path) else null
+	return _cache[path]
+
+
 ## Le chemin d'une variante.
 static func path_of(set_name: StringName, index: int) -> String:
 	return "%s%s_%d.ogg" % [DIR, set_name, index]
@@ -61,10 +77,7 @@ static func pick(set_name: StringName) -> AudioStream:
 	var count: int = SETS.get(set_name, 0)
 	if count <= 0:
 		return null
-	var path := path_of(set_name, _rng.randi_range(0, count - 1))
-	if not _cache.has(path):
-		_cache[path] = load(path) as AudioStream if ResourceLoader.exists(path) else null
-	return _cache[path]
+	return _stream_of(path_of(set_name, _rng.randi_range(0, count - 1)))
 
 
 ## Le jeu de pas pour une matière de sol (le parquet si on ne la connaît pas).

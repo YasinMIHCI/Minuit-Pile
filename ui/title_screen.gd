@@ -10,9 +10,13 @@ const CREDITS_PATH: String = "res://assets/CREDITS.csv"
 const DIALOGUE_MANAGER_LICENSE: String = "res://addons/dialogue_manager/LICENSE"
 ## Défilement des crédits au stick droit (pixels par seconde).
 const STICK_SCROLL_SPEED: float = 900.0
+const MUSIC_PATH: String = "res://assets/audio/music/radio_gymnopedie.ogg"
+const MUSIC_VOLUME_DB: float = -14.0
+const MUSIC_FADE: float = 3.0
 ## Licence des fichiers faits pour le projet (pas cités dans les crédits).
 const PROJECT_LICENSE: String = "propriété du projet"
 
+var _music: AudioStreamPlayer
 var _column: VBoxContainer
 var _continue_button: Button
 var _new_button: Button
@@ -42,13 +46,13 @@ func _ready() -> void:
 	# Premier lancement : l'avertissement (flashs, fiction) avant le menu.
 	if not Settings.warning_seen:
 		_show_warning()
+	else:
+		UiMotion.cascade(_column.get_children(), 0.09, 0.5)
 
 
 func _build() -> void:
-	var background := ColorRect.new()
-	background.color = Color(0.03, 0.035, 0.06)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
+	add_child(TitleBackdrop.new())
+	_play_music()
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
@@ -138,6 +142,18 @@ func _add_button(key: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	_column.add_child(button)
 	return button
+
+
+## La musique du titre, tout bas : elle monte en douceur et s'éteint quand la soirée commence.
+func _play_music() -> void:
+	_music = AudioStreamPlayer.new()
+	_music.stream = load(MUSIC_PATH) as AudioStream
+	_music.bus = AudioBuses.MUSIC if AudioServer.get_bus_index(AudioBuses.MUSIC) >= 0 else &"Master"
+	_music.volume_db = -50.0
+	add_child(_music)
+	_music.play()
+	_music.finished.connect(_music.play)
+	create_tween().tween_property(_music, ^"volume_db", MUSIC_VOLUME_DB, MUSIC_FADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 ## Vrai s'il y a une partie à continuer (des souvenirs, ou au moins une boucle finie).

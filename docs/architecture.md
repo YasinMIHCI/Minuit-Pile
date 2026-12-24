@@ -179,6 +179,7 @@ Fait à l'étape 4.1 (fichiers dans `shaders/`).
   - Console : `style outline on|off`, `style hatch on|off`, `style thickness <pixels>`.
 - **Moulures murales** (`world/props/wall_panel.tscn`) : cadres décoratifs, qui cachent aussi les bords des panneaux secrets.
 - **Éclairage dynamique simple** : soleil par les fenêtres qui tourne de 9h à 18h, puis lampes la nuit. Le cel-shading n'a pas besoin d'éclairage global réaliste.
+- **Qui fait de l'ombre pour quelle lampe** : `ShadowLayers` (`systems/render/shadow_layers.gd`). Le générateur range les meubles de chaque pièce dans des couches ; la lune et chaque lustre à ombre ne regardent que les leurs. Une aiguille ou un balancier d'horloge ne fait pas d'ombre : il obligerait à la recalculer à chaque image.
 - **Performances** (30 personnages) : occlusion par pièce (`OccluderInstance3D`), LOD automatique des maillages, animations coupées hors de vue (`VisibleOnScreenNotifier3D`), navigation fine seulement près du joueur.
 
 ---
@@ -295,3 +296,13 @@ Dans `systems/story/` et `systems/memory/`, des nœuds simples posés sous `Stor
 - `Ambience` (nœud du manoir) mélange vent, oiseaux, grillons, murmure de foule et l'orchestre (sur le pianiste), d'après l'heure, la pièce du joueur et les personnages proches. Les sons viennent d'`AmbienceSynth` (calculés) ou de `assets/audio/<nom>.ogg` s'il existe. Canaux de son : `AudioBuses` (Master, Music, Effects, Ambience, Voices).
 - La scène de départ est `ui/title_screen.tscn` (`TitleScreen`) ; une partie scriptée (`--debug-run`) passe tout de suite au manoir. `LoopManager.TITLE_SCENE` sert au « Menu principal ».
 - `OptionsPanel` (écran-titre et pause) modifie `Settings`, qui applique tout dans `apply()` (volumes, plein écran, taille de l'interface, qualité, touches) et prévient par le signal `changed`.
+
+### 14.12 Le confort et la vie du jeu (étape 8.7 bis)
+Rien ici ne touche à l'histoire : pas de drapeau, pas de souvenir, rien à remettre à zéro.
+- **Mouvement** : la simulation tourne à 60 pas par seconde, l'image à autant que l'écran le permet. `CameraFeel` (joueur) et `Npc._process` lissent entre deux pas. `CameraFeel` ajoute la marche, la respiration, le choc d'une réception, le zoom d'une conversation ; `Settings.camera_motion` (0 à 1) règle tout ça, 0 = caméra immobile.
+- **Interface** : le singleton `UiFeel` (`autoload/ui_feedback.gd`) donne un son et un mouvement à **tous** les boutons du jeu, sans code dans les menus ; `UiFeel.play(&"pen")` joue un son d'interface. `UiMotion` a les petites animations (`appear`, `deal`, `cascade`, `pulse`). Les fermetures restent instantanées.
+- **Viser et prendre** : `Crosshair`, `ActionPrompt` (touches en laiton), `TargetHighlight` (liseré d'or sur les petits objets visés), `PickupFlight` (l'objet file vers la poche).
+- **Moments** : `Letterbox` (bandes noires d'une conversation), `RoomTitle` (nom d'une pièce à la première visite de la séance), `TensionOverlay` (de 23h45 à minuit, calculée par `tension_at(minute)`), `LoopRecap` (entre deux boucles : souvenirs appris, question ouverte).
+- **Le décor vit** : `LivingEffect` (posé par `BlockProps._add_life` : feu, bougies, vapeur, papillons de nuit, fontaine) et `WorldLife` (nœud du manoir : poussière dedans, feuilles mortes dehors). Ses lumières sont dans le groupe `living_lights`, que `DayLight` laisse tranquille. Ce script ne doit nommer aucun singleton : l'outil qui fabrique le manoir tourne sans eux.
+- **Regard** : `HeadLook` (sous le squelette) tourne la tête d'un personnage proche vers la caméra. Purement visuel, ce qu'il a vraiment vu (`Witnesses`) ne change pas.
+- Les sons calculés sont dans `SfxSynth` ; `SfxSynth.warm_up()` et `Sfx.warm_up()` les préparent au lancement, pour ne jamais arrêter l'image en pleine partie.

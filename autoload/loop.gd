@@ -53,6 +53,8 @@ const TITLE_SCENE: String = "res://ui/title_screen.tscn"
 var is_ending: bool = false
 
 var _transition: LoopTransition
+## Les souvenirs appris depuis le début de la boucle (pour le bilan entre deux boucles).
+var learned_this_loop: Array[StringName] = []
 
 
 ## Les scènes déjà chargées par l'écran de chargement (chemin → scène), gardées pour toute la
@@ -62,6 +64,10 @@ var kept_scenes: Dictionary[String, PackedScene] = {}
 func _ready() -> void:
 	_transition = LoopTransition.new()
 	add_child(_transition)
+	Memory.memory_learned.connect(func(memory_id: StringName) -> void:
+		if not learned_this_loop.has(memory_id):
+			learned_this_loop.append(memory_id))
+	loop_started.connect(func(_number: int) -> void: learned_this_loop.clear())
 	Clock.day_ended.connect(_on_day_ended)
 	# Première boucle de la session : Save a déjà relu le numéro de boucle.
 	loop_started.emit(loop_number)
@@ -80,6 +86,7 @@ func end_loop(reason: EndReason) -> void:
 	Clock.cancel_wait()
 	loop_ending.emit(reason)
 	await _transition.play_out(tr(get_reason_text_key(reason)), DELAY_BEFORE_FADE.get(reason, 1.0))
+	await _transition.show_recap(LoopRecap.build(loop_number, learned_this_loop, Memory.get_known_ids()))
 	advance_to_next_loop()
 	get_tree().reload_current_scene()
 	# On laisse la nouvelle scène se construire avant de rallumer l'image.
