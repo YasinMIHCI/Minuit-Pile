@@ -38,6 +38,10 @@ heir: Tessier a payé mes dettes. Toutes. Gentil, Tessier. Un peu trop gentil, q
 heir: Papa ? Il m'a dit de quitter « ces gens ». Ces gens, ce sont ses amis depuis vingt ans. [ID:JULIEN_TOPIC_MASTER]
 => menu
 
+~ topic_master_warns_son
+heir: Vous écoutez aux portes de la serre, maintenant ? Papa voit des complots partout. C'est un petit papier de rien du tout, que Gaston m'a donné. [ID:JULIEN_TOPIC_WARNING]
+=> menu
+
 ~ topic_deputy_is_chief
 heir: Gaston, le chef ? Le chef de quoi ? Il dit que la France a besoin d'ordre. Il le dit si bien… [ID:JULIEN_TOPIC_CHIEF]
 => menu

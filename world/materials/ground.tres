@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://world/manor/ground_mask.res" id="2_mask"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/ground_mask = ExtResource("2_mask")
+shader_parameter/mask_rect = Vector4(-48, -78, 96, 212)
+shader_parameter/mask_reach = 1.0

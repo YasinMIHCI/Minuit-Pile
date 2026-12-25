@@ -10,5 +10,5 @@ text_key = "MEM_MISSION_BRIEFING_TEXT"
 category = 1
 characters = Array[StringName]([&"photographer", &"master"])
 room = "cour"
-minute = 540
+minute = 0
 resolves = Array[StringName]([])

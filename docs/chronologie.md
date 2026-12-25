@@ -104,22 +104,22 @@ Elles ont lieu à leur heure. Arriver en retard fait rater le début. Derrière 
 | Heure | Id | Lieu | Qui | Ce qu'on y apprend |
 |---|---|---|---|---|
 | 9h10 | `master_greets_detective` | `cour.perron` | Maître, détective | « La chevalière ? C'est vous qui me l'avez apportée hier, non ? » `[ring_from_photographer]` (moitié) |
-| 9h20 | `breakfast_talk` | `salle_a_manger.table` | Maître, Hélène, député, banquier, diplomate | L'annonce de minuit sera diffusée en direct ; le député insiste : « le texte convenu » `[signal_phrase]` (indice) |
+| 9h20 | `breakfast_talk` | `salle_a_manger.table` | Maître, Hélène, député, banquier, diplomate | L'annonce de minuit sera diffusée en direct ; le député insiste : « le texte convenu » `[agreed_text]` (indice) |
 | 10h45 | `photographer_briefing` | `jardin.allee` | Photographe, détective | La mission jusqu'à la fin de l'émission, la montre « de liaison » (« j'ai la jumelle de la tienne »), la chevalière à ne pas toucher `[ring_lock]` (moitié). Les mêmes mots à chaque boucle ; dès la boucle 2, il ajoute : « Ta montre retarde, prête-la-moi » `[photographer_wants_watch]` |
-| 11h00 | `deputy_master_study` | `bureau.bureau` | Maître, député | « Vous lirez le texte convenu, Édouard ? – Je dirai ce qui doit être dit. » `[master_turned]` (indice), `[deputy_is_chief]` (indice) |
-| 11h00 | `doctor_banker_heart` | `salon.fauteuil_2` | Docteur, banquier | Le banquier prend de la digitaline pour le cœur (fausse piste du poison) ; le docteur explique la dose mortelle `[poison_digitalis]` (indice) |
+| 11h00 | `deputy_master_study` | `bureau.bureau` | Maître, député | « Vous lirez le texte convenu, Édouard ? – Je dirai ce qui doit être dit. » `[master_will_talk]` (indice), `[clock_talk]` (indice) |
+| 11h00 | `doctor_banker_heart` | `salon.fauteuil_2` | Docteur, banquier | Le banquier prend de la digitaline pour le cœur (fausse piste du poison) ; le docteur explique la dose mortelle `[digitalis_danger]` (indice) |
 | 14h00 | `heir_rehearsal` | `bibliotheque.fenetre` | Julien, seul | Il répète son « toast » : « Il est minuit pile, mes amis, et la France se lève ! » `[signal_phrase]` |
 | 14h00 | `deputy_banker_smoking_room` | `fumoir.fauteuils` | Député, banquier (photographe à 14h10) | Le registre, « l'aube », « le signal partira quoi qu'il arrive ». À 14h10, le photographe : « Tout est en place. » `[horlogers_exist]`, `[deputy_is_chief]`, `[banker_ledger]`, `[photographer_is_horloger]` |
 | 14h00–17h00 | `jeannot_chatter` | `salle_de_bal.regie` | Jeannot et qui passe | La « ligne spéciale » des PTT ; « Marcel garde un disque comme un trésor, défense d'y toucher » `[backup_disc]` (indice) |
-| 15h00 | `deputy_phone_call` | `hall.telephone` | Député (au téléphone) | « Les horloges seront à l'heure. Minuit pile. » `[horlogers_exist]` |
-| 15h30 | `master_heir_greenhouse` | `serre.banc` | Maître, Julien | « Quitte ces gens, Julien. Tu ne sais pas ce qu'ils font. » `[master_turned]`, `[heir_reads_signal]` (indice) |
+| 15h00 | `deputy_phone_call` | `hall.telephone` | Député (au téléphone) | « Les horloges seront à l'heure. Minuit pile. » `[clock_talk]` |
+| 15h30 | `master_heir_greenhouse` | `serre.banc` | Maître, Julien | « Quitte ces gens, Julien. Tu ne sais pas ce qu'ils font. » `[master_warns_son]` (indice) |
 | 16h00 | `diplomat_phone` | `hall.telephone` | Diplomate (en italien) | « Il carico arriva all'alba. » Il faut une traduction (Simone, Bastide ou Lucia) `[diplomat_arms]` |
-| 16h20 | `journalist_wife_salon` | `salon.canape` | Simone, Hélène | Hélène lâche : « Édouard dit qu'il va tout dire à minuit. Tout quoi ? » `[master_turned]` |
-| 16h30 | `banker_phone_bank` | `hall.telephone` | Banquier (au téléphone) | « Retardez le contrôle des comptes jusqu'à lundi. » `[banker_ledger]` (indice) |
-| 17h00 | `wife_deputy_kiosk` | `jardin.kiosque` | Hélène, député | Leur liaison `[wife_affair]` ; « Rien ne sera dit, ma chère. Rien. » `[deputy_is_chief]` |
-| 17h00 | `master_butler_tea` | `bureau.bureau` | Maître, Bastide | « Ce soir, je perdrai tous mes amis, Honoré. Mais pas mon fils, j'espère. » `[master_turned]` |
+| 16h20 | `journalist_wife_salon` | `salon.canape` | Simone, Hélène | Hélène lâche : « Édouard dit qu'il va tout dire à minuit. Tout quoi ? » `[master_will_talk]` |
+| 16h30 | `banker_phone_bank` | `hall.telephone` | Banquier (au téléphone) | « Retardez le contrôle des comptes jusqu'à lundi. » `[banker_delays_audit]` (indice) |
+| 17h00 | `wife_deputy_kiosk` | `jardin.kiosque` | Hélène, député | Leur liaison `[wife_affair]` ; « Rien ne sera dit, ma chère. Rien. » `[deputy_promises]` |
+| 17h00 | `master_butler_tea` | `bureau.bureau` | Maître, Bastide | « Ce soir, je perdrai tous mes amis, Honoré. Mais pas mon fils, j'espère. » `[master_will_talk]` |
 | 17h15 | `singer_sax_fountain` | `jardin.fontaine` | Lucia, Toni (en italien) | « Stasera, al primo colpo. Dalla galleria. » `[singer_plan]` ; le nom de Paolo `[singer_true_identity]`. Traduction nécessaire |
-| 17h30 | `master_mic_test` | `salle_de_bal.pupitre` | Maître, techniciens | Il teste le micro, puis murmure, micro coupé : « …et je nommerai chacun d'eux. » `[master_turned]` |
+| 17h30 | `master_mic_test` | `salle_de_bal.pupitre` | Maître, techniciens | Il teste le micro, puis murmure, micro coupé : « …et je nommerai chacun d'eux. » `[master_mic_test]` |
 | 17h30 | `journalist_heir_terrace` | `terrasse.balustrade` | Simone, Julien | Ses dettes payées par Tessier ; « Si papa est souffrant, c'est moi qui lirai son hommage » `[heir_reads_signal]` |
 | 18h00 | `photographer_phone` | `hall.telephone` | Photographe (au téléphone) | « La chevalière est en place. Rien ne bougera avant minuit. » `[ring_from_photographer]`, `[ring_needle]` (indice). Dès la boucle 2, s'il a vu le coup de feu, une phrase de plus : « L'Italienne, sur la galerie… Je m'en occupe. » `[photographer_phone_lucia]` |
 | 18h05 | `master_valet_ring` | `chambre_maitre.coiffeuse` | Maître, Firmin | « Monsieur ne quitte jamais sa bague ? – Le ministère l'exige, Firmin. Même pour dormir. » `[ring_lock]` (indice) |

@@ -26,24 +26,25 @@ const HIGH: int = 3
 ## omni_shadows : ombres des lampes ; small_shadows : les petits objets (chaises, livres, tasses)
 ## font une ombre ; detail_range : distance (m) où les petits objets disparaissent ;
 ## light_range : distance où les lampes s'éteignent doucement ; lod : finesse des modèles au loin
-## (en pixels d'écart toléré, plus c'est grand plus ils se simplifient tôt).
+## (en pixels d'écart toléré, plus c'est grand plus ils se simplifient tôt) ;
+## plants : part de l'herbe et des feuilles mortes dessinée ; plant_range : part de leur portée.
 const LEVELS: Array[Dictionary] = [
 	{"scale": 0.5, "fsr": true, "msaa": Viewport.MSAA_DISABLED, "ssao": false, "glow": false,
 		"shadow_distance": 16.0, "shadow_splits": 1, "shadow_size": 1024, "soft_shadows": false,
 		"sun_indoors": false, "omni_shadows": false, "small_shadows": false,
-		"detail_range": 14.0, "light_range": 16.0, "lod": 6.0},
+		"plants": 0.3, "plant_range": 0.55, "detail_range": 14.0, "light_range": 16.0, "lod": 6.0},
 	{"scale": 0.6, "fsr": true, "msaa": Viewport.MSAA_DISABLED, "ssao": false, "glow": false,
 		"shadow_distance": 22.0, "shadow_splits": 2, "shadow_size": 2048, "soft_shadows": false,
 		"sun_indoors": false, "omni_shadows": false, "small_shadows": false,
-		"detail_range": 20.0, "light_range": 20.0, "lod": 4.0},
+		"plants": 0.5, "plant_range": 0.7, "detail_range": 20.0, "light_range": 20.0, "lod": 4.0},
 	{"scale": 0.8, "fsr": true, "msaa": Viewport.MSAA_DISABLED, "ssao": false, "glow": true,
 		"shadow_distance": 40.0, "shadow_splits": 2, "shadow_size": 4096, "soft_shadows": true,
 		"sun_indoors": true, "omni_shadows": true, "small_shadows": false,
-		"detail_range": 32.0, "light_range": 30.0, "lod": 2.0},
+		"plants": 0.8, "plant_range": 0.85, "detail_range": 32.0, "light_range": 30.0, "lod": 2.0},
 	{"scale": 1.0, "fsr": false, "msaa": Viewport.MSAA_2X, "ssao": true, "glow": true,
 		"shadow_distance": 70.0, "shadow_splits": 4, "shadow_size": 4096, "soft_shadows": true,
 		"sun_indoors": true, "omni_shadows": true, "small_shadows": true,
-		"detail_range": 50.0, "light_range": 45.0, "lod": 1.0},
+		"plants": 1.0, "plant_range": 1.0, "detail_range": 50.0, "light_range": 45.0, "lod": 1.0},
 ]
 
 ## Un objet est « petit » (il disparaît au loin) si son plus grand côté est sous cette taille (m).
@@ -140,6 +141,8 @@ static func apply_to_scene(scene: Node, settings: Dictionary) -> void:
 			geometry.visibility_range_end_margin = RANGE_MARGIN
 			geometry.layers = layers
 			_apply_shadow(geometry, small_shadows or not small)
+	for plants: Node in scene.get_tree().get_nodes_in_group(GardenPlants.GROUP) if scene.is_inside_tree() else []:
+		(plants as GardenPlants).apply_quality(settings)
 	for npc: Node in scene.get_tree().get_nodes_in_group(Npc.GROUP) if scene.is_inside_tree() else []:
 		for node: Node in npc.find_children("*", "GeometryInstance3D", true, false):
 			var geometry := node as GeometryInstance3D

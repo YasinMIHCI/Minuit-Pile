@@ -1,7 +1,7 @@
 ~ start
 technician_2: Jeannot, des PTT ! Faites attention aux câbles, hein, c'est du matériel de l'État. [ID:JEANNOT_GREETING]
 - Lui demander comment marche la radio [ID:JEANNOT_ASK_INFO]
-	do learn("backup_disc")
+	do learn("backup_disc_case")
 	technician_2: Le micro va à l'ampli, l'ampli à la ligne spéciale, et la ligne à Radio-Paris. Si le micro lâche, on passe un disque. Marcel en garde un comme un trésor : défense d'y toucher ! [ID:JEANNOT_INFO]
 	=> start
 - Prendre congé [ID:JEANNOT_ASK_LEAVE]

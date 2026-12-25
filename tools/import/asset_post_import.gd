@@ -7,7 +7,8 @@ extends EditorScenePostImport
 ## - les objets projettent des ombres, sauf les luminaires (fichiers « light_… ») : leur lampe est
 ##   dedans, leurs ombres éteindraient la pièce ; et sauf NO_SHADOW : collés au mur ou tout petits,
 ##   leur ombre ne se verrait pas mais ferait dessiner leurs triangles plusieurs fois ;
-## - les objets qui ont une texture (leurs détails y sont peints) ont des traits d'encre discrets.
+## - les objets qui ont une texture (leurs détails y sont peints) ont des traits d'encre discrets ;
+## - les meubles qui s'ouvrent reçoivent leur double aux tiroirs et aux portes séparés (FurnitureParts).
 ## On n'a donc rien à régler à la main : on dépose le .glb, Godot l'importe avec le style.
 
 const MODELS_DIR: String = "res://assets/models/"
@@ -21,6 +22,8 @@ func _post_import(scene: Node) -> Object:
 	if get_source_file().begins_with(MODELS_DIR):
 		var model := get_source_file().get_file().get_basename()
 		_apply_style(scene, not (model.begins_with(LIGHT_PREFIX) or model in NO_SHADOW))
+		if get_source_file().begins_with(PROPS_DIR):
+			FurnitureParts.add_split(scene, model)
 	return scene
 
 

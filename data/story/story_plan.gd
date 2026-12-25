@@ -703,6 +703,8 @@ static func _day_events() -> Array[Dictionary]:
 		# Retenu à 10h, le majordome remontera l'horloge à 23h15, et en mourra.
 		{"id": "clock_winding", "at": t("10:00"), "who": [["butler", "hall.horloge_2"]], "delay": 10},
 		{"id": "deputy_master_study", "at": t("11:00"), "who": [["master", "bureau"], ["deputy", "bureau"]], "delay": 10},
+		# Dès la boucle 2, Victor note la journée à l'avance, au passé (docs/mystere.md §5.4).
+		{"id": "photographer_writes_list", "at": t("11:08"), "req": ["photographer.relives"], "who": [["photographer", "chambre_noire.etabli"]], "delay": 60},
 		{"id": "doctor_banker_heart", "at": t("11:02"), "who": [["doctor", "salon"], ["banker", "salon"]], "delay": 10},
 		{"id": "heir_rehearsal", "at": t("14:16"), "who": [["heir", "bibliotheque.fenetre"]], "delay": 8},
 		{"id": "deputy_banker_smoking_room", "at": t("14:16"), "who": [["deputy", "fumoir"], ["banker", "fumoir"]], "delay": 10},
@@ -865,6 +867,13 @@ static func story_nodes() -> Array[Dictionary]:
 		# Le détective au pied de l'estrade pendant les douze coups (fin « Le Sacrifice »).
 		{"type": "presence", "name": "ShieldTheMaster", "spot": "salle_de_bal.pied_estrade_2", "radius": 2.5,
 			"from": t("23:58"), "to": t("00:00"), "flag": "detective_shields_master"},
+		# Les recoupements : assez de rumeurs qui vont dans le même sens, et le détective conclut.
+		{"type": "deduction", "name": "DeduceMasterTurned", "clues": ["master_will_talk", "master_mic_test", "horlogers_exist"],
+			"min": 3, "memory": "master_turned"},
+		{"type": "deduction", "name": "DeduceDeputyIsChief", "clues": ["clock_talk", "agreed_text", "deputy_promises", "phone_cut", "backup_disc", "heir_reads_signal"],
+			"min": 4, "memory": "deputy_is_chief"},
+		{"type": "deduction", "name": "DeducePoison", "clues": ["digitalis_danger", "digitalis_flask", "ring_needle", "master_died_without_bullet"],
+			"min": 3, "memory": "poison_digitalis"},
 	]
 
 
@@ -896,6 +905,17 @@ static func memories() -> Array[Dictionary]:
 		{"id": "singer_recognized", "cat": "place", "chars": ["singer", "diplomat"], "room": "salle_de_bal", "at": t("22:30")},
 		{"id": "photographer_offers_pact", "cat": "mystery", "chars": ["photographer"]},
 		{"id": "told_photographer_accusation", "cat": "mystery", "chars": ["photographer"]},
+		# Les rumeurs : une phrase entendue, une impression. Elles posent la question, elles ne donnent
+		# jamais la réponse (la réponse vient d'une preuve, ou d'un recoupement : « deduction »).
+		{"id": "master_will_talk", "cat": "mystery", "chars": ["master", "wife", "butler"]},
+		{"id": "agreed_text", "cat": "mystery", "chars": ["deputy", "master"], "room": "salle_a_manger"},
+		{"id": "clock_talk", "cat": "mystery", "chars": ["deputy"]},
+		{"id": "banker_delays_audit", "cat": "mystery", "chars": ["banker"], "room": "hall"},
+		{"id": "digitalis_danger", "cat": "mystery", "chars": ["doctor", "banker"]},
+		{"id": "photographer_list", "cat": "mystery", "chars": ["photographer"], "room": "chambre_noire"},
+		{"id": "digitalis_flask", "cat": "mystery", "chars": ["photographer"], "room": "chambre_noire"},
+		{"id": "deputy_promises", "cat": "mystery", "chars": ["deputy", "wife"], "room": "jardin", "at": t("17:00")},
+		{"id": "master_warns_son", "cat": "mystery", "chars": ["master", "heir"], "room": "serre", "at": t("15:30")},
 	])
 	return list
 

@@ -1,4 +1,4 @@
-MINUIT PILE - version 0.9.2 (Linux 64 bits)
+MINUIT PILE - version 0.9.3 (Linux 64 bits)
 ===========================================
 
 Jeu d'enquête à la première personne avec boucle temporelle, dans un manoir des années 30.
@@ -7,7 +7,7 @@ enrichi.
 
 LANCER LE JEU
 1. Décompresser l'archive (MinuitPile.x86_64 et MinuitPile.pck doivent rester côte à côte) :
-      tar -xzf MinuitPile_linux_0.9.2.tar.gz
+      tar -xzf MinuitPile_linux_0.9.3.tar.gz
 2. Double-cliquer sur MinuitPile.x86_64, ou dans un terminal :
       cd MinuitPile && ./MinuitPile.x86_64
 Si le système refuse de le lancer : chmod +x MinuitPile.x86_64

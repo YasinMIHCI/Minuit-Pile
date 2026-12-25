@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_0lnpk"]
+
+[resource]
+script = ExtResource("1_0lnpk")
+memory_id = &"digitalis_flask"
+title_key = "MEM_DIGITALIS_FLASK_TITLE"
+text_key = "MEM_DIGITALIS_FLASK_TEXT"
+category = 2
+characters = Array[StringName]([&"photographer"])
+room = "chambre_noire"

@@ -15,7 +15,7 @@ config/name_localized={
 "en": "Midnight Sharp"
 }
 config/description="Jeu d'enquête en boucle temporelle dans un manoir des années 30."
-config/version="0.9.2"
+config/version="0.9.3"
 run/main_scene="res://ui/title_screen.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="MinuitPile"

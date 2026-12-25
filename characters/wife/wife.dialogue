@@ -10,7 +10,7 @@ wife: Oui ? [ID:HELENE_MENU]
 - Lui demander comment va son mari [ID:HELENE_ASK_HUSBAND]
 	wife: Il écrit, il s'enferme, il ne dort plus. Depuis l'automne, ce n'est plus le même homme. [ID:HELENE_HUSBAND_01]
 	wife: Il dit qu'il va [b]tout dire[/b] à minuit. Tout quoi ? Il ne me dit plus rien, à moi. [ID:HELENE_HUSBAND_02]
-	do learn("master_turned")
+	do learn("master_will_talk")
 	=> menu
 - Lui demander où son mari range ses papiers [ID:HELENE_ASK_PAPERS]
 	wife: Dans son secrétaire, à la bibliothèque. Le code ? Une date, bien sûr. Celle de ses [b]premières noces[/b]. [ID:HELENE_PAPERS_01]
@@ -42,6 +42,14 @@ wife: Édouard m'a épousée pour l'argent de mon père. Je l'ai épousé pour s
 
 ~ topic_person_heir
 wife: Julien ? Ce n'est pas mon fils, monsieur. Mais je l'aime bien. Il boit trop, et il écoute Gaston. Les deux me font peur. [ID:HELENE_TOPIC_HEIR]
+=> menu
+
+~ topic_master_will_talk
+wife: J'ai demandé trois fois ce qu'il comptait dire. Trois fois, il a regardé l'heure. Demandez à Bastide : il lui parle, à lui, à l'heure du thé. [ID:HELENE_TOPIC_WILL_TALK]
+=> menu
+
+~ topic_deputy_promises
+wife: Vous étiez au kiosque ? … Gaston m'a promis que rien ne serait dit. Il avait l'air si sûr de lui. Trop sûr. [ID:HELENE_TOPIC_PROMISES]
 => menu
 
 ~ topic_married_june_12

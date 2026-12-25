@@ -2,12 +2,16 @@
 class_name FacadePieces
 extends MultiMeshInstance3D
 ## Un morceau de la façade (corniche, encadrement de fenêtre…) répété plusieurs fois, dessiné d'un
-## seul coup. Les morceaux viennent d'un seul fichier, découpé dans le modèle de manoir par
-## tools/blender/make_facade.py ; FacadeBuilder décide où les poser.
+## seul coup. FacadeBuilder décide où les poser.
 ## La scène ne garde que le nom du morceau et ses places : la forme est lue dans le .glb au
 ## chargement (sinon elle serait recopiée en entier dans building.tscn).
 
-const MODEL_PATH: String = "res://assets/models/building/manor_facade/manor_facade.glb"
+## Les fichiers des morceaux : les pierres vues de près (dessinées par make_facade_stone.py), puis les
+## toits et le fronton à horloge (découpés dans le modèle de manoir par make_facade.py).
+const MODEL_PATHS: Array[String] = [
+	"res://assets/models/building/manor_facade/manor_facade_stone.glb",
+	"res://assets/models/building/manor_facade/manor_facade.glb",
+]
 
 ## Le nom du morceau dans le fichier (« window », « cornice », « roof »…).
 @export var piece: String = ""
@@ -34,11 +38,15 @@ func _ready() -> void:
 
 ## La forme d'un morceau (null s'il n'existe pas).
 static func mesh_of(piece_name: String) -> Mesh:
-	if _meshes.is_empty() and ResourceLoader.exists(MODEL_PATH):
-		var scene := (load(MODEL_PATH) as PackedScene).instantiate()
-		for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
-			_meshes[String(node.name)] = (node as MeshInstance3D).mesh
-		scene.free()
+	if _meshes.is_empty():
+		for path: String in MODEL_PATHS:
+			if not ResourceLoader.exists(path):
+				continue
+			var scene := (load(path) as PackedScene).instantiate()
+			for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
+				if not _meshes.has(String(node.name)):
+					_meshes[String(node.name)] = (node as MeshInstance3D).mesh
+			scene.free()
 	return _meshes.get(piece_name)
 
 

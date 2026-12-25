@@ -39,8 +39,9 @@ group_uniforms;
 // le sol pour une face horizontale, le mur sinon.
 group_uniforms pattern;
 /** 0 aucun, 1 parquet en point de Hongrie, 2 damier de marbre en losanges, 3 papier peint à éventails,
-4 boiseries, 5 carrelage, 6 pierres de taille, 7 rayures, 8 treillis de losanges, 9 tapis à bordure. */
-uniform int pattern : hint_range(0, 9) = 0;
+4 boiseries, 5 carrelage, 6 pierres de taille, 7 rayures, 8 treillis de losanges, 9 tapis à bordure,
+10 feuillage taillé (les haies). */
+uniform int pattern : hint_range(0, 10) = 0;
 /** Couleur des traits du motif (joints, filets, seconde couleur du damier). */
 uniform vec4 pattern_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 /** Taille du motif (1 = taille normale). */
@@ -65,8 +66,26 @@ varying vec3 world_normal;
 // 1 si le pixel est dans une pièce (écrit par fragment(), lu par light()).
 varying float room_inside;
 
+#ifdef FOLIAGE
+/** Force du vent (m, au bout d'un brin souple). */
+uniform float wind_strength : hint_range(0.0, 0.5) = 0.07;
+// La couleur du sommet, avec la teinte de l'exemplaire (voir tools/garden/make_plants.py).
+varying vec3 plant_color;
+#endif
+
 
 void vertex() {
+#ifdef FOLIAGE
+	plant_color = COLOR.rgb * mix(vec3(1.0), INSTANCE_CUSTOM.rgb, UV.x);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// OpenGL calcule avec les couleurs de l'écran, pas avec les couleurs de la lumière.
+	plant_color = pow(plant_color, vec3(1.0 / 2.2));
+#endif
+	// Le vent : une grande vague qui traverse le jardin, et un frisson propre à chaque plante.
+	vec3 rooted = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float gust = sin(TIME * 1.3 + rooted.x * 0.32 + rooted.z * 0.21) * 0.65 + sin(TIME * 3.7 + rooted.x * 1.9 - rooted.z * 1.3) * 0.35;
+	VERTEX.xz += vec2(gust, gust * 0.6) * wind_strength * COLOR.a;
+#endif
 	UV = UV * uv_scale;
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -179,6 +198,29 @@ vec3 pattern_apply(vec3 base) {
 		float steps = max(f.x, f.y);
 		result = mix(base, ink, step(0.38, steps) * 0.8);
 		result = mix(result, ink, pattern_line(abs(steps - 0.2) * 0.4 * s, 0.006) * 0.6);
+	} else if (pattern == 10) {
+		// Feuillage taillé : des feuilles serrées de trois tons, un creux sombre entre elles.
+		vec2 q = p / (0.1 * s);
+		vec2 cell = floor(q);
+		vec2 f = fract(q);
+		float nearest = 8.0;
+		float tone = 0.0;
+		for (int y = -1; y <= 1; y++) {
+			for (int x = -1; x <= 1; x++) {
+				vec2 offset = vec2(float(x), float(y));
+				float h = pattern_hash(cell + offset);
+				vec2 away = offset + vec2(0.2 + 0.6 * h, 0.2 + 0.6 * fract(h * 57.3)) - f;
+				float d = dot(away, away);
+				if (d < nearest) {
+					nearest = d;
+					tone = fract(h * 91.7);
+				}
+			}
+		}
+		vec3 leaves = base * (tone < 0.33 ? 0.78 : (tone < 0.72 ? 1.0 : 1.28));
+		leaves = mix(leaves, ink, smoothstep(0.24, 0.42, nearest) * 0.7);
+		float clump = pattern_hash(floor(p / (0.9 * s)));
+		result = mix(base * (0.94 + 0.12 * clump), leaves, 1.0 - smoothstep(0.35, 1.1, fwidth(q.x) + fwidth(q.y)));
 	}
 	return mix(base, result, pattern_strength);
 }
@@ -213,6 +255,9 @@ vec4 toon_albedo(vec2 uv) {
 	if (pattern != 0) {
 		color.rgb = pattern_apply(color.rgb);
 	}
+#ifdef FOLIAGE
+	color.rgb *= plant_color;
+#endif
 	return color;
 }
 

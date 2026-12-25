@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_bye0g"]
+
+[resource]
+script = ExtResource("1_bye0g")
+memory_id = &"deputy_promises"
+title_key = "MEM_DEPUTY_PROMISES_TITLE"
+text_key = "MEM_DEPUTY_PROMISES_TEXT"
+category = 2
+characters = Array[StringName]([&"deputy", &"wife"])
+room = "jardin"
+minute = 480

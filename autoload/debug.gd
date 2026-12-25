@@ -434,7 +434,7 @@ func _cmd_alt(_args: PackedStringArray) -> void:
 		log_line(tr("DBG_NOTHING_TO_INTERACT"))
 
 
-## « notebook » ouvre ou ferme le carnet ; « notebook 2 » l'ouvre au 2e onglet.
+## « notebook » ouvre ou ferme le carnet ; « notebook 2 » l'ouvre au 2e onglet, « notebook 1 ring » sur une fiche.
 func _cmd_notebook(args: PackedStringArray) -> void:
 	var notebook := get_tree().get_first_node_in_group(Notebook.GROUP) as Notebook
 	if notebook == null:
@@ -443,6 +443,8 @@ func _cmd_notebook(args: PackedStringArray) -> void:
 	if not args.is_empty() and args[0].is_valid_int():
 		notebook.open()
 		notebook.set_tab(clampi(args[0].to_int() - 1, 0, Notebook.TAB_KEYS.size() - 1))
+		if args.size() > 1:
+			notebook.select(args[1])
 	elif notebook.is_open():
 		notebook.close()
 	else:
@@ -849,7 +851,12 @@ func _cmd_use(args: PackedStringArray) -> void:
 		log_line(tr("DBG_BAD_ARGS") % "use <nom>")
 		return
 	var scene := get_tree().current_scene
-	var found := scene.find_children(args[0], "Interactable", true, false) if scene != null else []
+	# « use chambre_madame/ChestDrawersDrawer2 » : seulement dans cette pièce.
+	var wanted := args[0].get_slice("/", args[0].get_slice_count("/") - 1)
+	var root: Node = scene
+	if scene != null and args[0].contains("/"):
+		root = scene.find_child(args[0].get_slice("/", 0).to_pascal_case(), true, false)
+	var found := root.find_children(wanted, "Interactable", true, false) if root != null else []
 	if found.is_empty():
 		log_line(tr("DBG_NOTHING_TO_INTERACT"))
 		return

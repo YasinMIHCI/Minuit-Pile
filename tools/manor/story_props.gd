@@ -318,7 +318,7 @@ static func _vial(b: ManorBuilder) -> Node3D:
 		"title_key": "STORY_VIAL_TITLE",
 		"description_key": "STORY_VIAL_DESC",
 		"visual": vial,
-		"memory_id": &"poison_digitalis",
+		"memory_id": &"digitalis_flask",
 	})
 	return root
 

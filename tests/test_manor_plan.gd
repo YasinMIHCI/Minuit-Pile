@@ -20,6 +20,7 @@ func after_each() -> void:
 func test_the_plan_builds_without_warnings() -> void:
 	var builder := ManorBuilder.new()
 	var building := builder.build(ManorPlan.get_plan())
+	autofree(builder.garden.root)
 	assert_eq(builder.warnings, PackedStringArray(), "le plan est cohérent")
 	building.free()
 
@@ -74,7 +75,10 @@ func test_the_building_scene_is_up_to_date() -> void:
 		assert_true(saved_spots.has(spot_id), "le spot %s est dans la maquette" % spot_id)
 		if saved_spots.has(spot_id):
 			assert_almost_eq(saved_spots[spot_id], fresh_spots[spot_id], Vector3.ONE * 0.01, "position de " + spot_id)
-	assert_eq(_count_nodes(saved), _count_nodes(fresh), "même nombre de nœuds")
+	# Le parc est rangé dans sa propre scène (garden.scn), posée dans le bâtiment.
+	var garden := builder.garden.root
+	add_child_autofree(garden)
+	assert_eq(_count_nodes(saved), _count_nodes(fresh) + _count_nodes(garden), "même nombre de nœuds")
 
 
 func test_characters_can_walk_between_the_rooms() -> void:
@@ -126,6 +130,7 @@ func test_the_main_scene_starts_the_day_at_six_pm() -> void:
 func _plan_spots() -> Dictionary[StringName, Vector3]:
 	var builder := ManorBuilder.new()
 	var building := builder.build(ManorPlan.get_plan())
+	autofree(builder.garden.root)
 	var result: Dictionary[StringName, Vector3] = {}
 	for spot: Dictionary in ManorPlan.get_plan()["spots"]:
 		var spot_id := String(spot["id"])
@@ -151,12 +156,15 @@ func _count_nodes(node: Node) -> int:
 	return count
 
 
-func test_ground_surfaces_never_overlap() -> void:
+func test_the_ground_is_a_single_sheet() -> void:
 	# En OpenGL, deux sols superposés sont éclairés deux fois par la lune : des rayures scintillent.
-	var areas: Array[Rect2] = []
-	for surface: Dictionary in ManorPlan.get_plan()["surfaces"]:
-		var area := ManorBuilder.rect_of(surface)
-		for other: Rect2 in areas:
-			var shared := area.intersection(other)
-			assert_lt(shared.size.x * shared.size.y, 0.001, "%s et %s se superposent" % [area, other])
-		areas.append(area)
+	# Les allées et les massifs sont donc peints dans l'image du sol (GardenBuilder), pas posés dessus.
+	var building := (load(BUILDING_SCENE) as PackedScene).instantiate() as Node3D
+	add_child_autofree(building)
+	var sheets := 0
+	for node: Node in building.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var area := mesh.global_transform * mesh.get_aabb()
+		if area.size.x > 25.0 and area.size.z > 25.0 and absf(area.end.y - ManorPlan.GROUND) < 0.2:
+			sheets += 1
+	assert_eq(sheets, 1, "un seul sol dehors")

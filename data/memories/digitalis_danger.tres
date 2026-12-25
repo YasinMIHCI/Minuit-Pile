@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_2vqr4"]
+
+[resource]
+script = ExtResource("1_2vqr4")
+memory_id = &"digitalis_danger"
+title_key = "MEM_DIGITALIS_DANGER_TITLE"
+text_key = "MEM_DIGITALIS_DANGER_TEXT"
+category = 2
+characters = Array[StringName]([&"doctor", &"banker"])

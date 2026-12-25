@@ -112,7 +112,7 @@ func _build_fire() -> void:
 	_light_energy = 1.0
 	_light.light_energy = _light_energy
 	add_child(_light)
-	_sound = _loop_sound(SfxSynth.fire_crackle(), -16.0, 2.5, 14.0)
+	_sound = _loop_sound(SfxSynth.fire_crackle(), -22.0, 2.0, 9.0)
 
 
 func _build_candles() -> void:
@@ -245,7 +245,7 @@ func _build_fountain() -> void:
 	add_child(curtain)
 	for part: GPUParticles3D in [spray, curtain]:
 		_water.append((part.draw_pass_1 as QuadMesh).material as StandardMaterial3D)
-	_sound = _loop_sound(SfxSynth.water_fall(), -14.0, 4.0, 24.0)
+	_sound = _loop_sound(SfxSynth.water_fall(), -22.0, 3.0, 16.0)
 
 
 func _loop_sound(stream: AudioStream, volume_db: float, unit_size: float, max_distance: float) -> AudioStreamPlayer3D:

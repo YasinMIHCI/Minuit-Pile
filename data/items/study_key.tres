@@ -6,4 +6,4 @@
 script = ExtResource("1_def")
 item_id = &"study_key"
 name_key = "ITEM_STUDY_KEY"
-owner_id = &"test_host"
+owner_id = &"wife"

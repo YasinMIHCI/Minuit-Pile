@@ -10,7 +10,8 @@ Tout est une **[Proposition]** de Claude, à valider.
 2. **Aucun chemin unique** : si le joueur rate une conversation, un objet ou une personne prend le relais.
 3. **Pas de cercle bloquant** : on ne doit jamais avoir besoin de A pour apprendre B et de B pour apprendre A.
 4. Les identifiants ci-dessous (`revolver_in_clock`…) deviendront les souvenirs de `data/memories/`. Ils sont déjà cités dans `docs/chronologie.md`.
-5. **Les objets clés** (le registre, le télégramme, le brouillon du discours, le disque…) vont dans la poche de 5 objets. Les montrer à quelqu'un fait partie des solutions.
+5. **Une rumeur n'est pas une réponse** (retour du premier playtest, 24 décembre 2026) : une phrase vague (« il va tout dire ») ouvre une question, elle n'apprend jamais la réponse complète. La réponse vient d'une **preuve** (document, objet, scène où tout est dit) ou d'un **recoupement** : assez de rumeurs qui vont dans le même sens (`Deduction`, §3 bis).
+6. **Les objets clés** (le registre, le télégramme, le brouillon du discours, le disque…) vont dans la poche de 5 objets. Les montrer à quelqu'un fait partie des solutions.
 
 ---
 
@@ -36,6 +37,17 @@ Tout est une **[Proposition]** de Claude, à valider.
 | **L'agenda du maître** | Tiroir du bureau : « 12 juin » entouré à chaque année | `safe_code` (à déduire) |
 | **Le vieux plan des Aubiers (1858)** | Bibliothèque, grand registre relié ouvert sur la table | `passage_library_study`, `passage_cellar_office` |
 | **La sacoche du docteur** | Sa chambre : digitaline pour le cœur du banquier | Fausse piste (voir §6) |
+| **La liste de Victor** | Chambre noire, placard, dès la boucle 2, après 11h08 : ses photos de la journée, racontées au passé | `photographer_list` |
+| **La consigne de Morel** | Garage, tiroir de l'établi | `phone_cut` |
+| **Le carnet de la cuisinière** | Office, tiroir du vaisselier | `keys_board` |
+| **Le brouillon du discours du lendemain** | Chambre du député, secrétaire | `clock_talk` (rumeur) |
+| **La lettre jamais envoyée** | Bureau, tiroir | `master_will_talk` (rumeur) |
+| **La lettre italienne** | Chambre du diplomate, secrétaire | `diplomat_arms` |
+| **La lettre de la banque**, **l'ordonnance** | Chambre du banquier, commode et table de nuit | `banker_delays_audit`, `doctor_digitalis` |
+| **Le calepin du docteur** | Sa chambre, secrétaire | `digitalis_danger` |
+| **Le mot de Julien**, **les lettres d'Hélène**, **la photo de mariage** | Chambres de Julien, de Madame, du maître | `heir_reads_signal`, `wife_affair`, `married_june_12` |
+| **Des clés de rechange** | Celle du bureau dans la coiffeuse de Madame, celle de la chambre noire dans l'armoire du débarras | Un autre chemin vers deux pièces fermées |
+| **Sans souvenir, mais ils orientent** | Registre du téléphone et plan de table (hall), bon de livraison (office), carte du port (bibliothèque), billet de train (loge), coupure de presse et factures (bureau) | Des heures et des lieux à recouper |
 | **La première page du carnet** | Dans le carnet du détective dès le début | `ring_from_photographer` |
 
 ---
@@ -50,7 +62,7 @@ Tout est une **[Proposition]** de Claude, à valider.
 | `singer_true_identity` | « Lucie Belle » est Lucia Bellandi, exilée, sœur de Paolo assassiné le 9 juin | 1. Le disque du salon (photo sur la pochette) · 2. La photo de Paolo dans la loge · 3. Conversation de 17h15, traduite · 4. Simone, si on lui parle de Lucia |
 | `singer_believes_signal` | Lucia croit que le maître va donner le signal | 1. Lucia elle-même, si on lui parle du revolver ou de son frère · 2. Toni · 3. Conversation de 17h15, traduite |
 | `italian_translation` | Comprendre l'italien des conversations | 1. Simone · 2. Bastide (un peu) · 3. Lucia, une fois en confiance (pour le téléphone du diplomate) |
-| `master_turned` | Le maître va dénoncer le complot | 1. Serre, 15h30 · 2. Thé, 17h00 · 3. Essai du micro, 17h30 · 4. Bibliothèque, 21h00 · 5. Hélène au salon, 16h20 · 6. Le brouillon du discours · 7. Le dossier noir |
+| `master_turned` | Le maître va dénoncer le complot | 1. Bibliothèque, 21h00 · 2. Le brouillon du discours · 3. Le dossier noir · 4. Le maître, si on lui parle de Bellandi · 5. Le début du discours, à minuit · 6. Recoupement : `master_will_talk` + `master_mic_test` + `horlogers_exist` |
 | `true_speech_draft` | Le brouillon du vrai discours (preuve à montrer) | 1. Le coffre du bureau · 2. La copie dans le dossier noir (après 21h) · 3. Le maître lui-même le montre, s'il te fait confiance |
 | `safe_code` | Le code du coffre : 1206 | 1. Hélène, si on lui parle du coffre · 2. Regarder le maître l'ouvrir à 23h30, par le passage secret · 3. L'agenda (« 12 juin ») et Bastide (« Monsieur n'oublie jamais le 12 juin, son premier mariage ») |
 
@@ -58,7 +70,7 @@ Tout est une **[Proposition]** de Claude, à valider.
 | Id | Information | Chemins |
 |---|---|---|
 | `master_died_without_bullet` | Il est mort sans balle | 1. Voir l'effondrement de 0h03 · 2. Le docteur, s'il est resté : « Aucune blessure » |
-| `poison_digitalis` | Il a été empoisonné à la digitaline | 1. Le docteur à 0h03, s'il est resté · 2. Le flacon vide de la chambre noire · 3. Conversation docteur-banquier de 11h00 (« trop de digitaline et le cœur s'arrête ») et les symptômes vus à 0h03 |
+| `poison_digitalis` | Il a été empoisonné à la digitaline | Recoupement de trois indices parmi : `digitalis_danger` (le docteur) · `digitalis_flask` (le flacon vide de la chambre noire) · `ring_needle` · `master_died_without_bullet` |
 | `ring_needle` | La chevalière cache une aiguille qui pique à 23h40 | 1. Le croquis de la chambre noire · 2. L'annotation de la notice technique · 3. Examiner la main du maître après 0h03 (une piqûre au doigt de la bague) · 4. Entendre « cette bague me pique » à 23h40, puis l'examiner · 5. Examiner la chevalière déverrouillée |
 | `ring_from_photographer` | C'est le détective qui a remis la chevalière, confiée par le photographe | 1. La première page du carnet · 2. Le maître à 9h10 · 3. Le photographe à 10h45 (boucle 1) |
 | `ring_lock` | La chevalière est verrouillée : l'arracher relance la boucle | 1. Le photographe, à votre rencontre (« N'y touche pas ») · 2. La notice technique · 3. Firmin à 18h05 (indice) et l'expérience : essayer de l'enlever relance la boucle |
@@ -67,12 +79,12 @@ Tout est une **[Proposition]** de Claude, à valider.
 ### Couche 3 : le complot et le traître
 | Id | Information | Chemins |
 |---|---|---|
-| `horlogers_exist` | Les Horlogers existent et frappent cette nuit | 1. Fumoir, 14h00 · 2. Téléphone du député, 15h00 · 3. Le télégramme · 4. Le registre · 5. Bibliothèque, 21h00 · 6. Confession du banquier, 23h00 · 7. Les notes de Simone |
-| `deputy_is_chief` | Le député dirige l'opération | 1. Fumoir, 14h00 · 2. Kiosque, 17h00 · 3. Fumoir, 21h30 · 4. Cour, 21h45 · 5. Régie, 22h00 · 6. Le dossier noir |
+| `horlogers_exist` | Les Horlogers existent et frappent cette nuit | 1. Fumoir, 14h00 · 2. Les caisses de la cave · 3. Le télégramme · 4. Le registre · 5. Bibliothèque, 21h00 · 6. Confession du banquier, 23h00 · 7. Les notes de Simone |
+| `deputy_is_chief` | Le député dirige l'opération | 1. Le télégramme · 2. Confession du banquier, 23h00 · 3. Recoupement de quatre indices parmi : `clock_talk`, `agreed_text`, `deputy_promises`, `phone_cut`, `backup_disc`, `heir_reads_signal` |
 | `arms_in_cellar` | La cave est pleine d'armes et d'explosifs | 1. Ouvrir les caisses de la cave · 2. Bibliothèque, 21h00 · 3. Le télégramme (« livraison ») et Bastide (« les caisses de Monsieur, arrivées jeudi ») |
 | `signal_phrase` | La phrase-signal, et qu'elle déclenche le coup d'État | Le texte : 1. Julien à 14h00 · 2. Julien devant son miroir à 18h30 · 3. Le texte du toast. Le sens : 1. Le dossier noir · 2. Confession du banquier · 3. Régie, 22h00 · 4. Le maître, s'il te fait confiance |
-| `heir_reads_signal` | Julien lira le texte si son père tombe | 1. Terrasse, 17h30 · 2. Fumoir, 21h30 · 3. Serre, 15h30 (indice) |
-| `backup_disc` | Un disque de secours diffusera le signal si le maître dévie | 1. Régie, 22h00 · 2. Jeannot qui bavarde (14h–17h) · 3. La mallette de Marcel · 4. Le maître, s'il te fait confiance (« Le disque du printemps ? Je le croyais détruit ! ») |
+| `heir_reads_signal` | Julien lira le texte si son père tombe | 1. Terrasse, 17h30 · 2. Fumoir, 21h30 · 3. Julien lui-même (indice : la serre, `master_warns_son`) |
+| `backup_disc` | Un disque de secours diffusera le signal si le maître dévie | 1. Régie, 22h00 · 2. L'entendre à la radio à 0h02 (indices : la mallette de Marcel, ou Jeannot qui bavarde, `backup_disc_case`) · 4. Le maître, s'il te fait confiance (« Le disque du printemps ? Je le croyais détruit ! ») |
 | `regie_empty_window` | La régie est vide de 23h15 à 23h30 | 1. Être là à 23h15 · 2. Jeannot (« je mange à 23h15, Marcel fume ») · 3. Voir Marcel fumer dans la cour |
 | `photographer_is_horloger` | Le photographe est un Horloger | 1. Fumoir, 14h10 (« Tout est en place ») · 2. L'épingle en sablier dans sa valise · 3. La ligne « Section Agence – V. L. » du registre · 4. Le voir faire ses rondes avec Morel (quand il se sait découvert) |
 | `photographer_remembers` | Le photographe revit la journée, en secret | Il ne le dit jamais : le détective comprend quand il a repéré **deux** de ses erreurs (`docs/mystere.md` §5.4) : 1. Il finit ta phrase quand tu lui redis une chose `[photographer_slip]` · 2. Au téléphone, il parle de l'Italienne sur la galerie `[photographer_phone_lucia]` · 3. Simone meurt alors que tu ne lui as rien dit dans cette boucle `[photographer_knew_dossier]` · 4. Il brûle des papiers à la cuisine au lieu de prendre ses photos `[photographer_burning]`. Indices en plus, qui ne suffisent pas seuls : il t'attend à la grille ; il veut régler ta montre `[photographer_wants_watch]` |
@@ -81,7 +93,20 @@ Tout est une **[Proposition]** de Claude, à valider.
 | `diplomat_arms` | Le diplomate fournit les armes et a fait tuer Paolo | 1. Le télégramme signé « R. » · 2. Le téléphone de 16h00, traduit · 3. Le registre · 4. Lucia, en confiance |
 | `wife_affair` | Hélène et le député sont amants | 1. Kiosque, 17h00 · 2. Madeleine, la femme de chambre · 3. Simone |
 | `phone_cut` | La ligne vers Paris sera coupée à 23h | 1. Cour, 21h45 · 2. Voir Morel au poteau à 23h · 3. Essayer le téléphone après 23h |
-| `banker_ledger` | Le banquier garde le registre des Horlogers | 1. Fumoir, 14h00 · 2. Le voir le ranger à 14h45 · 3. Son téléphone de 16h30 · 4. Sa confession de 23h00 |
+| `banker_ledger` | Le banquier garde le registre des Horlogers | 1. Fumoir, 14h00 · 2. Le registre, dans sa serviette (indice : son téléphone de 16h30, `banker_delays_audit`) |
+
+### 3 bis. Les rumeurs
+Elles posent une question. Le carnet les montre avec un « ? » tant que la réponse n'est pas connue.
+| Id | Ce qu'on entend | Où | Mène à |
+|---|---|---|---|
+| `master_will_talk` | « Il va tout dire à minuit », « je perdrai tous mes amis » | Hélène · salon, 16h20 · bureau, 11h00 · thé, 17h00 | `master_turned` |
+| `agreed_text` | Le « texte convenu », mot pour mot | Petit-déjeuner · bureau, 11h00 | `signal_phrase`, `deputy_is_chief` |
+| `clock_talk` | « Les horloges seront à l'heure », « les montres qui retardent » | Bureau, 10h · téléphone du député, 15h00 | `horlogers_exist`, `deputy_is_chief` |
+| `banker_delays_audit` | « Retardez le contrôle des comptes » | Téléphone du banquier, 16h30 | `banker_ledger` |
+| `digitalis_danger` | À forte dose, la digitaline arrête le cœur sans trace | Le docteur · conversation de 11h00 | `poison_digitalis` |
+| `digitalis_flask` | Un flacon vide, dans la chambre noire de Victor | Chambre noire | `poison_digitalis` |
+| `deputy_promises` | « Rien ne sera dit. Demain, la France sera à nous » | Kiosque, 17h00 | `deputy_is_chief` |
+| `master_warns_son` | « S'ils te tendent un papier, ne le lis pas » | Serre, 15h30 | `heir_reads_signal` |
 
 ### Pour se déplacer
 | Id | Information | Chemins |

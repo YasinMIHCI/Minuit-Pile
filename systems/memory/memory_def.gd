@@ -6,9 +6,9 @@ extends Resource
 ## Le carnet se remplit tout seul à partir de ces fiches.
 
 enum Category {
-	PERSON,  ## Ce qu'on sait d'une personne (onglet « Personnes »).
-	PLACE_TIME,  ## Ce qui se passe où et quand (onglet « Lieux et heures »).
-	MYSTERY,  ## Une question ouverte (onglet « Mystères »).
+	PERSON,  ## Ce qu'on sait d'une personne.
+	PLACE_TIME,  ## Ce qui se passe où et quand.
+	MYSTERY,  ## Une question ouverte.
 }
 
 ## Identifiant unique, le même que le nom du fichier.

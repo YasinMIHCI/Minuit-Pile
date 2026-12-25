@@ -91,6 +91,8 @@ const REPEATED_OUTDOORS: Array[String] = ["balustrade"]
 
 ## Problèmes trouvés pendant la construction (ouverture hors d'un mur, spot dans une pièce inconnue…).
 var warnings: PackedStringArray = []
+## Le parc, si le plan en demande un (GardenBuilder.root est la scène de ses plantes).
+var garden: GardenBuilder
 
 var _plan: Dictionary = {}
 var _rooms: Array[Dictionary] = []
@@ -132,6 +134,7 @@ func build(plan: Dictionary) -> Node3D:
 		_build_spot(spot)
 	for prop: Dictionary in _list("props"):
 		_build_prop(prop)
+	_build_garden()
 	_build_wall_decor()
 	if _plan.has("facade"):
 		FacadeBuilder.new().build(self, _plan["facade"])
@@ -417,11 +420,15 @@ func _build_ground() -> void:
 			holes.append_array(rects_of(room))
 	for piece: Rect2 in subtract_rects(rect, holes):
 		add_box(_group(""), "Ground", Vector3(piece.get_center().x, top - depth * 0.5, piece.get_center().y), Vector3(piece.size.x, depth, piece.size.y), String(ground.get("mat", "grass")), body)
-	# Les surfaces (gravier, allées…) : juste au-dessus du sol, sans collision.
-	for surface: Dictionary in _list("surfaces"):
-		var area := rect_of(surface)
-		var y := top + 0.01 + float(surface.get("raise", 0.0))
-		add_box(_group(String(surface.get("room", ""))), "Surface", Vector3(area.get_center().x, y, area.get_center().y), Vector3(area.size.x, 0.02, area.size.y), String(surface.get("mat", "gravel")))
+
+
+## Le parc (GardenPlan) : ses bordures et ses troncs entrent dans la collision du dehors ; ses plantes
+## ont leur propre scène, que build_manor.gd enregistre puis pose dans le bâtiment.
+func _build_garden() -> void:
+	if not bool(_plan.get("garden", false)):
+		return
+	garden = GardenBuilder.new()
+	garden.build(self, _plan, _body(""), _sub_group("", "BoxEdges"))
 
 
 ## Un rectangle moins des trous : une liste de rectangles qui ne se chevauchent pas.
@@ -820,6 +827,10 @@ func _lowest_ceiling(run: WallRun) -> float:
 	return result
 
 
+## De combien le bois d'un chambranle dépasse dans l'ouverture (m).
+const FRAME_REVEAL: float = 0.012
+
+
 ## Le chambranle Art déco d'une porte : montants sur des socles, linteau et couronnement à gradins.
 func _dress_door_frame(run: WallRun, hole: Dictionary, thickness: float, room_id: String, frame_material: String) -> void:
 	var a := float(hole["a"])
@@ -828,10 +839,13 @@ func _dress_door_frame(run: WallRun, hole: Dictionary, thickness: float, room_id
 	var y1 := float(hole["y1"])
 	var middle := (a + b) * 0.5
 	var depth := thickness + 0.06
-	for edge: float in [a - 0.05, b + 0.05]:
-		_wall_box(room_id, frame_material, run, edge, (y0 + y1) * 0.5, 0.0, 0.1, y1 - y0, depth)
-		_wall_box(room_id, frame_material, run, edge, y0 + 0.11, 0.0, 0.14, 0.22, depth + 0.03)
-	_wall_box(room_id, frame_material, run, middle, y1 + 0.06, 0.0, b - a + 0.2, 0.12, depth)
+	# Le bois avance de FRAME_REVEAL dans l'ouverture : au ras du mur, le bois et la pierre seraient au
+	# même endroit et clignoteraient l'un dans l'autre (de grands triangles sombres).
+	for side: float in [-1.0, 1.0]:
+		var edge := (a if side < 0.0 else b) + side * (0.1 - FRAME_REVEAL) * 0.5
+		_wall_box(room_id, frame_material, run, edge, (y0 + y1) * 0.5, 0.0, 0.1 + FRAME_REVEAL, y1 - y0, depth)
+		_wall_box(room_id, frame_material, run, edge, y0 + 0.11, 0.0, 0.14 + FRAME_REVEAL, 0.22, depth + 0.03)
+	_wall_box(room_id, frame_material, run, middle, y1 + (0.12 - FRAME_REVEAL) * 0.5, 0.0, b - a + 0.2, 0.12 + FRAME_REVEAL, depth)
 	# Le couronnement, s'il y a la place sous le plafond.
 	if y1 + 0.28 < _lowest_ceiling(run):
 		_wall_box(room_id, frame_material, run, middle, y1 + 0.145, 0.0, b - a + 0.34, 0.05, depth + 0.04)
@@ -1413,6 +1427,9 @@ func _build_prop(data: Dictionary) -> void:
 	node.position = Vector3(position.x, y, position.y)
 	node.rotation_degrees.y = yaw
 	parent.add_child(node)
+	var openings := node.get_node_or_null(NodePath(OpeningProps.NODE_NAME))
+	if openings != null:
+		openings.set(&"flag_prefix", "open.%s.%s" % [room_id, node.name])
 
 
 func _build_lights() -> void:

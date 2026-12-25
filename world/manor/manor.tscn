@@ -73,6 +73,7 @@
 [ext_resource type="Resource" path="res://data/events/manor/deputy_banker_smoking_room.tres" id="44_l04jh"]
 [ext_resource type="Resource" path="res://data/events/manor/poison_collapse.tres" id="44_r"]
 [ext_resource type="Resource" path="res://data/events/manor/photographer_all_set.tres" id="45_5yttl"]
+[ext_resource type="Resource" path="res://data/events/manor/photographer_writes_list.tres" id="45_846km"]
 [ext_resource type="Resource" path="res://data/events/manor/telegram_arrives.tres" id="46_cghbb"]
 [ext_resource type="Resource" path="res://data/events/manor/day_end.tres" id="46_r"]
 [ext_resource type="Resource" path="res://data/events/manor/telegram_delivered.tres" id="47_df8b0"]
@@ -208,7 +209,7 @@ script = ExtResource("200_daylight")
 [node name="Ambience" type="Node" parent="." unique_id=186074719]
 script = ExtResource("201_ambience")
 
-[node name="WorldLife" type="Node3D" parent="."]
+[node name="WorldLife" type="Node3D" parent="." unique_id=215512503]
 script = ExtResource("202_life")
 
 [node name="Building" parent="." unique_id=817143779 instance=ExtResource("2_r")]
@@ -219,102 +220,102 @@ script = ExtResource("4_r")
 
 [node name="Characters" type="Node3D" parent="." unique_id=2144480253]
 
-[node name="Master" parent="Characters" unique_id=302448318 instance=ExtResource("7_r")]
+[node name="Master" parent="Characters" unique_id=1384695608 instance=ExtResource("7_r")]
 character = ExtResource("19_r")
 
-[node name="Wife" parent="Characters" unique_id=2067092584 instance=ExtResource("7_r")]
+[node name="Wife" parent="Characters" unique_id=635013632 instance=ExtResource("7_r")]
 character = ExtResource("7_4o3ul")
 
-[node name="Heir" parent="Characters" unique_id=29316075 instance=ExtResource("7_r")]
+[node name="Heir" parent="Characters" unique_id=515085872 instance=ExtResource("7_r")]
 character = ExtResource("8_p56k2")
 
-[node name="Butler" parent="Characters" unique_id=1355701674 instance=ExtResource("7_r")]
+[node name="Butler" parent="Characters" unique_id=389117544 instance=ExtResource("7_r")]
 character = ExtResource("22_r")
 
-[node name="Valet" parent="Characters" unique_id=1632486928 instance=ExtResource("7_r")]
+[node name="Valet" parent="Characters" unique_id=1429484690 instance=ExtResource("7_r")]
 character = ExtResource("10_v1ugd")
 
-[node name="Deputy" parent="Characters" unique_id=1311575657 instance=ExtResource("7_r")]
+[node name="Deputy" parent="Characters" unique_id=347856007 instance=ExtResource("7_r")]
 character = ExtResource("11_8dewv")
 
-[node name="Banker" parent="Characters" unique_id=108349645 instance=ExtResource("7_r")]
+[node name="Banker" parent="Characters" unique_id=2036537083 instance=ExtResource("7_r")]
 character = ExtResource("12_846km")
 
-[node name="Diplomat" parent="Characters" unique_id=1935993872 instance=ExtResource("7_r")]
+[node name="Diplomat" parent="Characters" unique_id=751678606 instance=ExtResource("7_r")]
 character = ExtResource("13_i3qmk")
 
-[node name="Journalist" parent="Characters" unique_id=1550120573 instance=ExtResource("7_r")]
+[node name="Journalist" parent="Characters" unique_id=1504944928 instance=ExtResource("7_r")]
 character = ExtResource("23_r")
 
-[node name="Doctor" parent="Characters" unique_id=680669133 instance=ExtResource("7_r")]
+[node name="Doctor" parent="Characters" unique_id=1658559936 instance=ExtResource("7_r")]
 character = ExtResource("15_4xfv5")
 
-[node name="GuestMarquise" parent="Characters" unique_id=733992934 instance=ExtResource("7_r")]
+[node name="GuestMarquise" parent="Characters" unique_id=1330884982 instance=ExtResource("7_r")]
 character = ExtResource("26_r")
 
-[node name="GuestGeneral" parent="Characters" unique_id=526506213 instance=ExtResource("7_r")]
+[node name="GuestGeneral" parent="Characters" unique_id=1757145291 instance=ExtResource("7_r")]
 character = ExtResource("27_r")
 
-[node name="GuestAviator" parent="Characters" unique_id=1788011996 instance=ExtResource("7_r")]
+[node name="GuestAviator" parent="Characters" unique_id=1383979854 instance=ExtResource("7_r")]
 character = ExtResource("18_1uhv5")
 
-[node name="GuestNotary" parent="Characters" unique_id=1264038262 instance=ExtResource("7_r")]
+[node name="GuestNotary" parent="Characters" unique_id=1150930120 instance=ExtResource("7_r")]
 character = ExtResource("19_xu66w")
 
-[node name="Photographer" parent="Characters" unique_id=652447877 instance=ExtResource("7_r")]
+[node name="Photographer" parent="Characters" unique_id=1729094261 instance=ExtResource("7_r")]
 character = ExtResource("20_r")
 
-[node name="Technician" parent="Characters" unique_id=1408945298 instance=ExtResource("7_r")]
+[node name="Technician" parent="Characters" unique_id=1748375108 instance=ExtResource("7_r")]
 character = ExtResource("24_r")
 
-[node name="Technician2" parent="Characters" unique_id=685184855 instance=ExtResource("7_r")]
+[node name="Technician2" parent="Characters" unique_id=1826802667 instance=ExtResource("7_r")]
 character = ExtResource("22_cpf2c")
 
-[node name="Chauffeur" parent="Characters" unique_id=1663989889 instance=ExtResource("7_r")]
+[node name="Chauffeur" parent="Characters" unique_id=1041234491 instance=ExtResource("7_r")]
 character = ExtResource("23_e4666")
 
-[node name="Cook" parent="Characters" unique_id=343214850 instance=ExtResource("7_r")]
+[node name="Cook" parent="Characters" unique_id=499395140 instance=ExtResource("7_r")]
 character = ExtResource("24_rvrpr")
 
-[node name="KitchenMaid" parent="Characters" unique_id=114314147 instance=ExtResource("7_r")]
+[node name="KitchenMaid" parent="Characters" unique_id=1617626312 instance=ExtResource("7_r")]
 character = ExtResource("25_ttabh")
 
-[node name="MaidGuests" parent="Characters" unique_id=667456062 instance=ExtResource("7_r")]
+[node name="MaidGuests" parent="Characters" unique_id=1639848053 instance=ExtResource("7_r")]
 character = ExtResource("26_8sknm")
 
-[node name="MaidFamily" parent="Characters" unique_id=771327159 instance=ExtResource("7_r")]
+[node name="MaidFamily" parent="Characters" unique_id=981908767 instance=ExtResource("7_r")]
 character = ExtResource("27_hc3rg")
 
-[node name="Footman1" parent="Characters" unique_id=507566475 instance=ExtResource("7_r")]
+[node name="Footman1" parent="Characters" unique_id=1941791830 instance=ExtResource("7_r")]
 character = ExtResource("28_rtdm4")
 
-[node name="Footman2" parent="Characters" unique_id=1553309937 instance=ExtResource("7_r")]
+[node name="Footman2" parent="Characters" unique_id=1698845917 instance=ExtResource("7_r")]
 character = ExtResource("29_ponw3")
 
-[node name="Gardener" parent="Characters" unique_id=350358963 instance=ExtResource("7_r")]
+[node name="Gardener" parent="Characters" unique_id=460475768 instance=ExtResource("7_r")]
 character = ExtResource("30_15dpt")
 
-[node name="Singer" parent="Characters" unique_id=1611854066 instance=ExtResource("7_r")]
+[node name="Singer" parent="Characters" unique_id=1759512008 instance=ExtResource("7_r")]
 character = ExtResource("21_r")
 
-[node name="Saxophonist" parent="Characters" unique_id=1783426698 instance=ExtResource("7_r")]
+[node name="Saxophonist" parent="Characters" unique_id=372137271 instance=ExtResource("7_r")]
 character = ExtResource("25_r")
 
-[node name="Pianist" parent="Characters" unique_id=1295962914 instance=ExtResource("7_r")]
+[node name="Pianist" parent="Characters" unique_id=636285094 instance=ExtResource("7_r")]
 character = ExtResource("33_p6yp4")
 
-[node name="Bandleader" parent="Characters" unique_id=672421106 instance=ExtResource("7_r")]
+[node name="Bandleader" parent="Characters" unique_id=1619371389 instance=ExtResource("7_r")]
 character = ExtResource("34_iadmx")
 
-[node name="Bassist" parent="Characters" unique_id=262425254 instance=ExtResource("7_r")]
+[node name="Bassist" parent="Characters" unique_id=1268658965 instance=ExtResource("7_r")]
 character = ExtResource("35_lqo4r")
 
-[node name="Drummer" parent="Characters" unique_id=217376157 instance=ExtResource("7_r")]
+[node name="Drummer" parent="Characters" unique_id=832441253 instance=ExtResource("7_r")]
 character = ExtResource("36_01s8e")
 
 [node name="EventDirector" type="Node" parent="." unique_id=2128820620]
 script = ExtResource("8_r")
-events = Array[ExtResource("9_r")]([ExtResource("39_h7epc"), ExtResource("40_dtfm5"), ExtResource("41_krnjy"), ExtResource("42_6mhtj"), ExtResource("43_0wwva"), ExtResource("44_l04jh"), ExtResource("45_5yttl"), ExtResource("46_cghbb"), ExtResource("47_df8b0"), ExtResource("48_k7bb2"), ExtResource("49_j2etn"), ExtResource("50_8w5bw"), ExtResource("51_fov6p"), ExtResource("52_s04p3"), ExtResource("53_7sn73"), ExtResource("54_u0nyu"), ExtResource("55_ovhb6"), ExtResource("56_j70uk"), ExtResource("57_oltfq"), ExtResource("58_qx6w0"), ExtResource("59_cwxkd"), ExtResource("60_rs5ev"), ExtResource("61_1hky5"), ExtResource("62_yfmq3"), ExtResource("28_r"), ExtResource("64_q88tj"), ExtResource("29_r"), ExtResource("30_r"), ExtResource("58_r"), ExtResource("59_r"), ExtResource("69_qpw8g"), ExtResource("31_r"), ExtResource("32_r"), ExtResource("72_er3ro"), ExtResource("73_rgit8"), ExtResource("74_by2vo"), ExtResource("33_r"), ExtResource("76_r512q"), ExtResource("34_r"), ExtResource("78_sdsnu"), ExtResource("79_o7ta1"), ExtResource("80_cgt7m"), ExtResource("35_r"), ExtResource("82_pmvti"), ExtResource("36_r"), ExtResource("84_33d1r"), ExtResource("37_r"), ExtResource("38_r"), ExtResource("39_r"), ExtResource("88_32itv"), ExtResource("40_r"), ExtResource("90_tuevc"), ExtResource("91_pp4wh"), ExtResource("92_j4e3j"), ExtResource("41_r"), ExtResource("94_nrqv2"), ExtResource("95_7poi4"), ExtResource("42_r"), ExtResource("43_r"), ExtResource("98_3djoi"), ExtResource("44_r"), ExtResource("100_h2p3i"), ExtResource("101_wxfqo"), ExtResource("102_ik3vq"), ExtResource("103_ug2ib"), ExtResource("104_limci"), ExtResource("46_r")])
+events = Array[ExtResource("9_r")]([ExtResource("39_h7epc"), ExtResource("40_dtfm5"), ExtResource("41_krnjy"), ExtResource("45_846km"), ExtResource("42_6mhtj"), ExtResource("43_0wwva"), ExtResource("44_l04jh"), ExtResource("45_5yttl"), ExtResource("46_cghbb"), ExtResource("47_df8b0"), ExtResource("48_k7bb2"), ExtResource("49_j2etn"), ExtResource("50_8w5bw"), ExtResource("51_fov6p"), ExtResource("52_s04p3"), ExtResource("53_7sn73"), ExtResource("54_u0nyu"), ExtResource("55_ovhb6"), ExtResource("56_j70uk"), ExtResource("57_oltfq"), ExtResource("58_qx6w0"), ExtResource("59_cwxkd"), ExtResource("60_rs5ev"), ExtResource("61_1hky5"), ExtResource("62_yfmq3"), ExtResource("28_r"), ExtResource("64_q88tj"), ExtResource("29_r"), ExtResource("30_r"), ExtResource("58_r"), ExtResource("59_r"), ExtResource("69_qpw8g"), ExtResource("31_r"), ExtResource("32_r"), ExtResource("72_er3ro"), ExtResource("73_rgit8"), ExtResource("74_by2vo"), ExtResource("33_r"), ExtResource("76_r512q"), ExtResource("34_r"), ExtResource("78_sdsnu"), ExtResource("79_o7ta1"), ExtResource("80_cgt7m"), ExtResource("35_r"), ExtResource("82_pmvti"), ExtResource("36_r"), ExtResource("84_33d1r"), ExtResource("37_r"), ExtResource("38_r"), ExtResource("39_r"), ExtResource("88_32itv"), ExtResource("40_r"), ExtResource("90_tuevc"), ExtResource("91_pp4wh"), ExtResource("92_j4e3j"), ExtResource("41_r"), ExtResource("94_nrqv2"), ExtResource("95_7poi4"), ExtResource("42_r"), ExtResource("43_r"), ExtResource("98_3djoi"), ExtResource("44_r"), ExtResource("100_h2p3i"), ExtResource("101_wxfqo"), ExtResource("102_ik3vq"), ExtResource("103_ug2ib"), ExtResource("104_limci"), ExtResource("46_r")])
 
 [node name="ConversationDirector" type="Node" parent="." unique_id=191143020]
 script = ExtResource("10_r")
@@ -377,7 +378,7 @@ max_delay_minutes = 6
 
 [node name="VictorRemembers" type="Node" parent="Story" unique_id=937138336]
 script = ExtResource("61_r")
-clue_memories = Array[StringName]([&"photographer_slip", &"photographer_phone_lucia", &"photographer_knew_dossier", &"photographer_burning"])
+clue_memories = Array[StringName]([&"photographer_slip", &"photographer_phone_lucia", &"photographer_knew_dossier", &"photographer_burning", &"photographer_list"])
 memory_id = &"photographer_remembers"
 mystery_memory_id = &"mystery_victor_knows"
 
@@ -386,9 +387,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 41.5)
 
 [node name="PauseMenu" parent="." unique_id=32531029 instance=ExtResource("6_r")]
 
-[node name="PlanStory" type="Node" parent="." unique_id=1635986896]
+[node name="PlanStory" type="Node" parent="." unique_id=171868658]
 
-[node name="VictorForce" type="Node" parent="PlanStory" unique_id=1651830904]
+[node name="VictorForce" type="Node" parent="PlanStory" unique_id=51430709]
 script = ExtResource("16_r")
 character_id = &"photographer"
 cue = "force"
@@ -399,10 +400,28 @@ required_flags = Array[StringName]([&"photographer.knows_accusation"])
 forbidden_flags = Array[StringName]([&"pact_accepted"])
 done_flag = &"photographer.force_tried"
 
-[node name="ShieldTheMaster" type="Node" parent="PlanStory" unique_id=1435668443]
+[node name="ShieldTheMaster" type="Node" parent="PlanStory" unique_id=1309246525]
 script = ExtResource("152_skijg")
 spot_id = &"salle_de_bal.pied_estrade_2"
 radius = 2.5
 from_minute = 898
 to_minute = 900
 flag = &"detective_shields_master"
+
+[node name="DeduceMasterTurned" type="Node" parent="PlanStory" unique_id=253753005]
+script = ExtResource("61_r")
+clue_memories = Array[StringName]([&"master_will_talk", &"master_mic_test", &"horlogers_exist"])
+min_clues = 3
+memory_id = &"master_turned"
+
+[node name="DeduceDeputyIsChief" type="Node" parent="PlanStory" unique_id=1322636619]
+script = ExtResource("61_r")
+clue_memories = Array[StringName]([&"clock_talk", &"agreed_text", &"deputy_promises", &"phone_cut", &"backup_disc", &"heir_reads_signal"])
+min_clues = 4
+memory_id = &"deputy_is_chief"
+
+[node name="DeducePoison" type="Node" parent="PlanStory" unique_id=1085433585]
+script = ExtResource("61_r")
+clue_memories = Array[StringName]([&"digitalis_danger", &"digitalis_flask", &"ring_needle", &"master_died_without_bullet"])
+min_clues = 3
+memory_id = &"poison_digitalis"

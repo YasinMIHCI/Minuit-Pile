@@ -204,6 +204,10 @@ photographer: Une aiguille ? Tu me l'as déjà dit, Lacombe. [ID:VICTOR_SLIP_NEE
 photographer: … Ah non ? Alors c'est que j'y pense trop. Cette bague a été contrôlée au laboratoire, je te dis. N'y touche pas. [ID:VICTOR_SLIP_NEEDLE_02]
 => menu
 
+~ topic_digitalis_flask
+photographer: Tu es entré dans la chambre noire ? … De la digitaline, oui. Je m'en sers pour mes bains de développement. [ID:VICTOR_TOPIC_FLASK]
+=> menu
+
 ~ topic_poison_digitalis
 photographer: De la digitaline ? Pour mes bains de développement. Rien de plus. [ID:VICTOR_TOPIC_DIGITALIS]
 => menu

@@ -20,6 +20,11 @@ const NPC_SCENE: String = "res://npc/npc.tscn"
 const MODEL_PATH: String = "res://assets/models/characters/%s/%s.glb"
 const APPROACH_SCRIPT: String = "res://systems/story/approach_talk.gd"
 const PRESENCE_SCRIPT: String = "res://systems/story/player_presence.gd"
+const DEDUCTION_SCRIPT: String = "res://systems/memory/deduction.gd"
+const END_LOOP_SCRIPT: String = "res://systems/events/end_loop_effect.gd"
+const ENDING_SCRIPT: String = "res://systems/events/ending_effect.gd"
+const DAY_END_SCRIPT: String = "res://systems/events/day_end_effect.gd"
+const LOOP_SCRIPT: String = "res://autoload/loop.gd"
 ## Le nœud du manoir où l'outil range les nœuds d'histoire du plan (refait à chaque fois).
 const STORY_NODES_PARENT: String = "PlanStory"
 
@@ -159,22 +164,24 @@ func _make_effect(event_id: String, row: Array) -> EventEffect:
 			effect.value = String(row[0]) == "flag"
 			return effect
 		"end":
-			var effect := EndLoopEffect.new()
-			var reason: Variant = LoopManager.EndReason.get(String(row[1]).to_upper())
+			# Lus pendant l'exécution : ces scripts parlent aux singletons, que l'outil n'a pas au démarrage.
+			var effect := (load(END_LOOP_SCRIPT) as GDScript).new() as EventEffect
+			var reasons: Dictionary = (load(LOOP_SCRIPT) as GDScript).get_script_constant_map()["EndReason"]
+			var reason: Variant = reasons.get(String(row[1]).to_upper())
 			if reason == null:
 				_errors.append("%s : raison de fin inconnue %s" % [event_id, row[1]])
 				return null
-			effect.reason = int(reason)
-			effect.delay_seconds = float(row[2]) if row.size() > 2 else 0.0
+			effect.set(&"reason", int(reason))
+			effect.set(&"delay_seconds", float(row[2]) if row.size() > 2 else 0.0)
 			return effect
 		"ending":
-			var effect := EndingEffect.new()
-			effect.ending_id = StringName(String(row[1]))
-			effect.delay_seconds = float(row[2]) if row.size() > 2 else 0.0
+			var effect := (load(ENDING_SCRIPT) as GDScript).new() as EventEffect
+			effect.set(&"ending_id", StringName(String(row[1])))
+			effect.set(&"delay_seconds", float(row[2]) if row.size() > 2 else 0.0)
 			return effect
 		"day_end":
-			var effect := DayEndEffect.new()
-			effect.delay_seconds = float(row[1]) if row.size() > 1 else 0.0
+			var effect := (load(DAY_END_SCRIPT) as GDScript).new() as EventEffect
+			effect.set(&"delay_seconds", float(row[1]) if row.size() > 1 else 0.0)
 			return effect
 	_errors.append("%s : effet inconnu %s" % [event_id, row])
 	return null
@@ -297,6 +304,13 @@ func _update_story_nodes(manor: Node) -> void:
 				node.set(&"from_minute", int(data.get("from", 0)))
 				node.set(&"to_minute", int(data.get("to", 915)))
 				node.set(&"flag", StringName(String(data["flag"])))
+			"deduction":
+				node = Node.new()
+				node.set_script(load(DEDUCTION_SCRIPT))
+				node.set(&"clue_memories", _names(data["clues"] as Array))
+				node.set(&"min_clues", int(data.get("min", 2)))
+				node.set(&"memory_id", StringName(String(data["memory"])))
+				node.set(&"mystery_memory_id", StringName(String(data.get("mystery", ""))))
 			_:
 				_errors.append("nœud d'histoire inconnu : %s" % data)
 				continue

@@ -138,6 +138,17 @@ Les meubles, luminaires, voitures et objets-indices du manoir sont fabriqués pa
 
 ---
 
+### Les plantes du parc (étape 8.7 quater)
+`python tools/garden/make_plants.py [noms]` écrit les 17 plantes de `assets/models/garden/` (sans Blender : le
+script fabrique directement le `.glb`). Les couleurs sont dans les sommets ; la transparence de la couleur dit
+de combien la plante plie au vent, et `UV.x` si sa couleur suit la teinte donnée par le parc. Ensuite :
+relancer l'import, puis `tools/manor/build_manor.gd`.
+
+### Un meuble qui s'ouvre (étape 8.7 quater)
+Le modèle reste d'un seul bloc. On décrit ses tiroirs et ses portes dans `world/props/furniture_parts.gd`
+(la façade de chaque partie, en mètres) ; à l'import, une version démontée est ajoutée à côté, cachée.
+Après un changement : réimporter le modèle, puis relancer `tools/manor/build_manor.gd`.
+
 ## 6. Les personnages
 Depuis l'étape 7.11, les personnages du manoir sont fabriqués par `tools/blender/make_characters.py` (corps, coiffures et animations de Quaternius, CC0, rangés dans `sources/models/quaternius/`) : un modèle par personnage dans `assets/models/characters/<id>/`, tous sur le même squelette, et une bibliothèque d'animations partagée (`assets/models/characters/shared/character_animations.glb`). `--only master,wife` refait seulement ces personnages, `--preview <dossier>` enregistre des images de face et de profil. Ce qui suit décrit l'ancienne méthode, toujours valable pour un modèle téléchargé à part.
 

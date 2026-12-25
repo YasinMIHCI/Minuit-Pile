@@ -87,11 +87,15 @@ static func step_set(floor_material: String) -> StringName:
 
 ## Joue un bruitage à un endroit du monde (une porte, un verre). Rend le lecteur (ou null).
 static func play_at(context: Node, set_name: StringName, position: Vector3, volume_db: float = 0.0) -> AudioStreamPlayer3D:
-	var stream := pick(set_name)
+	return play_stream_at(context, pick(set_name), "Sfx_%s" % set_name, position, volume_db)
+
+
+## Pareil, pour un son qui n'est pas dans les jeux enregistrés (ceux de SfxSynth).
+static func play_stream_at(context: Node, stream: AudioStream, player_name: String, position: Vector3, volume_db: float = 0.0) -> AudioStreamPlayer3D:
 	if stream == null or context == null or not context.is_inside_tree():
 		return null
 	var player := AudioStreamPlayer3D.new()
-	player.name = "Sfx_%s" % set_name
+	player.name = player_name
 	player.stream = stream
 	player.bus = AudioBuses.EFFECTS
 	player.volume_db = volume_db

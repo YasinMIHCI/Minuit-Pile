@@ -306,3 +306,18 @@ Rien ici ne touche à l'histoire : pas de drapeau, pas de souvenir, rien à reme
 - **Le décor vit** : `LivingEffect` (posé par `BlockProps._add_life` : feu, bougies, vapeur, papillons de nuit, fontaine) et `WorldLife` (nœud du manoir : poussière dedans, feuilles mortes dehors). Ses lumières sont dans le groupe `living_lights`, que `DayLight` laisse tranquille. Ce script ne doit nommer aucun singleton : l'outil qui fabrique le manoir tourne sans eux.
 - **Regard** : `HeadLook` (sous le squelette) tourne la tête d'un personnage proche vers la caméra. Purement visuel, ce qu'il a vraiment vu (`Witnesses`) ne change pas.
 - Les sons calculés sont dans `SfxSynth` ; `SfxSynth.warm_up()` et `Sfx.warm_up()` les préparent au lancement, pour ne jamais arrêter l'image en pleine partie.
+
+### 14.13 Les meubles qui s'ouvrent (étape 8.7 quater)
+- **Découpe** : `FurnitureParts` décrit les tiroirs et les portes de chaque modèle. À l'import, un nœud `Split` caché reçoit le corps percé et chaque partie avec son dedans. Meuble fermé : le modèle entier est dessiné (un seul maillage). À la première ouverture, on passe au modèle démonté.
+- **En jeu** : `OpenableFurniture` (posé par `OpeningProps`) ouvre et ferme ; chaque partie a un `Openable` qu'on vise. L'état est dans les drapeaux du monde : tout se referme à 9h.
+- **Contenu** : dans `ManorPlan`, `"finds": [find("Drawer1", "Nom", "letter", "CLE", ["souvenir"])]`. Les textes sont `STORY_<CLE>_TITLE` et `STORY_<CLE>_TEXT`. Une trouvaille ne peut pas être visée tant que sa partie est fermée. Les tiroirs sans trouvaille ont un remplissage (`FurnitureFiller`).
+- Lire une trouvaille sous les yeux de quelqu'un grille la couverture, sauf si la trouvaille est `"public": true`.
+- Console : `use <pièce>/<meuble><partie>`, par exemple `use office/DresserDrawer3`.
+
+### 14.14 Le parc et le ciel (étape 8.7 quater)
+- **Tracé** : `GardenPlan` (`world/manor/garden_plan.gd`) : allées, massifs, arbres, vigne vierge, objets. `ManorPlan.floor_at` s'en sert pour le bruit des pas.
+- **Fabrication** : `GardenBuilder` (lancé par `build_manor.gd`) écrit `world/manor/ground_mask.res` (l'image du sol : gravier, terre, feuilles mortes, taches de la pelouse) et `garden.scn` (les places des plantes). Le hasard part toujours de la même graine : le parc est toujours le même.
+- **Un seul sol** : allées et massifs sont peints par `shaders/ground.gdshader`, rien n'est posé dessus (deux sols superposés scintillent en OpenGL).
+- **Plantes** : `GardenPlants`, un `MultiMesh` par espèce et par coin du parc. `GraphicsQuality` règle leur nombre (`plants`) et leur portée (`plant_range`) ; les arbres restent toujours. En OpenGL, chaque plante reçoit aussi une couleur blanche, sinon Godot lit la teinte au mauvais endroit.
+- **Ciel** : `SkyDome` (créé par `DayLight`) : nuages en aplats, collines boisées, étoiles la nuit.
+- Un outil lancé avec `-s` (fabrication du manoir ou de l'histoire) ne doit jamais nommer un script qui parle aux singletons du jeu : il le charge pendant l'exécution avec `load()`.

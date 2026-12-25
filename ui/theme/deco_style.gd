@@ -44,6 +44,7 @@ static var _body_italic_font: Font
 static var _body_bold_font: Font
 static var _title_font: Font
 static var _display_font: Font
+static var _card_font: Font
 static var _hand_font: Font
 static var _theme: Theme
 
@@ -83,6 +84,13 @@ static func title_font() -> Font:
 	return _title_font
 
 
+## Police des fiches du carnet : la même que les titres, plus serrée et plus grasse.
+static func card_font() -> Font:
+	if _card_font == null:
+		_card_font = _font_from(TITLE_FONT_FILE, TITLE_FONTS, false, 700)
+	return _card_font
+
+
 ## Police d'affiche Art déco, pour les grands titres.
 static func display_font() -> Font:
 	if _display_font == null:
@@ -112,6 +120,7 @@ static func reset() -> void:
 	_body_bold_font = null
 	_title_font = null
 	_display_font = null
+	_card_font = null
 	_hand_font = null
 	_theme = null
 

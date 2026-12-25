@@ -64,7 +64,8 @@ func test_every_key_used_in_the_project_exists() -> void:
 		var text := FileAccess.get_file_as_string(path)
 		for found: RegExMatch in regex.search_all(text):
 			var key := found.get_string(1)
-			if not _rows.has(key):
+			# Les trouvailles du manoir sont citées en abrégé : « PHONE_LOG » pour STORY_PHONE_LOG_TITLE.
+			if not _rows.has(key) and not (_rows.has("STORY_%s_TITLE" % key) and _rows.has("STORY_%s_TEXT" % key)):
 				missing.append("%s (%s)" % [key, path])
 	assert_eq(missing, PackedStringArray(), "clés absentes de ui.csv")
 

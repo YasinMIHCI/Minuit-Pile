@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_axdhu"]
+
+[resource]
+script = ExtResource("1_axdhu")
+memory_id = &"master_will_talk"
+title_key = "MEM_MASTER_WILL_TALK_TITLE"
+text_key = "MEM_MASTER_WILL_TALK_TEXT"
+category = 2
+characters = Array[StringName]([&"master", &"wife", &"butler"])

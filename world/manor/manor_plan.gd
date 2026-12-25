@@ -33,10 +33,11 @@ const CELLAR_HEIGHT: float = 2.4
 
 static func get_plan() -> Dictionary:
 	return {
-		"ground": {"rect": [-48, -78, 48, 134], "top": GROUND, "mat": "grass"},
+		"ground": {"rect": [-48, -78, 48, 134], "top": GROUND, "mat": "ground"},
 		"upper_floor": UPPER_FLOOR,
 		"levels": _levels(),
-		"surfaces": _surfaces(),
+		"surfaces": GardenPlan.surfaces(),
+		"garden": true,
 		"rooms": _rooms(),
 		"zones": _zones(),
 		"openings": _openings(),
@@ -107,8 +108,8 @@ static func floor_at(point: Vector3) -> String:
 	for zone: Dictionary in _zones():
 		if zone.has("floor_mat") and _rect2(zone["rect"] as Array).has_point(flat) and point.y > float(zone["floor"]) - 0.3:
 			return String(zone["floor_mat"])
-	for surface: Dictionary in _surfaces():
-		if _rect2(surface["rect"] as Array).has_point(flat):
+	for surface: Dictionary in GardenPlan.surfaces():
+		if GardenPlan.inside(surface, flat) > 0.0:
 			return String(surface["mat"])
 	return "grass"
 
@@ -194,20 +195,6 @@ static func _zones() -> Array[Dictionary]:
 		{"id": "jardin", "rect": [-46, -76, 46, -27.2], "floor": GROUND},
 		{"id": "terrasse", "rect": [-26, -26, 14, -20], "floor": 0.0, "slab_bottom": GROUND, "floor_mat": "stone"},
 		{"id": "avenue", "rect": [-6, 44, 6, 132], "floor": GROUND},
-	]
-
-
-static func _surfaces() -> Array[Dictionary]:
-	return [
-		# Jamais deux surfaces l'une sur l'autre : en OpenGL, la lune éclairerait deux fois le même sol
-		# (des rayures claires qui scintillent).
-		{"room": "cour", "rect": [-3, 6, 3, 6.4], "mat": "gravel"},
-		{"room": "cour", "rect": [-3, 16, 3, 44], "mat": "gravel"},
-		{"room": "cour", "rect": [-16, 6.4, 16, 16], "mat": "gravel"},
-		{"room": "cour", "rect": [16, 4, 38, 9], "mat": "gravel"},
-		{"room": "avenue", "rect": [-3.5, 44, 3.5, 132], "mat": "road"},
-		{"room": "jardin", "rect": [-2, -60, 2, -27.2], "mat": "gravel"},
-		{"room": "jardin", "rect": [2, -51.5, 19, -48.5], "mat": "gravel"},
 	]
 
 
@@ -709,6 +696,18 @@ static func story(room_id: String, type: String, x: float, z: float, face: Varia
 	return data
 
 
+## Une trouvaille dans un tiroir ou un placard : l'objet name, d'allure kind (OpeningProps._look), dans
+## la partie part du meuble. text : le début des clés STORY_<text>_TITLE et STORY_<text>_TEXT.
+## Lire les papiers de quelqu'un sous ses yeux est suspect (options "public" : true si ça ne l'est pas).
+static func find(part: String, name: String, kind: String, text: String, memories: Array = [], options: Dictionary = {}) -> Dictionary:
+	var data := {"part": part, "name": name, "kind": kind}
+	if not text.is_empty():
+		data["read"] = {"title": "STORY_%s_TITLE" % text, "text": "STORY_%s_TEXT" % text, "memories": memories,
+			"hand": bool(options.get("hand", true)), "suspicious": not bool(options.get("public", false))}
+	data.merge(options, true)
+	return data
+
+
 static func scene(room_id: String, path: String, x: float, z: float, face: Variant = 0.0, settings: Dictionary = {}, y: Variant = null) -> Dictionary:
 	var data := {"room": room_id, "scene": path, "at": [x, z], "face": face, "set": settings}
 	if y != null:
@@ -732,7 +731,7 @@ static func _props() -> Array[Dictionary]:
 		# Hall
 		scene("hall", CLOCK, 5.5, -4.2, "E"),
 		block("hall", "coat_rack", -5.3, 3.3),
-		block("hall", "phone_table", 5.45, 2.6, "W"),
+		block("hall", "phone_table", 5.45, 2.6, "W", {"finds": [find("Drawer", "PhoneLog", "notebook", "PHONE_LOG", [], {"public": true})]}),
 		block("hall", "rug", 0.0, -0.6, "N", {"size": [3.6, 0.01, 6.0]}),
 		block("hall", "plant", -2.6, 3.4, "N", {"scale": 1.2}),
 		block("hall", "plant", 2.6, 3.4, "N", {"scale": 1.2}),
@@ -765,7 +764,8 @@ static func _props() -> Array[Dictionary]:
 		block("salle_a_manger", "chair", 25.4, -0.85, "N"),
 		block("salle_a_manger", "chair", 19.6, -2.0, "E", {"model": "armchair"}),
 		block("salle_a_manger", "chair", 26.4, -2.0, "W", {"model": "armchair"}),
-		block("salle_a_manger", "sideboard", 27.58, -6.0, "W", {"size": [1.84, 0.95, 0.44], "model": "deco"}),
+		block("salle_a_manger", "sideboard", 27.58, -6.0, "W", {"size": [1.84, 0.95, 0.44], "model": "deco",
+			"finds": [find("Door2", "SeatingPlan", "form", "SEATING_PLAN", [], {"public": true, "shelf": 1})]}),
 		block("salle_a_manger", "plant", 27.3, 3.3),
 		block("salle_a_manger", "plant", 18.8, 3.3),
 		# Fumoir
@@ -802,7 +802,7 @@ static func _props() -> Array[Dictionary]:
 		block("salle_de_bal", "plant", 13.4, -8.6, "N", {"scale": 1.3}),
 		block("salle_de_bal", "plant", 13.4, -19.4, "N", {"scale": 1.3}),
 		# Loge
-		block("loge", "dressing_table", 17.6, -12.5, "W"),
+		block("loge", "dressing_table", 17.6, -12.5, "W", {"finds": [find("DrawerRight1", "TrainTicket", "letter", "TRAIN_TICKET")]}),
 		block("loge", "screen", 15.4, -16.0, "E"),
 		block("loge", "bench", 15.4, -9.0, "S"),
 		block("loge", "coat_rack", 17.4, -19.4),
@@ -818,7 +818,7 @@ static func _props() -> Array[Dictionary]:
 		block("office", "chair", 22.65, -11.75, "E", {"model": "simple"}),
 		block("office", "chair", 25.35, -11.75, "W", {"model": "simple"}),
 		block("office", "chair", 24.0, -10.95, "N", {"model": "simple"}),
-		block("office", "sideboard", 21.0, -13.5, "S"),
+		block("office", "sideboard", 21.0, -13.5, "S", {"finds": [find("Door2", "DeliverySlip", "form", "DELIVERY_SLIP", [], {"public": true, "shelf": 1})]}),
 		block("office", "radio_set", 27.6, -12.6, "W"),
 		block("cuisine", "table", 24.0, -17.1, "N", {"size": [2.6, 0.8, 1.2]}),
 		block("cuisine", "chair", 23.2, -16.15, "N", {"model": "simple"}),
@@ -832,11 +832,14 @@ static func _props() -> Array[Dictionary]:
 		block("cuisine", "stove", 27.4, -18.9, "W"),
 		# L'évier de pierre est entre deux plans de travail (_service_decor).
 		block("cuisine", "counter", 21.9, -14.5, "N", {"size": [0.9, 0.86, 0.6]}),
-		block("cuisine", "counter", 24.1, -14.5, "N", {"size": [0.9, 0.86, 0.6]}),
+		block("cuisine", "counter", 24.1, -14.5, "N", {"size": [0.9, 0.86, 0.6], "content": "jars"}),
 		# Chambre noire
 		block("chambre_noire", "workbench", 25.5, -22.0, "W", {"size": [2.0, 0.9, 0.7]}),
 		block("chambre_noire", "tanks", 22.0, -23.6, "S"),
-		block("chambre_noire", "cabinet", 25.4, -23.6, "S", {"size": [0.9, 1.8, 0.4]}),
+		block("chambre_noire", "cabinet", 24.0, -23.7, "S", {"size": [0.9, 1.8, 0.4], "content": "bottles",
+			# Dès la boucle 2 : Victor écrit sa liste au passé (docs/mystere.md §5.4).
+			"finds": [find("Door1", "VictorList", "sheet", "VICTOR_LIST", ["photographer_list"], {"shelf": 2,
+				"show": "event.photographer_writes_list.done", "req": "event.photographer_writes_list.done"})]}),
 		# Garage
 		block("garage", "car", 33.0, 1.0, "S", {"mat": "ceramic_blue", "two_tone": false}),
 		# Cour : la grille, les voitures, la camionnette de la radio, le poteau du téléphone.
@@ -854,9 +857,6 @@ static func _props() -> Array[Dictionary]:
 		block("cour", "lamp_post", 4.0, 6.8),
 		block("cour", "lamp_post", -4.0, 41.0),
 		block("cour", "lamp_post", 4.0, 41.0),
-		block("cour", "tree", -26.0, 30.0, "N", {"height": 9.0}),
-		block("cour", "tree", 26.0, 26.0, "N", {"height": 8.0}),
-		block("cour", "tree", -28.0, 12.0, "N", {"height": 8.0}),
 		# Jardin : la fontaine, le kiosque, les haies.
 		block("jardin", "fountain", 0.0, -46.0),
 		block("jardin", "gazebo", 22.0, -50.0, "W"),
@@ -870,15 +870,11 @@ static func _props() -> Array[Dictionary]:
 		block("jardin", "lamp_post", 2.8, -31.0),
 		block("jardin", "lamp_post", 2.8, -44.0),
 		block("jardin", "lamp_post", 18.0, -47.0),
-		block("jardin", "tree", -36.0, -64.0, "N", {"height": 10.0}),
-		block("jardin", "tree", 34.0, -66.0, "N", {"height": 9.0}),
-		block("jardin", "tree", -38.0, -34.0, "N", {"height": 8.0}),
-		block("jardin", "tree", 38.0, -36.0, "N", {"height": 9.0}),
 		# Terrasse
 		block("terrasse", "lamp_post", -20.0, -25.4),
 		block("terrasse", "lamp_post", 10.0, -25.4),
 	]
-	# Le mur du domaine, et l'allée de tilleuls derrière la grille.
+	# Le mur du domaine, et l'avenue derrière la grille (ses tilleuls sont dans GardenPlan).
 	props.append_array([
 		block("", "hedge", -47.5, -16.0, "N", {"size": [1.0, 2.6, 120.0]}),
 		block("", "hedge", 47.5, -16.0, "N", {"size": [1.0, 2.6, 120.0]}),
@@ -887,10 +883,7 @@ static func _props() -> Array[Dictionary]:
 		block("avenue", "hedge", 7.0, 88.0, "N", {"size": [1.0, 2.0, 88.0]}),
 		block("avenue", "hedge", 0.0, 131.0, "N", {"size": [15.0, 2.0, 1.0]}),
 	])
-	for i: int in 10:
-		var z := 52.0 + i * 8.0
-		props.append(block("avenue", "tree", -5.2, z, "N", {"height": 9.0 + (i % 3)}))
-		props.append(block("avenue", "tree", 5.2, z + 4.0, "N", {"height": 9.0 + ((i + 1) % 3)}))
+	props.append_array(GardenPlan.props())
 	props.append_array(_upper_props())
 	props.append_array(_cellar_props())
 	props.append_array(_story_props())
@@ -1031,11 +1024,13 @@ static func _study_decor() -> Array[Dictionary]:
 		# Bibliothèque
 		block("bibliotheque", "library_ladder", -10.3, LADDER_RAIL_Z, "S"),
 		block("bibliotheque", "globe_stand", -13.5, -12.4, 30.0),
-		block("bibliotheque", "map_cabinet", -8.1, -17.75, "W"),
+		block("bibliotheque", "map_cabinet", -8.1, -17.75, "W", {"finds": [find("Drawer2", "HarbourMap", "sheet", "HARBOUR_MAP", [], {"public": true})]}),
 		# Bureau du maître : les tiroirs du grand bureau sont du côté de son fauteuil.
-		block("bureau", "desk_minister", -11.7, -17.4, "N"),
+		block("bureau", "desk_minister", -11.7, -17.4, "N", {"finds": [find("DrawerRight1", "UnsentLetter", "letter", "UNSENT_LETTER", ["master_will_talk"])]}),
 		block("bureau", "globe_stand", -10.3, -19.35, 200.0),
-		block("bureau", "filing_cabinet", -12.3, -13.45, "N"),
+		block("bureau", "filing_cabinet", -12.3, -13.45, "N", {"fill": {"Drawer1": "papers", "Drawer2": "papers"}, "finds": [
+			find("Drawer1", "PressClipping", "form", "PRESS_CLIPPING", [], {"hand": false}),
+			find("Drawer2", "GalaInvoices", "form", "GALA_INVOICES", [], {"hand": false})]}),
 		block("loge", "filing_cabinet", 17.54, -14.0, "W"),
 		# Couloir de la famille
 		decor("couloir_famille", "antlers_trophy", -6.26, -0.6, "W", up + 1.75),
@@ -1051,7 +1046,7 @@ static func _service_decor() -> Array[Dictionary]:
 		decor("office", "bell_board", 21.0, -13.78, "S", 1.7),
 		block("office", "icebox", 22.7, -13.56, "S"),
 		block("office", "pantry_shelves", 26.2, -13.62, "S"),
-		block("office", "dresser", 26.2, -9.93, "N"),
+		block("office", "dresser", 26.2, -9.93, "N", {"finds": [find("Drawer3", "CookNotebook", "notebook", "COOK_NOTEBOOK", ["keys_board"], {"public": true})]}),
 		# Cuisine
 		block("cuisine", "kitchen_sink", 23.0, -14.45, "N"),
 		decor("cuisine", "copper_pans", 24.1, -14.26, "N", 1.5),
@@ -1126,7 +1121,7 @@ static func _garden_decor() -> Array[Dictionary]:
 		block("cour", "topiary", -13.8, 5.5),
 		block("cour", "topiary", 13.8, 5.5),
 		# Garage : l'établi, les bidons, les pneus.
-		block("garage", "garage_workbench", 36.4, -3.42, "S"),
+		block("garage", "garage_workbench", 36.4, -3.42, "S", {"finds": [find("Drawer", "MorelOrders", "sheet", "MOREL_ORDERS", ["phone_cut"])]}),
 		decor("garage", "jerrycan", 34.95, -3.7, "S", 0.0),
 		decor("garage", "jerrycan", 34.55, -3.68, 170.0, 0.0),
 		decor("garage", "jerrycan", 34.15, -3.7, 186.0, 0.0),
@@ -1148,7 +1143,7 @@ static func _bedroom_decor() -> Array[Dictionary]:
 	var up := UPPER_FLOOR
 	return [
 		# Chambre du maître
-		block("chambre_maitre", "nightstand", -13.7, -12.63, "S"),
+		block("chambre_maitre", "nightstand", -13.7, -12.63, "S", {"finds": [find("Drawer", "WeddingPhoto", "photo", "WEDDING_PHOTO", ["married_june_12"])]}),
 		block("chambre_maitre", "nightstand", -11.3, -12.63, "S"),
 		decor("chambre_maitre", "light_table_lamp", -13.7, -12.66, "S", up + NIGHTSTAND_TOP),
 		decor("chambre_maitre", "book_stack", -11.3, -12.63, "S", up + NIGHTSTAND_TOP),
@@ -1165,10 +1160,10 @@ static func _bedroom_decor() -> Array[Dictionary]:
 		block("chambre_madame", "nightstand", -11.0, -4.13, "S"),
 		decor("chambre_madame", "light_table_lamp", -11.0, -4.16, "S", up + NIGHTSTAND_TOP),
 		decor("chambre_madame", "vase_flowers_small", -13.4, -4.13, "S", up + NIGHTSTAND_TOP),
-		block("chambre_madame", "chest_drawers", -12.3, -0.44, "N"),
+		block("chambre_madame", "chest_drawers", -12.3, -0.44, "N", {"finds": [find("Drawer2", "LoveLetters", "letters", "LOVE_LETTERS", ["wife_affair"])]}),
 		block("chambre_madame", "bergere", -15.2, -3.75, 250.0),
 		# Chambre de Julien
-		block("chambre_julien", "nightstand", -13.72, 0.37, "S"),
+		block("chambre_julien", "nightstand", -13.72, 0.37, "S", {"finds": [find("Drawer", "JulienNote", "letter", "JULIEN_NOTE", ["heir_reads_signal"])]}),
 		decor("chambre_julien", "light_table_lamp", -13.72, 0.34, "S", up + NIGHTSTAND_TOP),
 		block("chambre_julien", "wardrobe", -11.2, 0.46, "S"),
 		block("chambre_julien", "chest_drawers", -10.1, 3.51, "N"),
@@ -1178,24 +1173,24 @@ static func _bedroom_decor() -> Array[Dictionary]:
 		block("chambre_depute", "nightstand", 11.13, 2.65, "W"),
 		decor("chambre_depute", "light_table_lamp", 11.16, 0.35, "W", up + NIGHTSTAND_TOP),
 		block("chambre_depute", "chest_drawers", 6.9, -0.56, "S"),
-		block("chambre_depute", "writing_desk", 6.9, 3.49, "N"),
-		block("chambre_depute", "side_chair", 6.9, 2.9, "S"),
+		block("chambre_depute", "writing_desk", 6.9, 3.49, "N", {"finds": [find("Drawer", "TomorrowSpeech", "sheet", "TOMORROW_SPEECH", ["clock_talk"])]}),
+		block("chambre_depute", "side_chair", 7.75, 3.5, "N"),
 		block("chambre_depute", "bergere", 10.6, 3.35, 30.0),
 		# Chambre du diplomate
 		block("chambre_diplomate", "nightstand", 16.63, 0.35, "W"),
 		block("chambre_diplomate", "nightstand", 16.63, 2.65, "W"),
 		decor("chambre_diplomate", "light_table_lamp", 16.66, 0.35, "W", up + NIGHTSTAND_TOP),
 		block("chambre_diplomate", "chest_drawers", 12.7, -0.56, "S"),
-		block("chambre_diplomate", "writing_desk", 12.6, 3.49, "N"),
-		block("chambre_diplomate", "side_chair", 12.6, 2.9, "S"),
+		block("chambre_diplomate", "writing_desk", 12.6, 3.49, "N", {"finds": [find("Drawer", "ItalianLetter", "letter", "ITALIAN_LETTER", ["diplomat_arms"])]}),
+		block("chambre_diplomate", "side_chair", 13.43, 3.5, "N"),
 		block("chambre_diplomate", "trunk", 11.97, 1.85, "E"),
 		block("chambre_diplomate", "bergere", 16.1, 3.35, 30.0),
 		# Chambre du banquier
-		block("chambre_banquier", "nightstand", 22.13, 0.35, "W"),
+		block("chambre_banquier", "nightstand", 22.13, 0.35, "W", {"finds": [find("Drawer", "Prescription", "form", "PRESCRIPTION", ["doctor_digitalis"])]}),
 		block("chambre_banquier", "nightstand", 22.13, 2.65, "W"),
 		decor("chambre_banquier", "light_table_lamp", 22.16, 0.35, "W", up + NIGHTSTAND_TOP),
 		block("chambre_banquier", "wardrobe", 21.7, -0.55, "S"),
-		block("chambre_banquier", "chest_drawers", 17.9, -0.56, "S"),
+		block("chambre_banquier", "chest_drawers", 17.9, -0.56, "S", {"finds": [find("Drawer1", "BankLetter", "letter", "BANK_LETTER", ["banker_delays_audit"], {"hand": false})]}),
 		block("chambre_banquier", "trunk", 17.47, 0.95, "E"),
 		block("chambre_banquier", "bergere", 21.6, 3.35, 30.0),
 		# Chambre du docteur
@@ -1206,13 +1201,13 @@ static func _bedroom_decor() -> Array[Dictionary]:
 		block("chambre_docteur", "wardrobe", 26.9, -0.55, "S"),
 		block("chambre_docteur", "chest_drawers", 23.6, -0.56, "S"),
 		block("chambre_docteur", "trunk", 22.97, 1.0, "E"),
-		block("chambre_docteur", "writing_desk", 26.8, 3.49, "N"),
-		block("chambre_docteur", "side_chair", 26.8, 2.9, "S"),
+		block("chambre_docteur", "writing_desk", 26.8, 3.49, "N", {"finds": [find("Drawer", "DoctorNotebook", "notebook", "DOCTOR_NOTEBOOK", ["digitalis_danger"])]}),
+		block("chambre_docteur", "side_chair", 27.63, 3.5, "N"),
 		# Chambre de la journaliste
 		block("chambre_journaliste", "nightstand", 21.63, -5.05, "W"),
 		decor("chambre_journaliste", "light_table_lamp", 21.66, -5.05, "W", up + NIGHTSTAND_TOP),
 		block("chambre_journaliste", "writing_desk", 20.75, -3.96, "N"),
-		block("chambre_journaliste", "side_chair", 20.75, -4.55, "S"),
+		block("chambre_journaliste", "side_chair", 21.6, -3.95, "N"),
 		block("chambre_journaliste", "chest_drawers", 16.45, -5.4, "E"),
 		block("chambre_journaliste", "trunk", 17.1, -3.97, "N"),
 		decor("chambre_journaliste", "book_stack", 17.3, -3.97, "N", up + 0.59),
@@ -1223,7 +1218,7 @@ static func _bedroom_decor() -> Array[Dictionary]:
 		block("chambre_photographe", "wardrobe", 22.46, -5.6, "E"),
 		block("chambre_photographe", "chest_drawers", 23.2, -3.94, "N"),
 		block("chambre_photographe", "writing_desk", 26.75, -3.96, "N"),
-		block("chambre_photographe", "side_chair", 26.75, -4.55, "S"),
+		block("chambre_photographe", "side_chair", 27.6, -3.95, "N"),
 		block("chambre_photographe", "bergere", 27.1, -7.3, 160.0),
 		# Salle de bains des invités
 		block("salle_de_bains_invites", "washbasin", 10.8, -7.57, "S"),
@@ -1377,9 +1372,9 @@ static func _upper_props() -> Array[Dictionary]:
 		block("chambre_maitre", "dressing_table", -15.5, -8.6, "E"),
 		block("chambre_maitre", "wardrobe", -10.2, -12.5, "S"),
 		block("salle_de_bains", "bathtub", -15.35, -6.0, "N"),
-		block("salle_de_bains", "cabinet", -10.0, -7.1, "S", {"size": [0.9, 0.9, 0.45], "mat": "cloth_white"}),
+		block("salle_de_bains", "cabinet", -10.0, -7.1, "S", {"size": [0.9, 0.9, 0.45], "mat": "cloth_white", "front": "cloth_white", "content": "towels"}),
 		block("chambre_madame", "bed", -12.2, -3.3, "S"),
-		block("chambre_madame", "dressing_table", -15.5, -0.9, "E"),
+		block("chambre_madame", "dressing_table", -15.5, -0.9, "E", {"finds": [find("DrawerRight1", "StudyKey", "key", "", [], {"pick": "study_key"})]}),
 		block("chambre_madame", "wardrobe", -9.9, -4.0, "S"),
 		block("chambre_julien", "bed", -14.6, 1.2, "S", {"single": true}),
 		block("chambre_julien", "table", -12.0, 3.4, "N", {"size": [1.2, 0.76, 0.7]}),
@@ -1396,15 +1391,15 @@ static func _upper_props() -> Array[Dictionary]:
 		block("chambre_docteur", "bed", 26.7, 1.35, "W"),
 		scene("chambre_docteur", ARMCHAIR, 23.3, 2.6, "E"),
 		block("chambre_journaliste", "bed", 20.75, -5.9, "W", {"single": true}),
-		block("chambre_journaliste", "wardrobe", 17.2, -7.5, "S"),
+		block("chambre_journaliste", "wardrobe", 17.2, -7.5, "S", {"finds": [find("DoorRight", "PressCard", "card", "PRESS_CARD", ["journalist_true_identity"], {"shelf": 2, "hand": false})]}),
 		block("chambre_photographe", "bed", 26.7, -5.9, "W", {"single": true}),
 		block("chambre_photographe", "trunk", 23.0, -7.49, "S"),
 		block("salle_de_bains_invites", "bathtub", 13.4, -6.0, "N"),
-		block("salle_de_bains_invites", "cabinet", 9.2, -7.6, "S", {"size": [0.9, 0.9, 0.45], "mat": "cloth_white"}),
+		block("salle_de_bains_invites", "cabinet", 9.2, -7.6, "S", {"size": [0.9, 0.9, 0.45], "mat": "cloth_white", "front": "cloth_white", "content": "towels"}),
 		# Débarras
 		block("debarras", "crate", 17.3, -19.4, "N", {"size": [1.0, 0.8, 0.8]}),
 		block("debarras", "crate", 17.4, -18.2, "N", {"size": [0.8, 0.6, 0.7]}),
-		block("debarras", "cabinet", 17.5, -10.0, "W", {"size": [1.6, 2.0, 0.5]}),
+		block("debarras", "cabinet", 17.5, -10.0, "W", {"size": [1.6, 2.0, 0.5], "finds": [find("Door1", "SpareDarkroomKey", "key", "", [], {"pick": "darkroom_key", "shelf": 2})]}),
 	]
 
 

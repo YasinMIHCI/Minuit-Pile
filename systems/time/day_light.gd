@@ -28,6 +28,7 @@ const KEYS: Array = [
 var _light: DirectionalLight3D
 var _environment: Environment
 var _sky: ProceduralSkyMaterial
+var _dome: SkyDome
 var _lamps: Array[Light3D] = []
 var _lamp_energy: Array[float] = []
 var _last_minute: float = -1.0
@@ -42,6 +43,8 @@ func _ready() -> void:
 		world_environment.environment = _environment
 		if _environment.sky != null:
 			_sky = _environment.sky.sky_material as ProceduralSkyMaterial
+		_dome = SkyDome.new()
+		add_child(_dome)
 	var lamps_root := get_node_or_null(lamps_root_path)
 	if lamps_root != null:
 		for node: Node in lamps_root.find_children("*", "OmniLight3D", true, false):
@@ -72,6 +75,8 @@ func apply(minute: float) -> void:
 		_sky.sky_top_color = state["sky_top"]
 		_sky.sky_horizon_color = state["sky_horizon"]
 		_sky.ground_horizon_color = (state["sky_horizon"] as Color).darkened(0.5)
+	if _dome != null:
+		_dome.apply(state, _light.basis.z if _light != null else Vector3.UP)
 	if _environment != null:
 		_environment.ambient_light_color = state["ambient"]
 		_environment.ambient_light_energy = state["ambient_energy"]

@@ -35,14 +35,38 @@ func test_the_manor_has_its_day_light_and_ambience() -> void:
 
 
 func test_ambience_levels_follow_place_and_time() -> void:
-	var day_outside := Ambience.compute_levels(true, true, 0)
-	var night_outside := Ambience.compute_levels(true, false, 0)
-	var crowd_inside := Ambience.compute_levels(false, false, 8)
+	var day_outside := Ambience.compute_levels(true, true)
+	var night_outside := Ambience.compute_levels(true, false)
+	var inside := Ambience.compute_levels(false, false)
 	assert_gt(float(day_outside["birds"]), Ambience.SILENT_DB, "des oiseaux le jour, dehors")
 	assert_eq(float(night_outside["birds"]), Ambience.SILENT_DB, "pas d'oiseaux la nuit")
 	assert_gt(float(night_outside["crickets"]), Ambience.SILENT_DB, "des grillons la nuit")
-	assert_gt(float(crowd_inside["murmur"]), Ambience.SILENT_DB, "le murmure d'une foule")
-	assert_eq(float(day_outside["murmur"]), Ambience.SILENT_DB, "personne autour : silence")
+	for sound: String in inside:
+		assert_eq(float(inside[sound]), Ambience.SILENT_DB, "à l'intérieur, aucun souffle : " + sound)
+
+
+func test_the_game_knows_when_you_are_outside() -> void:
+	for id: StringName in [&"cour.allee", &"jardin.fontaine", &"terrasse.balustrade", &"avenue.arret"]:
+		for spot: Dictionary in ManorPlan.get_plan()["spots"]:
+			if StringName(spot["id"]) == id:
+				assert_true(Ambience.is_outdoors(Vector3(float(spot["at"][0]), -0.3, float(spot["at"][1]))), "%s est dehors" % id)
+	assert_false(Ambience.is_outdoors(Vector3(0.0, 0.2, 0.0)), "le hall est dedans")
+
+
+## Un bruit qui pulse régulièrement s'entend comme un frottement répété : le volume du vent et de
+## l'eau, mesuré par tranches de 50 millièmes, ne monte et ne descend pas brusquement.
+func test_continuous_sounds_do_not_pulse() -> void:
+	for stream: AudioStreamWAV in [AmbienceSynth.wind(), SfxSynth.water_fall()]:
+		var slice := int(0.05 * stream.mix_rate)
+		var levels: Array[float] = []
+		for start: int in range(0, int(stream.data.size() / 2.0) - slice, slice):
+			var sum := 0.0
+			for i: int in range(start, start + slice, 4):
+				sum += absf(float(stream.data.decode_s16(i * 2)))
+			levels.append(sum)
+		var smooth := levels.reduce(func(total: float, value: float) -> float: return total + value, 0.0) as float / levels.size()
+		var silent := levels.filter(func(value: float) -> bool: return value < smooth * 0.2).size()
+		assert_lt(silent, levels.size() / 50, "pas de trous dans le son (%d sur %d)" % [silent, levels.size()])
 
 
 func test_synthesized_loops_are_loops() -> void:

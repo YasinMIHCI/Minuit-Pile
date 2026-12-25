@@ -177,7 +177,7 @@ static func heartbeat() -> AudioStreamWAV:
 
 ## Le feu dans l'âtre : un souffle grave et des craquements (son en boucle).
 static func fire_crackle() -> AudioStreamWAV:
-	return _looped("fire", 4.0, func(rng: RandomNumberGenerator, samples: PackedFloat32Array) -> void:
+	return looped("fire", 4.0, func(rng: RandomNumberGenerator, samples: PackedFloat32Array) -> void:
 		var low := 0.0
 		var pop := 0.0
 		for i: int in samples.size():
@@ -189,22 +189,51 @@ static func fire_crackle() -> AudioStreamWAV:
 			samples[i] = low * 0.9 + noise * pop * pop * 0.8)
 
 
-## L'eau qui retombe dans le bassin (son en boucle).
+## L'eau qui retombe dans le bassin : un filet doux et des gouttes (son en boucle).
 static func water_fall() -> AudioStreamWAV:
-	return _looped("water", 3.0, func(rng: RandomNumberGenerator, samples: PackedFloat32Array) -> void:
+	return looped("water", 6.0, func(rng: RandomNumberGenerator, samples: PackedFloat32Array) -> void:
 		var low := 0.0
 		var lower := 0.0
+		var drop := 0.0
+		var drop_pitch := 800.0
 		for i: int in samples.size():
 			var t := float(i) / MIX_RATE
 			var noise := rng.randf_range(-1.0, 1.0)
-			low = lerpf(low, noise, 0.4)
+			low = lerpf(low, noise, 0.25)
 			lower = lerpf(lower, low, 0.06)
-			samples[i] = (low - lower) * (0.75 + 0.25 * sin(TAU * 1.0 * t) * sin(TAU * 7.0 * t)))
+			# Des gouttes au hasard, pas un rythme : un souffle qui pulse s'entend comme un frottement.
+			if rng.randf() < 0.004:
+				drop = rng.randf_range(0.3, 1.0)
+				drop_pitch = rng.randf_range(500.0, 1300.0)
+			drop *= 0.994
+			samples[i] = (low - lower) * 0.35 + sin(TAU * drop_pitch * t) * drop * 0.22)
+
+
+## Un tiroir : le bois glisse un court instant, puis cogne doucement contre sa butée.
+static func drawer(opening: bool) -> AudioStreamWAV:
+	return _cached("drawer_%s" % opening, func() -> PackedFloat32Array:
+		var slide := 0.26 if opening else 0.2
+		var count := int((slide + 0.22) * MIX_RATE)
+		var samples := PackedFloat32Array()
+		samples.resize(count)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 52 if opening else 53
+		var low := 0.0
+		var pitch := 150.0 if opening else 118.0
+		for i: int in count:
+			var t := float(i) / MIX_RATE
+			low = lerpf(low, rng.randf_range(-1.0, 1.0), 0.09)
+			var value := low * sin(PI * minf(t / slide, 1.0)) * 0.5
+			if t > slide:
+				var after := t - slide
+				value += (sin(TAU * pitch * after) * 0.5 + low * 1.4) * exp(-after * 42.0)
+			samples[i] = value
+		return samples)
 
 
 ## Calcule d'avance les sons qui serviront en pleine partie (pendant le chargement).
 static func warm_up() -> void:
-	for build: Callable in [tick, ui_hover, ui_click, pen_scratch, memory_chime, solve_chime, heartbeat, gunshot, crowd_scream]:
+	for build: Callable in [tick, ui_hover, ui_click, pen_scratch, memory_chime, solve_chime, heartbeat, gunshot, crowd_scream, drawer.bind(true), drawer.bind(false)]:
 		build.call()
 
 
@@ -237,7 +266,7 @@ static func _melody(notes: Array[Vector2], duration: float) -> PackedFloat32Arra
 
 
 ## Un son qui tourne en boucle : la fin est fondue dans le début, on n'entend pas le raccord.
-static func _looped(key: String, duration: float, fill: Callable) -> AudioStreamWAV:
+static func looped(key: String, duration: float, fill: Callable) -> AudioStreamWAV:
 	if _cache.has(key):
 		return _cache[key]
 	var rng := RandomNumberGenerator.new()

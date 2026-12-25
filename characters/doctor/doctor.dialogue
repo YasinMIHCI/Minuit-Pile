@@ -10,9 +10,9 @@ doctor: Vous êtes souffrant ? [ID:AUBERT_MENU]
 - Lui demander ce qu'est la digitaline [ID:AUBERT_ASK_DIGITALIS]
 	doctor: Un remède pour le cœur. Tessier en prend quelques gouttes. Une aiguille bien chargée, elle, tue en [b]quelques minutes[/b], sans trace. [ID:AUBERT_DIGITALIS_01]
 	doctor: On dirait un cœur qui lâche. Rien de plus banal, chez un homme de cet âge. [ID:AUBERT_DIGITALIS_02]
-	do learn("poison_digitalis")
+	do learn("digitalis_danger")
 	=> menu
-- Lui demander de rester jusqu'au discours [if (knows("ring_needle") or knows("poison_digitalis")) and not flag("doctor_stays") /] [ID:AUBERT_ASK_STAY]
+- Lui demander de rester jusqu'au discours [if (knows("ring_needle") or knows("poison_digitalis") or knows("digitalis_flask")) and not flag("doctor_stays") /] [ID:AUBERT_ASK_STAY]
 	doctor: Rester jusqu'au discours ? Vous avez une drôle de façon de demander… Soit. Je renverrai le taxi. [ID:AUBERT_STAY]
 	do set_flag("doctor_stays")
 	=> menu
@@ -26,7 +26,12 @@ doctor: Vous êtes souffrant ? [ID:AUBERT_MENU]
 doctor: Une piqûre à la bague ? Montrez-moi la main de monsieur Vasseur, vite. Et appelez-moi s'il pâlit. [ID:AUBERT_TOPIC_PRICKED]
 => menu
 
+~ topic_digitalis_flask
+doctor: Un flacon entier, vide ? Chez un photographe ? Il y a là de quoi arrêter dix cœurs, monsieur. [ID:AUBERT_TOPIC_FLASK]
+do learn("digitalis_danger")
+=> menu
+
 ~ topic_master_died_without_bullet
 doctor: Mort sans une balle ? Le cœur, sans doute. Ou quelque chose qui imite le cœur. [ID:AUBERT_TOPIC_DIED]
-do learn("poison_digitalis")
+do learn("digitalis_danger")
 => menu

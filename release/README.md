@@ -2,8 +2,8 @@
 
 | Version | Date | Système | Fichier |
 |---|---|---|---|
-| 0.9.2 (manoir entièrement meublé, plus fluide, feu, sons et animations partout, bilan entre deux boucles) | 24 décembre 2026 | Windows 64 bits | [MinuitPile_windows_0.9.2.zip](MinuitPile_windows_0.9.2.zip) (144 Mo) |
-| 0.9.2 (la même) | 24 décembre 2026 | Linux 64 bits | [MinuitPile_linux_0.9.2.tar.gz](MinuitPile_linux_0.9.2.tar.gz) (135 Mo) |
+| 0.9.3 (parc entier et ciel dessiné, meubles qui s'ouvrent, carnet en schéma, personnages et sons corrigés) | 25 décembre 2026 | Windows 64 bits | [MinuitPile_windows_0.9.3.zip](MinuitPile_windows_0.9.3.zip) (147 Mo) |
+| 0.9.3 (la même) | 25 décembre 2026 | Linux 64 bits | [MinuitPile_linux_0.9.3.tar.gz](MinuitPile_linux_0.9.3.tar.gz) (138 Mo) |
 
 Le jeu se joue en entier, de 9h00 à minuit et quart, avec ses 9 fins, au clavier et à la souris
 ou à la manette. C'est la version de test avant la sortie : il manque encore les
@@ -35,7 +35,7 @@ Le jeu n'est pas signé. Si Windows le bloque :
 Il faut un Linux 64 bits (x86_64) de 2018 ou plus récent (glibc 2.28), avec Vulkan ou OpenGL 3.3.
 
 ```sh
-tar -xzf MinuitPile_linux_0.9.2.tar.gz
+tar -xzf MinuitPile_linux_0.9.3.tar.gz
 cd MinuitPile && ./MinuitPile.x86_64
 ```
 

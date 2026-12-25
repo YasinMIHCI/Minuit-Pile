@@ -125,6 +125,7 @@ Personne d'autre ne change d'une boucle à l'autre, sauf à cause du joueur. Lui
 | **Il finit tes phrases** | — | Quand tu lui redis une chose apprise dans une autre boucle, il lui arrive de compléter avant toi, puis de se rattraper (« C'est ce que j'imagine ») | Il a déjà entendu ça |
 | **Les conséquences** | — | Simone meurt dans une boucle où tu ne lui as rien dit : tu le lui avais dit dans une autre | Il se souvient de ce que tu lui dis |
 | **Il récite** | — | Quand tu lui redis quelque chose, sa surprise est la même, mot pour mot, que la première fois | Il joue la comédie |
+| **Il note tout** | — | 11h08 : il écrit la liste des photos de la journée au passé, et la range dans un placard de la chambre noire | Il parle de la soirée comme si elle était finie |
 
 **Règle d'écriture (demande de l'utilisateur)** : une erreur de Victor doit trahir qu'il *se souvient*, jamais qu'il est *l'ennemi*. Chaque phrase reste ambiguë : elle peut venir d'un allié maladroit qui revit la soirée lui aussi (« je m'en occupe » au lieu de « laissez-la faire », « pendant mon flash » plutôt qu'une description du crime). Les notes du carnet doutent (« J'ai peut-être mal compris », « Hasard ? »). Comprendre qu'il est l'ennemi demande de croiser d'autres indices (la notice, le croquis, Simone, le Pacte).
 

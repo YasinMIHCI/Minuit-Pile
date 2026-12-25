@@ -50,7 +50,7 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 		"coat_rack":
 			return _coat_rack(builder)
 		"phone_table":
-			return _phone_table(builder)
+			return _phone_table(builder, params)
 		"workbench":
 			return _workbench(builder, params)
 		"stove":
@@ -59,8 +59,16 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 			return _counter(builder, params)
 		"hedge":
 			return _hedge(builder, params)
-		"tree":
-			return _tree(builder, params)
+		"sundial":
+			return _decor(builder, "sundial", Vector3(0.7, 1.1, 0.7))
+		"croquet_stand":
+			return _decor(builder, "croquet_stand", Vector3(0.95, 0.9, 0.45))
+		"croquet_hoop":
+			return _decor(builder, "croquet_hoop", Vector3.ZERO)
+		"rake":
+			return _decor(builder, "rake", Vector3.ZERO)
+		"rose_arch":
+			return _rose_arch(builder)
 		"pillar":
 			return _pillar(builder, params)
 		"gate":
@@ -74,7 +82,7 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 		"cabinet":
 			return _cabinet(builder, params)
 		"dressing_table":
-			return _dressing_table(builder)
+			return _dressing_table(builder, params)
 		"tanks":
 			return _tanks(builder)
 		"crate":
@@ -130,11 +138,11 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 		"pilaster":
 			return _decor(builder, "pilaster_deco", Vector3.ZERO)
 		"desk_minister":
-			return _decor(builder, "desk_minister", Vector3(1.8, 0.78, 0.9))
+			return _decor(builder, "desk_minister", Vector3(1.8, 0.78, 0.9), params)
 		"filing_cabinet":
-			return _decor(builder, "filing_cabinet", Vector3(0.62, 1.3, 0.6))
+			return _decor(builder, "filing_cabinet", Vector3(0.62, 1.3, 0.6), params)
 		"map_cabinet":
-			return _decor(builder, "map_cabinet", Vector3(1.55, 0.9, 0.86))
+			return _decor(builder, "map_cabinet", Vector3(1.55, 0.9, 0.86), params)
 		"globe_stand":
 			return _decor(builder, "globe_stand", Vector3(0.7, 1.0, 0.7))
 		"library_ladder":
@@ -146,11 +154,11 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 		"bar_cart":
 			return _decor(builder, "bar_cart", Vector3(0.82, 0.9, 0.47))
 		"nightstand":
-			return _decor(builder, "nightstand", Vector3(0.52, 0.6, 0.42))
+			return _decor(builder, "nightstand", Vector3(0.52, 0.6, 0.42), params)
 		"chest_drawers":
-			return _decor(builder, "chest_drawers", Vector3(0.97, 0.85, 0.56))
+			return _decor(builder, "chest_drawers", Vector3(0.97, 0.85, 0.56), params)
 		"writing_desk":
-			return _decor(builder, "writing_desk", Vector3(1.1, 0.95, 0.6))
+			return _decor(builder, "writing_desk", Vector3(1.1, 0.95, 0.6), params)
 		"bergere":
 			return _bergere(builder)
 		"trunk":
@@ -162,9 +170,9 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 		"towel_rail":
 			return _decor(builder, "towel_rail", Vector3(0.6, 0.9, 0.34))
 		"dresser":
-			return _decor(builder, "dresser_kitchen", Vector3(1.44, 2.1, 0.56))
+			return _decor(builder, "dresser_kitchen", Vector3(1.44, 2.1, 0.56), params)
 		"icebox":
-			return _decor(builder, "icebox", Vector3(0.89, 1.29, 0.58))
+			return _decor(builder, "icebox", Vector3(0.89, 1.29, 0.58), params)
 		"pantry_shelves":
 			return _decor(builder, "shelves_pantry", Vector3(1.18, 1.88, 0.46))
 		"kitchen_sink":
@@ -199,7 +207,7 @@ static func make(builder: ManorBuilder, type: String, params: Dictionary) -> Nod
 		"wheelbarrow":
 			return _decor(builder, "wheelbarrow", Vector3(0.62, 0.75, 1.5))
 		"garage_workbench":
-			return _decor(builder, "workbench_garage", Vector3(1.6, 0.9, 0.7))
+			return _decor(builder, "workbench_garage", Vector3(1.6, 0.9, 0.7), params)
 		"tire_stack":
 			return _decor(builder, "tire_stack", Vector3(0.68, 0.6, 0.68))
 		"greenhouse_frame":
@@ -287,16 +295,29 @@ static func _mat(params: Dictionary, default: String) -> String:
 
 ## Un objet de décor fait d'un seul modèle (sources/models/, docs/decor_ia.md). size : sa
 ## collision ; Vector3.ZERO pour ce qui est posé sur un meuble ou accroché au mur (aucune).
-static func _decor(b: ManorBuilder, model_id: String, size: Vector3) -> Node3D:
+static func _decor(b: ManorBuilder, model_id: String, size: Vector3, params: Dictionary = {}) -> Node3D:
 	if size == Vector3.ZERO:
 		var plain := Node3D.new()
 		if model(plain, model_id) == null:
 			b.warnings.append("Modèle de décor introuvable : %s" % model_id)
 		return plain
 	var body := _body()
-	if model(_visual(body), model_id) == null:
+	var instance := model(_visual(body), model_id)
+	if instance == null:
 		b.warnings.append("Modèle de décor introuvable : %s" % model_id)
-	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	var front := -size.z * 0.5
+	if model_id == "writing_desk":
+		# Le gradin est en retrait du plateau : on doit pouvoir atteindre ses petits tiroirs.
+		b.add_collision(body, "Body", Vector3(0, 0.38, 0), Vector3(size.x, 0.76, size.z))
+		b.add_collision(body, "Top", Vector3(0, 0.86, 0.205), Vector3(size.x, 0.21, 0.18))
+	elif model_id == "map_cabinet":
+		# Douze tiroirs étroits en retrait du plateau : la collision s'arrête à leur façade, sinon on
+		# vise le tiroir du dessus.
+		front = -0.4
+		b.add_collision(body, "Body", Vector3(0, size.y * 0.5, (size.z * 0.5 + front) * 0.5), Vector3(size.x, size.y, size.z * 0.5 - front))
+	else:
+		b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	OpeningProps.add_model(b, body, instance, model_id, front, params)
 	return body
 
 
@@ -623,18 +644,15 @@ static func _sideboard(b: ManorBuilder, params: Dictionary) -> Node3D:
 	var body := _body()
 	var v := _visual(body)
 	# Le vrai buffet Art déco pour la salle à manger ; l'office garde le sien, en blocs.
-	if String(params.get("model", "")) == "deco" and model(v, "sideboard_deco") != null:
+	var instance := model(v, "sideboard_deco") if String(params.get("model", "")) == "deco" else null
+	if instance != null:
 		b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+		OpeningProps.add_model(b, body, instance, "sideboard_deco", -size.z * 0.5, params)
 		return body
-	b.add_box(v, "Body", Vector3(0, size.y * 0.5 + 0.05, 0), Vector3(size.x, size.y - 0.1, size.z), _mat(params, "wood_dark"))
 	b.add_box(v, "Top", Vector3(0, size.y, 0), Vector3(size.x + 0.04, 0.04, size.z + 0.04), "marble")
-	b.add_box(v, "Plinth", Vector3(0, 0.04, 0), Vector3(size.x - 0.1, 0.08, size.z - 0.06), "wood_dark")
-	# Trois panneaux en façade, cerclés d'un filet doré (Art déco).
-	for i: int in 3:
-		var x := -size.x / 3.0 + size.x / 3.0 * i
-		b.add_box(v, "Panel", Vector3(x, size.y * 0.5 + 0.05, -size.z * 0.5 - 0.006), Vector3(size.x / 3.0 - 0.08, size.y - 0.3, 0.012), "wood_mid")
-		b.add_box(v, "Fillet", Vector3(x, size.y * 0.5 + 0.05, -size.z * 0.5 - 0.004), Vector3(size.x / 3.0 - 0.05, size.y - 0.27, 0.008), "gold")
-		b.add_sphere(v, "Knob", Vector3(x, size.y * 0.55, -size.z * 0.5 - 0.02), 0.025, "brass")
+	# Trois portes cerclées d'un filet doré (Art déco).
+	OpeningProps.add_cupboard(b, body, v, size, {"mat": _mat(params, "wood_dark"), "front": "wood_mid", "fillet": true, "doors": 3,
+		"low": 0.1, "high": size.y - 0.05, "shelves": [size.y * 0.52], "fill": "dishes"}, params)
 	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
 	return body
 
@@ -643,16 +661,20 @@ static func _cabinet(b: ManorBuilder, params: Dictionary) -> Node3D:
 	var size := _size(params, Vector3(1.0, 1.0, 0.45))
 	var body := _body()
 	var v := _visual(body)
-	b.add_box(v, "Body", Vector3(0, size.y * 0.5, 0), size, _mat(params, "wood_dark"))
-	b.add_box(v, "Front", Vector3(0, size.y * 0.5, -size.z * 0.5 - 0.005), Vector3(size.x - 0.1, size.y - 0.12, 0.01), "wall_library")
+	var shelves: Array = []
+	for i: int in floori(size.y / 0.42) - 1:
+		shelves.append(0.08 + (size.y - 0.12) * (i + 1) / floorf(size.y / 0.42))
+	OpeningProps.add_cupboard(b, body, v, size, {"mat": _mat(params, "wood_dark"), "front": String(params.get("front", "wall_library")), "shelves": shelves,
+		"fill": String(params.get("content", "linen"))}, params)
 	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
 	return body
 
 
-static func _dressing_table(b: ManorBuilder) -> Node3D:
+static func _dressing_table(b: ManorBuilder, params: Dictionary) -> Node3D:
 	var body := _body()
 	var v := _visual(body)
-	if model(v, "dressing_table") == null:
+	var instance := model(v, "dressing_table")
+	if instance == null:
 		b.add_box(v, "Table", Vector3(0, 0.38, 0), Vector3(1.4, 0.76, 0.5), "wood_dark")
 		b.add_box(v, "Mirror", Vector3(0, 1.45, 0.22), Vector3(1.0, 1.2, 0.04), "window_night")
 		b.add_box(v, "Frame", Vector3(0, 1.45, 0.24), Vector3(1.12, 1.32, 0.02), "gold")
@@ -660,6 +682,7 @@ static func _dressing_table(b: ManorBuilder) -> Node3D:
 			var x := -0.5 + 0.2 * i
 			b.add_sphere(v, "Bulb", Vector3(x, 2.15, 0.2), 0.045, "lamp_glow")
 	b.add_collision(body, "Body", Vector3(0, 0.5, 0), Vector3(1.4, 1.0, 0.5))
+	OpeningProps.add_model(b, body, instance, "dressing_table", -0.25, params)
 	_add_seat(body, Vector3(0, 0.46, -0.55))
 	return body
 
@@ -708,7 +731,8 @@ static func _counter(b: ManorBuilder, params: Dictionary) -> Node3D:
 	var size := _size(params, Vector3(2.4, 0.9, 0.65))
 	var body := _body()
 	var v := _visual(body)
-	b.add_box(v, "Body", Vector3(0, size.y * 0.5, 0), size, _mat(params, "wood_dark"))
+	OpeningProps.add_cupboard(b, body, v, size, {"mat": _mat(params, "wood_dark"), "doors": maxi(2, roundi(size.x / 0.5)), "shelves": [size.y * 0.5],
+		"fill": String(params.get("content", "dishes"))}, params)
 	b.add_box(v, "Top", Vector3(0, size.y + 0.02, 0), Vector3(size.x + 0.04, 0.04, size.z + 0.04), "marble")
 	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
 	return body
@@ -789,15 +813,17 @@ static func _coat_rack(b: ManorBuilder) -> Node3D:
 	return body
 
 
-static func _phone_table(b: ManorBuilder) -> Node3D:
+static func _phone_table(b: ManorBuilder, params: Dictionary) -> Node3D:
 	var body := _body()
 	var v := _visual(body)
-	if model(v, "phone_table") == null:
+	var instance := model(v, "phone_table")
+	if instance == null:
 		b.add_box(v, "Top", Vector3(0, 0.8, 0), Vector3(0.6, 0.04, 0.45), "wood_dark")
 		b.add_box(v, "Body", Vector3(0, 0.4, 0), Vector3(0.5, 0.78, 0.38), "wood_dark")
 		b.add_box(v, "Phone", Vector3(0, 0.88, 0), Vector3(0.18, 0.12, 0.16), "car_black")
 		b.add_box(v, "Handset", Vector3(0, 0.98, 0), Vector3(0.24, 0.05, 0.06), "car_black")
 	b.add_collision(body, "Body", Vector3(0, 0.45, 0), Vector3(0.6, 0.9, 0.45))
+	OpeningProps.add_model(b, body, instance, "phone_table", -0.225, params)
 	return body
 
 
@@ -912,21 +938,13 @@ static func _hedge(b: ManorBuilder, params: Dictionary) -> Node3D:
 	return body
 
 
-static func _tree(b: ManorBuilder, params: Dictionary) -> Node3D:
-	var height := float(params.get("height", 7.0))
+## L'arche de fer de la roseraie : on passe dessous, seuls ses montants arrêtent.
+static func _rose_arch(b: ManorBuilder) -> Node3D:
 	var body := _body()
-	var v := _visual(body)
-	if model(v, "tree", Vector3.ZERO, height / 7.0) == null:
-		b.add_cylinder(v, "Trunk", Vector3(0, height * 0.3, 0), 0.18, 0.28, height * 0.6, "trunk", 8)
-		b.add_sphere(v, "Crown", Vector3(0, height * 0.7, 0), height * 0.28, "leaf")
-		b.add_sphere(v, "Crown", Vector3(height * 0.1, height * 0.85, height * 0.05), height * 0.2, "hedge")
-	var collision := CollisionShape3D.new()
-	collision.name = &"TrunkCol"
-	collision.shape = CylinderShape3D.new()
-	(collision.shape as CylinderShape3D).radius = 0.3
-	(collision.shape as CylinderShape3D).height = height * 0.6
-	collision.position = Vector3(0, height * 0.3, 0)
-	body.add_child(collision)
+	if model(_visual(body), "rose_arch") == null:
+		b.warnings.append("Modèle de décor introuvable : rose_arch")
+	for side: float in [-1.0, 1.0]:
+		b.add_collision(body, "Post", Vector3(side * 1.22, 1.0, 0), Vector3(0.2, 2.0, 0.66))
 	return body
 
 
@@ -1009,7 +1027,8 @@ static func _wardrobe(b: ManorBuilder, params: Dictionary) -> Node3D:
 	var size := _size(params, Vector3(1.25, 2.1, 0.58))
 	var body := _body()
 	var v := _visual(body)
-	if model(v, "wardrobe") == null:
+	var instance := model(v, "wardrobe")
+	if instance == null:
 		b.add_box(v, "Body", Vector3(0, size.y * 0.5, 0), size, _mat(params, "wood_dark"))
 		b.add_box(v, "Cornice", Vector3(0, size.y + 0.03, 0), Vector3(size.x + 0.08, 0.06, size.z + 0.06), "wood_mid")
 		b.add_box(v, "Crown", Vector3(0, size.y + 0.09, 0.02), Vector3(size.x * 0.6, 0.06, size.z), "wood_mid")
@@ -1018,6 +1037,7 @@ static func _wardrobe(b: ManorBuilder, params: Dictionary) -> Node3D:
 			b.add_box(v, "Door", Vector3(side * size.x * 0.25, size.y * 0.5, -size.z * 0.5 - 0.005), Vector3(size.x * 0.5 - 0.08, size.y - 0.2, 0.01), "wood_mid")
 			b.add_sphere(v, "Knob", Vector3(side * 0.06, size.y * 0.5, -size.z * 0.5 - 0.02), 0.025, "brass")
 	b.add_collision(body, "Body", Vector3(0, size.y * 0.5, 0), size)
+	OpeningProps.add_model(b, body, instance, "wardrobe", -size.z * 0.5, params)
 	return body
 
 

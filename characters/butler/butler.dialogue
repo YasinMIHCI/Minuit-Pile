@@ -30,6 +30,10 @@ butler: Il y passe beaucoup de temps. C'est par là qu'il monte à son bureau, q
 do learn("passage_library_study")
 => start
 
+~ topic_master_will_talk
+butler: Monsieur ne me dit que ce qu'il veut, monsieur. Il essaiera son micro dans la salle de bal, vers cinq heures et demie. C'est tout ce que je sais. [ID:BASTIDE_TOPIC_WILL_TALK]
+=> start
+
 ~ topic_ring_pricked
 butler: Je lui ai proposé de la teinture d'iode. Monsieur a refusé. Monsieur refuse toujours. [ID:BASTIDE_TOPIC_PRICKED]
 => start

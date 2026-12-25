@@ -17,6 +17,10 @@ banker: Oui ? [ID:TESSIER_MENU]
 	banker: Mes respects. [ID:TESSIER_LEAVE]
 => END
 
+~ topic_banker_delays_audit
+banker: Un contrôle de routine ! Lundi, tout sera en ordre. Le registre est bien rangé, dans ma… Enfin, il est rangé. [ID:TESSIER_TOPIC_AUDIT]
+=> menu
+
 ~ topic_banker_ledger
 if after("23:00")
 	banker: Le registre… Oui. J'ai tout payé, Lacombe. Les armes, les camions, les hommes. Ils m'appellent le [b]Trésorier[/b]. [ID:TESSIER_CONFESS_01]

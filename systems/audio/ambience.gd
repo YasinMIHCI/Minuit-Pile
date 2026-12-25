@@ -1,16 +1,13 @@
 class_name Ambience
 extends Node
 ## Le fond sonore du manoir (étapes 7.14 et 7.15) : vent et oiseaux dehors le jour, grillons la
-## nuit, murmure des invités quand il y a du monde autour du joueur, et l'orchestre quand ses
-## musiciens jouent (WorldMusic « band » : le son vient du pianiste, on l'entend mieux en s'approchant).
-## Tout se déduit de l'heure, de l'endroit où est le joueur et de ce que font les personnages.
+## nuit, et l'orchestre quand ses musiciens jouent (WorldMusic « band » : le son vient du pianiste,
+## on l'entend mieux en s'approchant).
+## À l'intérieur, pas de souffle : on entend les pas, les verres, le feu, la musique et les voix.
+## Tout se déduit de l'heure et de l'endroit où est le joueur.
 ## Un vrai enregistrement « assets/audio/<nom>.ogg » remplace le son calculé du même nom.
 
 const AUDIO_DIR: String = "res://assets/audio/"
-## Les pièces à ciel ouvert.
-const OUTDOOR_ROOMS: Array[String] = ["cour", "jardin", "terrasse", "avenue"]
-## Distance (m) en deçà de laquelle un personnage compte dans le murmure.
-const MURMUR_RANGE: float = 12.0
 const SILENT_DB: float = -60.0
 ## Vitesse du fondu des volumes (décibels par seconde).
 const FADE_DB_PER_SECOND: float = 30.0
@@ -18,7 +15,6 @@ const FADE_DB_PER_SECOND: float = 30.0
 var _wind: AudioStreamPlayer
 var _birds: AudioStreamPlayer
 var _crickets: AudioStreamPlayer
-var _murmur: AudioStreamPlayer
 var _band: WorldMusic
 var _targets: Dictionary[Node, float] = {}
 var _check_timer: float = 0.0
@@ -29,7 +25,6 @@ func _ready() -> void:
 	_wind = _make_player("wind", AmbienceSynth.wind(), AudioBuses.AMBIENCE)
 	_birds = _make_player("birds", AmbienceSynth.birds(), AudioBuses.AMBIENCE)
 	_crickets = _make_player("crickets", AmbienceSynth.crickets(), AudioBuses.AMBIENCE)
-	_murmur = _make_player("murmur", AmbienceSynth.murmur(), AudioBuses.AMBIENCE)
 	_band = WorldMusic.new()
 	_band.name = &"Band"
 	_band.preset = &"band"
@@ -44,47 +39,38 @@ func _process(delta: float) -> void:
 		_update_targets()
 	for player: Node in _targets:
 		var current: float = player.get(&"volume_db")
-		player.set(&"volume_db", move_toward(current, _targets[player], FADE_DB_PER_SECOND * delta))
+		var volume := move_toward(current, _targets[player], FADE_DB_PER_SECOND * delta)
+		player.set(&"volume_db", volume)
+		# Muet : il ne joue plus du tout (même à -60 décibels, une oreille attentive l'entendrait).
+		player.set(&"stream_paused", volume <= SILENT_DB)
 
 
-## Les volumes voulus, selon l'heure, l'endroit et le monde autour du joueur.
+## Les volumes voulus, selon l'heure et l'endroit où est le joueur.
 func _update_targets() -> void:
 	var player := get_tree().get_first_node_in_group(Player.GROUP) as Node3D
 	var minute := Clock.get_precise_minute()
 	var day := DayLight.is_daytime(minute)
 	var outdoor := false
-	var position := Vector3.ZERO
 	if player != null:
-		position = player.global_position
-		outdoor = OUTDOOR_ROOMS.has(ManorPlan.room_at(position))
-	var levels := compute_levels(outdoor, day, _count_people_near(position))
+		outdoor = is_outdoors(player.global_position)
+	var levels := compute_levels(outdoor, day)
 	_targets[_wind] = levels["wind"]
 	_targets[_birds] = levels["birds"]
 	_targets[_crickets] = levels["crickets"]
-	_targets[_murmur] = levels["murmur"]
+
+
+## Dehors : dans aucune pièce du plan (la cour, le jardin, la terrasse et l'avenue n'en sont pas).
+static func is_outdoors(point: Vector3) -> bool:
+	return ManorPlan.room_at(point).is_empty()
 
 
 ## Les volumes (dB) de chaque ambiance. Une fonction simple, pour les tests.
-static func compute_levels(outdoor: bool, day: bool, people_near: int) -> Dictionary:
-	var murmur := SILENT_DB
-	if people_near >= 3:
-		murmur = -26.0 + minf(float(people_near - 3), 8.0) * 1.5
+static func compute_levels(outdoor: bool, day: bool) -> Dictionary:
 	return {
-		"wind": -20.0 if outdoor else -34.0,
-		"birds": -18.0 if outdoor and day else SILENT_DB,
-		"crickets": (-22.0 if outdoor else -40.0) if not day else SILENT_DB,
-		"murmur": murmur,
+		"wind": -36.0 if outdoor else SILENT_DB,
+		"birds": -27.0 if outdoor and day else SILENT_DB,
+		"crickets": -34.0 if outdoor and not day else SILENT_DB,
 	}
-
-
-func _count_people_near(position: Vector3) -> int:
-	var count := 0
-	for npc: Npc in Npc.get_all(get_tree()).values():
-		if npc.is_away() or npc.is_lying():
-			continue
-		if npc.global_position.distance_to(position) <= MURMUR_RANGE:
-			count += 1
-	return count
 
 
 func _make_player(sound_name: String, fallback: AudioStream, bus: StringName) -> AudioStreamPlayer:

@@ -16,6 +16,14 @@ deputy: Je vous écoute, brièvement. [ID:MERINDOL_MENU]
 	deputy: Bonne soirée, Lacombe. Profitez-en. [ID:MERINDOL_LEAVE]
 => END
 
+~ topic_agreed_text
+deputy: Un hommage d'anniversaire, tapé à la machine, une page. Qu'est-ce qui vous étonne là-dedans ? [ID:MERINDOL_TOPIC_TEXT]
+=> menu
+
+~ topic_clock_talk
+deputy: Des montres qui retardent ? J'ai horreur du retard, voilà tout. Bonne soirée, monsieur. [ID:MERINDOL_TOPIC_CLOCKS]
+=> menu
+
 ~ topic_telegram_dawn
 deputy: Vous lisez le courrier des autres ? Méfiez-vous, Lacombe. Les accidents arrivent vite, dans les vieilles maisons. [ID:MERINDOL_TOPIC_TELEGRAM]
 => menu

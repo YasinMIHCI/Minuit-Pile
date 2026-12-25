@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_iy3c3"]
+
+[resource]
+script = ExtResource("1_iy3c3")
+memory_id = &"clock_talk"
+title_key = "MEM_CLOCK_TALK_TITLE"
+text_key = "MEM_CLOCK_TALK_TEXT"
+category = 2
+characters = Array[StringName]([&"deputy"])

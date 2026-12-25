@@ -6,6 +6,8 @@ class_name ToonMaterial
 
 const SHADER: Shader = preload("res://shaders/toon.gdshader")
 const TRANSPARENT_SHADER: Shader = preload("res://shaders/toon_transparent.gdshader")
+## Les variantes du parc : elles partagent toon_common.gdshaderinc.
+const GARDEN_SHADERS: PackedStringArray = ["res://shaders/foliage.gdshader", "res://shaders/foliage_low.gdshader", "res://shaders/ground.gdshader"]
 
 
 ## Un matériau toon d'une seule couleur.
@@ -50,4 +52,4 @@ static func gloss_for(roughness: float, metallic: float) -> float:
 ## Vrai si ce matériau utilise déjà le cel-shading du jeu.
 static func is_toon(material: Material) -> bool:
 	var shader_material := material as ShaderMaterial
-	return shader_material != null and (shader_material.shader == SHADER or shader_material.shader == TRANSPARENT_SHADER)
+	return shader_material != null and (shader_material.shader in [SHADER, TRANSPARENT_SHADER] or shader_material.shader.resource_path in GARDEN_SHADERS)

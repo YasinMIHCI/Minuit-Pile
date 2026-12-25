@@ -1,9 +1,9 @@
-"""Découpe la façade d'un manoir complet (sources/models/manor_shell/) en morceaux réutilisables.
+"""Découpe les toits d'un manoir complet (sources/models/manor_shell/).
 
-Le modèle d'origine (IA, 2 millions de triangles) n'a pas les proportions du manoir du jeu : son
-entrée est au milieu, ses fenêtres sont peintes, ses ailes tomberaient sur la cour. On en garde donc
-les morceaux (encadrement de fenêtre et de porte, corniche, chaînage d'angle, bandeau, soubassement,
-fronton à horloge, toits), que ManorBuilder._build_facade pose autour des vraies ouvertures du plan.
+Le modèle d'origine (IA, 2 millions de triangles) n'a pas les proportions du manoir du jeu. On n'en
+garde que ce qui se voit de loin : les toits et le fronton à horloge. Les pierres vues de près
+(encadrements, entrée, corniche, angles…) sont dessinées par make_facade_stone.py : découpées ici,
+elles étaient floues et tachées (étape 8.7 quater).
 
 Lancer (environ 30 s) :
   <blender.exe> -b --factory-startup --python tools/blender/make_facade.py
@@ -128,38 +128,6 @@ class Source:
         return bm
 
 
-def close_sides(bm, planes, back):
-    """Referme une coque creuse le long d'une ouverture : ses bords posés sur planes (axe, valeur, sens
-    de la normale) sont tirés jusqu'au mur (y = back). Sinon, depuis le seuil, on voit à travers."""
-    layer = bm.loops.layers.uv.verify()
-    added = 0
-    for axis, value, toward in planes:
-        behind = {}
-        edges = [e for e in bm.edges if len(e.link_faces) == 1 and all(abs(v.co[axis] - value) < 0.01 for v in e.verts)]
-        for edge in edges:
-            coords = {loop.vert: loop[layer].uv.copy() for loop in edge.link_faces[0].loops}
-            first, second = edge.verts
-            if max(back - first.co.y, back - second.co.y) < 0.05:
-                continue
-            for vert in edge.verts:
-                if vert not in behind:
-                    behind[vert] = bm.verts.new((vert.co.x, back, vert.co.z))
-                coords[behind[vert]] = coords[vert]
-            corners = [first, second, behind[second], behind[first]]
-            try:
-                face = bm.faces.new(corners)
-            except ValueError:
-                continue
-            face.normal_update()
-            if face.normal[axis] * toward < 0.0:
-                face.normal_flip()
-            for loop in face.loops:
-                loop[layer].uv = coords[loop.vert]
-            added += 1
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
-    print("Côtés refermés : %d faces" % added)
-
-
 def limits(box):
     (x0, x1), (s0, s1), (z0, z1) = box
     return np.array([x0, -s1, z0]), np.array([x1, -s0, z1])
@@ -279,51 +247,6 @@ def height(values):
     return values * HIGH + GROUND
 
 
-def make_openings(source):
-    """Les encadrements. Origine : milieu et bas de l'ouverture, sur la face du mur."""
-    result = {}
-    x0, x1, z0, z1 = 706.2, 736.4, 43.5, 109.4
-    surround = ((695.5, 745.0), (WALL_BAY, 480), (28.5, 125))
-    opening = ((x0, x1), (400, 500), (z0, z1))
-    as_window = dict(x=lambda v: (v - (x0 + x1) / 2) * 1.4 / (x1 - x0), y=lambda v: (v + WALL_BAY) * WIDE,
-                     z=lambda v: (v - z0) * 2.4 / (z1 - z0))
-    sides = [(0, x0, 1.0), (0, x1, -1.0), (2, z1, -1.0)]
-    window = source.crop(surround, [opening])
-    close_sides(window, sides + [(2, z0, 1.0)], -WALL_BAY)
-    result["window"] = moved(reduce(window, 1000), **as_window)
-    # Une porte ordinaire : le haut de l'encadrement, sans l'appui.
-    bottom = z0 + 6
-    above = ((695.5, 745.0), (WALL_BAY, 480), (bottom, 125))
-    as_door = dict(as_window, z=lambda v: (v - bottom) * 2.4 / (z1 - bottom))
-    doorway = source.crop(above, [opening])
-    close_sides(doorway, sides, -WALL_BAY)
-    result["doorway"] = moved(reduce(doorway, 800), **as_door)
-    # L'entrée : pilastres, lanternes et fronton.
-    x0, x1, z0, z1 = 540.7, 587.4, 23.5, 116.3
-    entrance = source.crop(((522.5, 605.5), (WALL_ENTRANCE - 9.0, 515), (z0, 147.5)), [((x0 - 2.5, x1 + 2.5), (400, 520), (0, z1 + 1.0))])
-    close_sides(entrance, [(0, x0 - 2.5, 1.0), (0, x1 + 2.5, -1.0), (2, z1 + 1.0, -1.0)], 9.0 - WALL_ENTRANCE)
-    result["entrance"] = moved(reduce(entrance, 4200), x=lambda v: (v - (x0 + x1) / 2) * 1.6 / (x1 - x0),
-                               y=lambda v: (v + WALL_ENTRANCE - 8.5) * 0.034, z=lambda v: (v - z0) * 2.8 / (z1 - z0))
-    return result
-
-
-def make_strips(source):
-    """Les bandes répétées le long des murs. Origine : leur milieu ; hauteurs vraies."""
-    result = {}
-    for name, x0, x1, wall, z0, z1, budget in (
-            ("cornice", 868.0, 940.0, WALL_PAVILION, 236.0, 263.5, 900),
-            ("band", 749.5, 767.0, WALL_BAY, 129.0, 144.0, 60),
-            ("plinth", 749.5, 767.0, WALL_BAY, 1.0, 22.5, 60),
-            ("pilaster", 829.0, 853.5, WALL_PAVILION, 1.0, 236.0, 900)):
-        piece = reduce(source.crop(((x0, x1), (wall, 500), (z0, z1))), budget)
-        result[name] = moved(piece, x=lambda v: (v - (x0 + x1) / 2) * WIDE, y=lambda v: (v + wall) * WIDE, z=height)
-    # Sans les restes de la cour et des ailes au pied de l'angle.
-    corner = source.crop(((953.5, 990), (458.5, 492), (1.0, 263.5)),
-                         [((979, 991), (458, 493), (0, 125)), ((953, 991), (481, 493), (0, 125))])
-    result["corner"] = moved(reduce(corner, 3000), x=lambda v: (v - EAST_WALL) * WIDE, y=lambda v: (v + WALL_PAVILION) * WIDE, z=height)
-    return result
-
-
 def make_roof(source, texel):
     """Le toit à la Mansart du corps principal, à sa place dans le manoir (origine du monde)."""
     middle = (NORTH + SOUTH) / 2
@@ -396,9 +319,7 @@ def slate_texel(source):
 
 def main():
     source = Source()
-    pieces = make_openings(source)
-    pieces.update(make_strips(source))
-    pieces.update(make_extras(source))
+    pieces = make_extras(source)
     pieces["roof"], pieces["roof_lining"] = make_roof(source, slate_texel(source))
     objects = [export_object(name, piece, source.material) for name, piece in pieces.items()]
     for obj in bpy.context.scene.objects:

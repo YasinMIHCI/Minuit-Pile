@@ -1,4 +1,4 @@
 ~ start
 deputy: Allô ? Oui, c'est moi. Tout se passe comme prévu. [ID:CONV_DEPPHONE_01]
-deputy: Les [b]horloges[/b] seront à l'heure. [b]Minuit pile[/b]. Dites-le aux autres. [#memory=horlogers_exist] [ID:CONV_DEPPHONE_02]
+deputy: Les [b]horloges[/b] seront à l'heure. [b]Minuit pile[/b]. Dites-le aux autres. [#memory=clock_talk] [ID:CONV_DEPPHONE_02]
 => END

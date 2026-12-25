@@ -1,4 +1,4 @@
 ~ start
 journalist: Votre mari semble préoccupé, madame. Un si grand jour… [ID:CONV_SALON_01]
-wife: Édouard dit qu'il va [b]tout dire[/b] à minuit. Tout quoi ? Il ne me dit plus rien. [#memory=master_turned] [ID:CONV_SALON_02]
+wife: Édouard dit qu'il va [b]tout dire[/b] à minuit. Tout quoi ? Il ne me dit plus rien. [#memory=master_will_talk] [ID:CONV_SALON_02]
 => END

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MemoryDef" format=3]
+
+[ext_resource type="Script" path="res://systems/memory/memory_def.gd" id="1_uq8px"]
+
+[resource]
+script = ExtResource("1_uq8px")
+memory_id = &"banker_delays_audit"
+title_key = "MEM_BANKER_DELAYS_AUDIT_TITLE"
+text_key = "MEM_BANKER_DELAYS_AUDIT_TEXT"
+category = 2
+characters = Array[StringName]([&"banker"])
+room = "hall"

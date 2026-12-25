@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://ui/notebook/notebook.gd" id="1_notebook"]
 [ext_resource type="Script" path="res://ui/theme/deco_frame.gd" id="2_frame"]
+[ext_resource type="Script" path="res://ui/notebook/notebook_board.gd" id="3_board"]
+[ext_resource type="Script" path="res://ui/notebook/notebook_day.gd" id="4_day"]
+[ext_resource type="Script" path="res://ui/notebook/notebook_legend.gd" id="5_legend"]
 
 [node name="Notebook" type="CanvasLayer"]
 layer = 8
@@ -13,7 +16,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.55)
+color = Color(0, 0, 0, 0.6)
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
@@ -26,21 +29,19 @@ grow_vertical = 2
 [node name="Page" type="PanelContainer" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -720.0
-offset_top = -440.0
-offset_right = 720.0
-offset_bottom = 440.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = 45.0
+offset_right = -70.0
+offset_bottom = -45.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Box" type="VBoxContainer" parent="Root/Page"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Root/Page/Box"]
 layout_mode = 2
@@ -58,20 +59,75 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Rule" type="ColorRect" parent="Root/Page/Box"]
+[node name="Body" type="HBoxContainer" parent="Root/Page/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="Board" type="Control" parent="Root/Page/Box/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_board")
+
+[node name="Day" type="Control" parent="Root/Page/Box/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("4_day")
+
+[node name="Side" type="Control" parent="Root/Page/Box/Body"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+
+[node name="Legend" type="VBoxContainer" parent="Root/Page/Box/Body/Side"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_legend")
+
+[node name="Detail" type="VBoxContainer" parent="Root/Page/Box/Body/Side"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="Picture" type="TextureRect" parent="Root/Page/Box/Body/Side/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CardTitle" type="Label" parent="Root/Page/Box/Body/Side/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 30
+autowrap_mode = 2
+
+[node name="Rule" type="ColorRect" parent="Root/Page/Box/Body/Side/Detail"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
-color = Color(0.52, 0.39, 0.17, 0.6)
+color = Color(0.85, 0.67, 0.32, 0.5)
 
-[node name="Content" type="RichTextLabel" parent="Root/Page/Box"]
+[node name="Content" type="RichTextLabel" parent="Root/Page/Box/Body/Side/Detail"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 auto_translate_mode = 2
-theme_override_font_sizes/normal_font_size = 26
-theme_override_font_sizes/bold_font_size = 26
-theme_override_font_sizes/italics_font_size = 22
-theme_override_constants/line_separation = 6
+theme_override_font_sizes/normal_font_size = 23
+theme_override_font_sizes/bold_font_size = 23
+theme_override_font_sizes/italics_font_size = 21
+theme_override_constants/line_separation = 2
 bbcode_enabled = true
 scroll_following = false
 
@@ -81,6 +137,25 @@ layout_mode = 2
 auto_translate_mode = 2
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 2
+
+[node name="Empty" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -24.0
+offset_right = 400.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+auto_translate_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
 
 [node name="Frame" type="Control" parent="Root/Page"]
 layout_mode = 2

@@ -25,6 +25,11 @@ uniform float depth_threshold : hint_range(0.005, 0.5) = 0.06;
 uniform float normal_threshold : hint_range(0.05, 2.0) = 0.4;
 /** Ce qui reste des traits d'arête sur les modèles aux détails peints (soft_lines dans toon_common). */
 uniform float soft_line_strength : hint_range(0.0, 1.0) = 0.2;
+/** Les arêtes s'allègent avec la distance (m) : une moulure de 2 cm vue de loin est plus fine qu'un
+	pixel, son trait deviendrait des pointillés. Les silhouettes, elles, restent. */
+uniform float crease_near = 3.5;
+uniform float crease_far = 14.0;
+uniform float far_crease_strength : hint_range(0.0, 1.0) = 0.22;
 /** Distance (m) où les traits commencent à s'effacer, puis où ils ont disparu. */
 uniform float fade_start = 20.0;
 uniform float fade_end = 50.0;
@@ -104,9 +109,14 @@ void fragment() {
 	float bend = max(1.0 - dot(normal_center, view_normal(uv + vec2(step_uv.x, 0.0), step_uv, inv_projection)),
 		1.0 - dot(normal_center, view_normal(uv + vec2(0.0, step_uv.y), step_uv, inv_projection)));
 	float crease = smoothstep(normal_threshold * 0.7, normal_threshold, bend);
+	crease *= mix(1.0, far_crease_strength, smoothstep(crease_near, crease_far, center));
 #if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 	// Un buste, un pilastre cannelé : trop d'arêtes, l'encre noircirait tout. Leur rugosité le signale.
-	crease *= texture(normal_texture, uv).a < 0.75 ? soft_line_strength : 1.0;
+	float code = texture(normal_texture, uv).a;
+	crease *= code < 0.75 ? soft_line_strength : 1.0;
+	// L'herbe et les feuilles mortes : pas d'encre du tout (foliage_low.gdshader).
+	silhouette *= code < 0.35 ? 0.0 : 1.0;
+	crease *= code < 0.35 ? 0.0 : 1.0;
 #endif
 
 	float fade = 1.0 - smoothstep(fade_start, fade_end, center);

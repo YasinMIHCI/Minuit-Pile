@@ -9,6 +9,8 @@ const MODEL_EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx"]
 const IGNORED_EXTENSIONS: PackedStringArray = ["import", "gitkeep", "csv", "txt", "md", "uid"]
 ## Budgets de triangles par dossier (docs/architecture.md §13).
 const BUDGETS: Dictionary[String, int] = {
+	# Le vaisselier démonté : ses douze tiroirs et placards ont un dedans.
+	"res://assets/models/props/dresser_kitchen": 10500,
 	"res://assets/models/props": 10000,
 	# La façade et les toits de tout le manoir (12 morceaux).
 	"res://assets/models/building": 60000,
@@ -74,7 +76,12 @@ func _check_meshes(node: Node, path: String) -> int:
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			triangles += (indices.size() if not indices.is_empty() else vertices.size()) / 3
 	for child: Node in node.get_children():
-		triangles += _check_meshes(child, path)
+		var part_triangles := _check_meshes(child, path)
+		# Un meuble qui s'ouvre a deux formes, jamais dessinées ensemble : entière (fermé) et démontée.
+		if child.name == FurnitureParts.SPLIT_NODE:
+			triangles = maxi(triangles, part_triangles)
+		else:
+			triangles += part_triangles
 	return triangles
 
 

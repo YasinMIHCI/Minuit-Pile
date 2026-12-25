@@ -105,6 +105,18 @@ else
 	master: Une aiguille ? Vous avez trop d'imagination, Lacombe. Apportez-moi une preuve, et seul à seul. [ID:VASSEUR_TOPIC_NEEDLE]
 => menu
 
+~ topic_master_will_talk
+master: Ma femme vous a parlé… Oui, je dirai tout. Mais à minuit, au micro, et pas avant. Ici, les murs ont des oreilles. [ID:VASSEUR_TOPIC_WILL_TALK]
+=> menu
+
+~ topic_agreed_text
+master: Le « texte convenu » ? Je l'ai lu, Lacombe. Il est très bien écrit. Ce n'est pas moi qui l'ai écrit. [ID:VASSEUR_TOPIC_TEXT]
+=> menu
+
+~ topic_clock_talk
+master: Des montres, des horloges… Ne répétez pas ces mots-là devant mes amis. S'il vous plaît. [ID:VASSEUR_TOPIC_CLOCKS]
+=> menu
+
 ~ topic_master_turned
 master: Vous savez donc. Oui, je les ai payés, ces gens-là. Ce soir, je les nomme. Tous. [ID:VASSEUR_TOPIC_TURNED]
 => menu

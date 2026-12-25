@@ -93,7 +93,8 @@ func test_quality_settings_reach_the_scene() -> void:
 func test_the_manor_is_merged_and_hides_what_is_behind_walls() -> void:
 	assert_true(ProjectSettings.get_setting("rendering/occlusion_culling/use_occlusion_culling", false), "occlusion activée")
 	var building := (load(BUILDING_SCENE) as PackedScene).instantiate()
-	var meshes := building.find_children("*", "MeshInstance3D", true, false)
+	# Les meubles démontés (FurnitureParts) sont cachés tant qu'on n'ouvre rien : pas dessinés.
+	var meshes := building.find_children("*", "MeshInstance3D", true, false).filter(_is_drawn.bind(building))
 	assert_lt(meshes.size(), MAX_BUILDING_MESHES, "murs et meubles fusionnés (%d maillages)" % meshes.size())
 	var occluders := building.find_children("*", "OccluderInstance3D", true, false)
 	assert_gt(occluders.size(), 20, "un occulteur par pièce")
@@ -105,6 +106,14 @@ func test_the_manor_is_merged_and_hides_what_is_behind_walls() -> void:
 	# Les collisions ne sont pas fusionnées : le joueur bute toujours contre chaque mur.
 	assert_gt(building.find_children("*", "CollisionShape3D", true, false).size(), 500, "les collisions restent")
 	building.free()
+
+
+func _is_drawn(node: Node, root: Node) -> bool:
+	while node != root:
+		if node is Node3D and not (node as Node3D).visible:
+			return false
+		node = node.get_parent()
+	return true
 
 
 func test_an_unseen_character_stops_animating() -> void:

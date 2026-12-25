@@ -953,15 +953,70 @@ def palm():
         leaf(path, [0.0, 0.05, 0.06, 0.04, 0.0], side, "leaf_light")
 
 
-def tree():
-    lathe([(0, 0), (0.32, 0), (0.26, 0.3), (0.2, 2.0), (0.16, 3.6), (0, 4.0)], "trunk", sides=10)
-    for k in range(3):
-        a = 2 * math.pi * k / 3 + 0.3
-        tube([(0, 3.0, 0), (0.6 * math.cos(a), 3.6, 0.6 * math.sin(a)), (1.0 * math.cos(a), 4.2, 1.0 * math.sin(a))], 0.08, "trunk")
-    crowns = [((0, 4.7, 0), 2.1, "leaf"), ((1.2, 5.4, 0.4), 1.45, "leaf_dark"), ((-1.1, 5.6, -0.5), 1.55, "leaf_light"),
-              ((0.2, 6.4, -0.2), 1.3, "leaf"), ((-0.4, 4.4, 1.2), 1.3, "leaf_dark"), ((0.8, 4.3, -1.1), 1.2, "leaf_light")]
-    for i, (center, radius, material) in enumerate(crowns):
-        blob(center, radius, material, scale=(1.0, 0.85, 1.0), jitter=0.1, seed=i)
+def sundial():
+    """Le cadran solaire au milieu de la roseraie."""
+    cyl((0, 0.05, 0), 0.52, 0.56, 0.1, "stone", 8)
+    cyl((0, 0.13, 0), 0.4, 0.44, 0.08, "stone", 8)
+    lathe([(0, 0.16), (0.24, 0.16), (0.25, 0.22), (0.16, 0.28), (0.12, 0.42), (0.17, 0.62), (0.13, 0.82), (0.2, 0.9), (0.31, 0.94), (0.33, 1.0),
+           (0.31, 1.03), (0, 1.03)], "stone", sides=20)
+    cyl((0, 1.045, 0), 0.25, 0.25, 0.03, "copper", 28)
+    ring((0, 1.062, 0), 0.215, 0.006, "gold", sides=32, section=6)
+    for h in range(12):
+        a = math.pi * (h - 0.5) / 11
+        box((0.185 * math.cos(a), 1.064, -0.185 * math.sin(a)), (0.045, 0.006, 0.008), "gold", rot=(0, math.degrees(a), 0))
+    # Le style, qui montre l'heure par son ombre.
+    for k in range(5):
+        t = k / 4.0
+        box((0, 1.06 + 0.075 * t, 0.12 - 0.2 * t), (0.01, 0.15 * t + 0.012, 0.055), "brass")
+    tube([(0, 1.06, 0.15), (0, 1.22, -0.12)], 0.008, "brass")
+
+
+def croquet_hoop():
+    tube([(-0.1, 0, 0), (-0.1, 0.24, 0), (-0.08, 0.3, 0), (0.08, 0.3, 0), (0.1, 0.24, 0), (0.1, 0, 0)], 0.011, "paint_cream", smooth=False)
+
+
+def croquet_stand():
+    """Le râtelier : six maillets, six boules, laissé sur la pelouse."""
+    for sx in (-1, 1):
+        box((sx * 0.44, 0.36, 0), (0.05, 0.72, 0.05), "wood_mid", bevel=0.006)
+        box((sx * 0.44, 0.03, 0), (0.06, 0.06, 0.42), "wood_mid", bevel=0.006)
+    box((0, 0.68, 0), (0.92, 0.05, 0.12), "wood_mid", bevel=0.006)
+    box((0, 0.1, 0), (0.86, 0.03, 0.24), "wood_mid", bevel=0.005)
+    colors = ["red_lacquer", "ceramic_blue", "lacquer", "gold", "leaf_dark", "paint_cream"]
+    for k, paint in enumerate(colors):
+        x = -0.33 + 0.132 * k
+        cyl((x, 0.54, -0.075), 0.012, 0.014, 0.72, "wood_light", 8)
+        cyl((x, 0.2, -0.075), 0.036, 0.036, 0.2, "wood_light", 12, rot=(90, 0, 0))
+        cyl((x, 0.72, -0.075), 0.0155, 0.0155, 0.05, paint, 8)
+        for sz in (-1, 1):
+            cyl((x, 0.2, -0.075 + sz * 0.07), 0.038, 0.038, 0.02, paint, 12, rot=(90, 0, 0))
+        sphere((x, 0.16, 0.06), 0.046, paint, segments=14, rings=8)
+
+
+def rose_arch():
+    """L'arche de fer forgé : deux échelles reliées par des arceaux (les rosiers sont des plantes)."""
+    for sz in (-1, 1):
+        points = [(-1.22, 0, sz * 0.28), (-1.22, 1.9, sz * 0.28)]
+        points += [(1.22 * math.cos(a), 1.95 + 0.68 * math.sin(a), sz * 0.28) for a in (math.pi * (1 - k / 12.0) for k in range(1, 12))]
+        points += [(1.22, 1.9, sz * 0.28), (1.22, 0, sz * 0.28)]
+        tube(points, 0.018, "iron")
+    for sx in (-1, 1):
+        for k in range(7):
+            box((sx * 1.22, 0.22 + 0.28 * k, 0), (0.014, 0.014, 0.56), "iron")
+    for k in range(1, 12):
+        a = math.pi * k / 12.0
+        box((1.22 * math.cos(a), 1.95 + 0.68 * math.sin(a), 0), (0.014, 0.014, 0.56), "iron")
+    sphere((0, 2.7, -0.28), 0.045, "gold")
+    sphere((0, 2.7, 0.28), 0.045, "gold")
+
+
+def rake():
+    """Un râteau à feuilles, posé dans l'herbe à côté de son tas."""
+    tube([(0, 0.04, 0.75), (0, 0.07, -0.55)], 0.014, "wood_light")
+    for k in range(9):
+        a = math.radians(-32 + 8 * k)
+        tube([(0, 0.07, -0.52), (0.34 * math.sin(a), 0.075, -0.52 - 0.36 * math.cos(a)), (0.38 * math.sin(a), 0.01, -0.52 - 0.42 * math.cos(a))], 0.0045, "wood_mid", smooth=False)
+    tube([(-0.12, 0.078, -0.76), (0, 0.08, -0.78), (0.12, 0.078, -0.76)], 0.006, "iron")
 
 
 def fountain():
@@ -1185,6 +1240,64 @@ def light_desk_lamp():
     shade = [(0.075 * math.cos(math.radians(a)), -0.02 + 0.065 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
     extrude(shade, -0.13, 0.13, "x", "glow_green", bevel=0.004)
     sphere((0, -0.03, 0), 0.03, "glow")
+
+
+def light_table_lamp():
+    """La lampe de table des consoles et des tables de nuit (origine : le pied, posé sur le meuble).
+    Refaite par le script : l'abat-jour du modèle fait par une IA était rayé et troué."""
+    for x in (-0.085, 0.085):
+        for z in (-0.085, 0.085):
+            box((x, 0.0075, z), (0.05, 0.015, 0.05), "lacquer", 0.003)
+    y = 0.015
+    for half, tall, material in ((0.108, 0.022, "lacquer"), (0.09, 0.014, "brass"), (0.074, 0.02, "lacquer"),
+                                 (0.06, 0.013, "brass"), (0.046, 0.018, "lacquer")):
+        box((0, y + tall / 2, 0), (half * 2, tall, half * 2), material, 0.003)
+        y += tall
+    lathe([(0, y), (0.036, y), (0.036, y + 0.012), (0.028, y + 0.02), (0.028, y + 0.03), (0, y + 0.03)], "brass", sides=24)
+    cyl((0, 0.225, 0), 0.0185, 0.021, 0.19, "wood_light", 24)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        cyl((0.0205 * math.cos(a), 0.225, 0.0205 * math.sin(a)), 0.0032, 0.0036, 0.19, "wood_light", 6)
+    lathe([(0, 0.315), (0.024, 0.315), (0.034, 0.332), (0.034, 0.344), (0.012, 0.35), (0.008, 0.4), (0, 0.4)], "brass", sides=24)
+    # L'abat-jour : une paroi mince, un galon doré en haut et en bas.
+    lathe([(0.168, 0.335), (0.152, 0.585), (0.148, 0.585), (0.164, 0.335)], "glow_shade", sides=40, closed=True)
+    ring((0, 0.338, 0), 0.1675, 0.0035, "brass", sides=40, section=6)
+    ring((0, 0.582, 0), 0.1515, 0.0035, "brass", sides=40, section=6)
+    sphere((0, 0.44, 0), 0.032, "glow", segments=12, rings=8)
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        tube([(0, 0.57, 0), (0.15 * math.cos(a), 0.575, 0.15 * math.sin(a))], 0.0022, "brass", smooth=False, bevel_resolution=1)
+    cyl((0, 0.5, 0), 0.0035, 0.0035, 0.18, "brass", 8)
+    sphere((0, 0.6, 0), 0.01, "brass", segments=10, rings=6)
+
+
+def radiator_cast_iron():
+    """Un radiateur en fonte à quatorze éléments, avec son robinet et son retour en laiton."""
+    count, step = 14, 0.082
+    first = -step * (count - 1) / 2
+    for i in range(count):
+        x = first + i * step
+        ends = i in (0, count - 1)
+        # Chaque élément : deux colonnes arrondies reliées en haut et en bas.
+        for z in (-0.05, 0.05):
+            cyl((x, 0.44, z), 0.024, 0.024, 0.56, "enamel", 12)
+        for y in (0.16, 0.72):
+            box((x, y, 0), (0.05, 0.075, 0.165), "enamel", 0.022, segments=2)
+        box((x, 0.44, 0), (0.016, 0.5, 0.08), "enamel")
+        if ends:
+            for z in (-0.06, 0.06):
+                cyl((x, 0.065, z), 0.022, 0.015, 0.13, "enamel", 10)
+                cyl((x, 0.008, z), 0.02, 0.024, 0.016, "enamel", 10)
+    for y in (0.16, 0.72):
+        cyl((0, y, 0), 0.021, 0.021, step * count, "enamel", 12, rot=(0, 0, 90))
+    for side in (-1, 1):
+        x = side * 0.625
+        cyl((side * 0.592, 0.16, 0), 0.013, 0.013, 0.07, "brass", 10, rot=(0, 0, 90))
+        cyl((x, 0.09, 0), 0.011, 0.011, 0.18, "brass", 10)
+        lathe([(0, 0.0), (0.028, 0.0), (0.028, 0.008), (0.014, 0.014), (0, 0.014)], "brass", (x, 0, 0), sides=16)
+        lathe([(0, -0.024), (0.018, -0.024), (0.022, 0), (0.018, 0.024), (0, 0.024)], "brass", (x, 0.16, 0), sides=12)
+    cyl((-0.625, 0.2, 0), 0.006, 0.006, 0.05, "brass", 8)
+    lathe([(0, -0.012), (0.024, -0.012), (0.03, 0.0), (0.024, 0.012), (0, 0.012)], "brass", (-0.625, 0.228, 0), sides=8)
 
 
 # --- Objets de l'histoire (origine : celle du groupe remplacé dans StoryProps) ----------
@@ -1433,7 +1546,11 @@ MODELS = {
     "billiard": billiard,
     "fireplace": fireplace,
     "palm": palm,
-    "tree": tree,
+    "sundial": sundial,
+    "croquet_hoop": croquet_hoop,
+    "croquet_stand": croquet_stand,
+    "rose_arch": rose_arch,
+    "rake": rake,
     "fountain": fountain,
     "gazebo": gazebo,
     "gate_pillar": gate_pillar,
@@ -1449,6 +1566,8 @@ MODELS = {
     "light_enamel": light_enamel,
     "light_floor_lamp": light_floor_lamp,
     "light_desk_lamp": light_desk_lamp,
+    "light_table_lamp": light_table_lamp,
+    "radiator_cast_iron": radiator_cast_iron,
     "revolver": revolver,
     "hatbox_console": hatbox_console,
     "tome": tome,

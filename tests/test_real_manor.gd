@@ -11,7 +11,7 @@ const MODELS: Array[String] = [
 	"chair_dining", "chair_armchair", "chair_simple", "sofa_deco", "bench_park", "bench_wood", "piano_grand",
 	"lectern", "radio_desk", "gramophone", "radio_set", "music_stand", "drum_kit", "coat_rack", "phone_table",
 	"stove", "safe", "bathtub", "boiler", "dressing_table", "folding_screen", "darkroom_tanks", "billiard",
-	"fireplace", "palm", "tree", "fountain", "gazebo", "gate_pillar", "lamp_post", "telephone_pole",
+	"fireplace", "palm", "sundial", "croquet_hoop", "croquet_stand", "rose_arch", "rake", "fountain", "gazebo", "gate_pillar", "lamp_post", "telephone_pole",
 	"car_black", "car_black_plain", "car_wine", "car_blue", "van",
 	"light_chandelier", "light_pendant", "light_enamel", "light_floor_lamp", "light_desk_lamp",
 	"revolver", "hatbox_console", "tome", "record_sleeve", "key_board", "key_iron", "key_brass", "sketch_tools",

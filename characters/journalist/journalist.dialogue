@@ -36,6 +36,14 @@ journalist: Lucie Belle ? Je l'ai vue chanter à Turin, il y a trois ans. Elle s
 do learn("singer_true_identity")
 => start
 
+~ topic_clock_talk
+journalist: Des horloges à l'heure, des montres qui retardent… Ces gens parlent toujours ainsi. Tendez l'oreille au fumoir, en début d'après-midi. [ID:SIMONE_TOPIC_CLOCKS]
+=> start
+
+~ topic_master_will_talk
+journalist: Tout dire ? Vasseur ? S'il le fait, monsieur Lacombe, il ne finira pas sa phrase. [ID:SIMONE_TOPIC_WILL_TALK]
+=> start
+
 ~ topic_horlogers_exist
 journalist: Vous connaissez ce nom ? Alors vous en savez trop, vous aussi. J'écris pour L'Éveil, monsieur Lacombe, et j'enquête sur eux. [ID:SIMONE_TOPIC_HORLOGERS]
 do learn("journalist_true_identity")

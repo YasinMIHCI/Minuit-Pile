@@ -1,8 +1,9 @@
 extends SceneTree
 ## Fabrique la maquette du manoir à partir de son plan (world/manor/manor_plan.gd) :
 ## - world/manor/building.tscn : murs, sols, escaliers, meubles en blocs, spots, lumières ;
+## - world/manor/garden.scn et ground_mask.res : les plantes du parc et l'image de son sol (GardenPlan) ;
 ## - world/manor/navigation_mesh.res : la zone où les personnages peuvent marcher, précalculée.
-## Ne pas modifier ces deux fichiers à la main : changer le plan, puis relancer cet outil.
+## Ne pas modifier ces fichiers à la main : changer le plan, puis relancer cet outil.
 ##
 ## Commande (depuis le dossier du projet) :
 ##   <Godot_console.exe> --headless --path . -s res://tools/manor/build_manor.gd
@@ -24,8 +25,13 @@ func _run() -> void:
 	var building := builder.build(ManorPlan.get_plan())
 	for warning: String in builder.warnings:
 		printerr("ATTENTION : " + warning)
+	var error := _save_garden(builder.garden, building)
+	if error != OK:
+		printerr("Impossible d'enregistrer le parc (%s)" % error_string(error))
+		quit(1)
+		return
 	var packed := PackedScene.new()
-	var error := packed.pack(building)
+	error = packed.pack(building)
 	if error != OK:
 		printerr("Impossible d'emballer la scène (%s)" % error_string(error))
 		quit(1)
@@ -57,6 +63,25 @@ func _run() -> void:
 	building.queue_free()
 	await process_frame
 	quit(0 if builder.warnings.is_empty() else 2)
+
+
+## Enregistre les plantes dans leur scène, et pose cette scène dans le bâtiment.
+func _save_garden(garden: GardenBuilder, building: Node3D) -> Error:
+	if garden == null:
+		return OK
+	print("Parc : " + garden.describe())
+	var packed := PackedScene.new()
+	var error := packed.pack(garden.root)
+	garden.root.free()
+	if error == OK:
+		error = ResourceSaver.save(packed, GardenBuilder.SCENE_PATH, ResourceSaver.FLAG_COMPRESS)
+	if error != OK:
+		return error
+	var saved := ResourceLoader.load(GardenBuilder.SCENE_PATH, "PackedScene", ResourceLoader.CACHE_MODE_REPLACE) as PackedScene
+	var instance := saved.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	building.add_child(instance)
+	instance.owner = building
+	return OK
 
 
 func _count_nodes(node: Node) -> int:

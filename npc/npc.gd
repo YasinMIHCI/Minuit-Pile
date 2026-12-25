@@ -57,7 +57,11 @@ const VIEW_RADIUS: float = 1.2
 ## seulement s'il est assez près de la caméra.
 const SOUND_DISTANCE: float = 12.0
 const STRIDE: float = 0.8
-const STEP_VOLUME_DB: float = -13.0
+const STEP_VOLUME_DB: float = -20.0
+## Les pas des autres ne s'entendent que de près, et jamais plus de quatre par seconde en tout : dans
+## un hall plein de monde, trente personnes faisaient un frottement continu.
+const STEP_DISTANCE: float = 7.0
+const STEP_MIN_GAP_MSEC: int = 250
 const ACTIVITY_VOLUME_DB: float = -12.0
 ## Le bruit de chaque activité qui en fait un, et l'intervalle entre deux bruits (secondes).
 const ACTIVITY_SOUNDS: Dictionary[StringName, StringName] = {
@@ -89,6 +93,10 @@ var _away: bool = false
 ## La place assise du spot visé (recherchée une fois par spot).
 var _seat: NpcSeat
 var _seat_spot: StringName = &"-"
+## Le spot où il se trouvait vraiment quand le joueur l'a retenu (vide s'il était en chemin).
+var _held_spot: StringName = &""
+## Le dernier pas entendu, tous personnages confondus (millisecondes).
+static var _last_step_msec: int = 0
 ## Ce qu'il reste à marcher avant son prochain pas, et à attendre avant le prochain bruit d'activité.
 var _stride_left: float = 0.0
 var _activity_sound_wait: float = 0.0
@@ -249,7 +257,10 @@ func _update_sounds(delta: float) -> void:
 	if mode != Mode.FULL or _lying or _away or not visible:
 		return
 	var camera := get_viewport().get_camera_3d()
-	if camera == null or camera.global_position.distance_to(global_position) > SOUND_DISTANCE:
+	if camera == null:
+		return
+	var distance := camera.global_position.distance_to(global_position)
+	if distance > SOUND_DISTANCE:
 		return
 	if state == State.WALK:
 		var speed := Vector2(velocity.x, velocity.z).length()
@@ -258,6 +269,10 @@ func _update_sounds(delta: float) -> void:
 		_stride_left -= speed * delta
 		if _stride_left <= 0.0:
 			_stride_left = STRIDE
+			var now := Time.get_ticks_msec()
+			if distance > STEP_DISTANCE or now - _last_step_msec < STEP_MIN_GAP_MSEC:
+				return
+			_last_step_msec = now
 			Sfx.play_at(self, Sfx.step_set(ManorPlan.floor_at(global_position)), global_position, STEP_VOLUME_DB)
 		return
 	var sound: StringName = ACTIVITY_SOUNDS.get(get_activity(), &"")
@@ -286,6 +301,11 @@ func is_busy() -> bool:
 ## Le joueur le retient : il s'arrête et se tourne vers lui. Le temps continue de passer.
 func hold(by: Node3D = null) -> void:
 	_talk_target = by
+	# Arrêté en chemin, il reste debout : la chaise de sa destination n'est pas la sienne.
+	if not is_busy():
+		var plan := get_plan()
+		var in_place := _full_arrived if mode == Mode.FULL else plan.arrived
+		_held_spot = (_full_target if mode == Mode.FULL else plan.get_spot_id()) if in_place else &""
 	WorldState.clear_flag(character.get_released_flag())
 	WorldState.clear_flag(character.get_held_flag())
 	WorldState.set_flag(character.get_held_flag(), global_position)
@@ -580,13 +600,17 @@ func _build_visual() -> void:
 
 
 ## La place assise du spot où il est arrivé (null s'il marche ou si le spot n'en a pas).
+## Retenu par le joueur, il garde la place où il est : son plan, lui, vise peut-être déjà un autre
+## spot (il s'asseyait dans le vide, puis son image glissait jusqu'à la chaise d'une autre pièce).
 func _find_seat(plan: NpcPlan) -> NpcSeat:
 	if state == State.WALK or plan == null:
 		return null
-	var spot_id := plan.get_spot_id()
+	var spot_id := _held_spot if state == State.TALK else plan.get_spot_id()
+	if spot_id == &"":
+		return null
 	if spot_id != _seat_spot:
 		_seat_spot = spot_id
-		_seat = NpcSeat.find_near(get_tree(), plan.target_position)
+		_seat = NpcSeat.find_near(get_tree(), global_position if state == State.TALK else plan.target_position)
 	return _seat if is_instance_valid(_seat) else null
 
 

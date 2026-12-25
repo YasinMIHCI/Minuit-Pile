@@ -1,55 +1,62 @@
 class_name AmbienceSynth
 ## Les sons d'ambiance et la musique de remplacement, fabriqués par le calcul (étapes 7.14, 7.15) :
-## le vent, les oiseaux du jour, les grillons de la nuit, le murmure des invités, et une boucle
-## de swing pour l'orchestre. Ce sont des boucles. Les vrais enregistrements les remplaceront :
+## le vent, les oiseaux du jour, les grillons de la nuit, et une boucle de swing pour l'orchestre.
+## Ce sont des boucles, longues et sans rythme régulier : un bruit filtré qui pulse (l'ancien
+## « murmure des invités ») s'entendait comme un frottement répété, insupportable. Les vrais enregistrements les remplaceront :
 ## voir Ambience.load_or_synth (un fichier du même nom dans assets/audio/ passe avant).
 
 const MIX_RATE: int = 22050
 
 
-## Le vent : un bruit très filtré, qui monte et descend lentement.
+## Le vent dans les arbres : un souffle grave et doux, avec deux ou trois lentes rafales. La fin est
+## fondue dans le début (SfxSynth.looped) : on n'entend ni raccord ni respiration régulière.
 static func wind() -> AudioStreamWAV:
-	return _loop("wind", 8.0, func(t: float, rng: RandomNumberGenerator, state: Dictionary) -> float:
-		var smooth: float = state.get("s", 0.0)
-		smooth = lerpf(smooth, rng.randf_range(-1.0, 1.0), 0.02)
-		state["s"] = smooth
-		return smooth * (0.6 + 0.4 * sin(TAU * t / 8.0)))
+	return SfxSynth.looped("wind", 20.0, func(rng: RandomNumberGenerator, samples: PackedFloat32Array) -> void:
+		var low := 0.0
+		var lower := 0.0
+		for i: int in samples.size():
+			var t := float(i) / MIX_RATE
+			low += (rng.randf_range(-1.0, 1.0) - low) * 0.035
+			lower += (low - lower) * 0.05
+			samples[i] = lower * (0.7 + 0.18 * sin(TAU * t / 20.0) + 0.12 * sin(TAU * t / 6.67 + 1.3)))
 
 
-## Des oiseaux : de petits sifflements qui glissent, de temps en temps.
+## Des oiseaux : quelques appels espacés, jamais au même rythme, sur 24 secondes.
 static func birds() -> AudioStreamWAV:
-	return _loop("birds", 6.0, func(t: float, _rng: RandomNumberGenerator, _state: Dictionary) -> float:
-		var value := 0.0
-		for chirp: Array in [[0.4, 2400.0, 0.12], [0.62, 2900.0, 0.08], [1.9, 3300.0, 0.1], [2.05, 3100.0, 0.1], [3.7, 2200.0, 0.18], [4.9, 3600.0, 0.06], [5.05, 3500.0, 0.06]]:
-			var start := float(chirp[0])
-			var length := float(chirp[2])
-			if t >= start and t < start + length:
-				var local := (t - start) / length
-				var frequency := float(chirp[1]) * (1.0 + 0.25 * local)
-				value += sin(TAU * frequency * (t - start)) * sin(PI * local) * 0.5
-		return value)
+	return SfxSynth.looped("birds", 24.0, func(rng: RandomNumberGenerator, samples: PackedFloat32Array) -> void:
+		var start := 0.6
+		while start < 23.0:
+			var base := rng.randf_range(2100.0, 3400.0)
+			var loudness := rng.randf_range(0.25, 0.8)
+			for note: int in rng.randi_range(1, 4):
+				var length := rng.randf_range(0.06, 0.16)
+				var slide := rng.randf_range(-0.2, 0.3)
+				_whistle(samples, start, length, base * rng.randf_range(0.92, 1.1), slide, loudness)
+				start += length + rng.randf_range(0.04, 0.12)
+			start += rng.randf_range(1.4, 4.2))
 
 
-## Les grillons : un trille aigu, par bouffées.
+## Les grillons : des trilles légers, chacun à sa hauteur, séparés par des silences irréguliers.
 static func crickets() -> AudioStreamWAV:
-	return _loop("crickets", 4.0, func(t: float, _rng: RandomNumberGenerator, _state: Dictionary) -> float:
-		var pulse := 1.0 if fmod(t * 18.0, 1.0) < 0.45 else 0.0
-		var burst := 1.0 if fmod(t, 1.0) < 0.55 else 0.0
-		return sin(TAU * 4300.0 * t) * pulse * burst * 0.35)
+	return SfxSynth.looped("crickets", 16.0, func(rng: RandomNumberGenerator, samples: PackedFloat32Array) -> void:
+		var start := 0.2
+		while start < 15.0:
+			var pitch := rng.randf_range(3700.0, 4300.0)
+			var loudness := rng.randf_range(0.15, 0.6)
+			for pulse: int in rng.randi_range(5, 14):
+				_whistle(samples, start, 0.028, pitch, 0.0, loudness)
+				start += 0.055
+			start += rng.randf_range(0.5, 1.8))
 
 
-## Le murmure d'une foule : du bruit filtré dans les fréquences de la voix, qui ondule.
-static func murmur() -> AudioStreamWAV:
-	return _loop("murmur", 6.0, func(t: float, rng: RandomNumberGenerator, state: Dictionary) -> float:
-		var low: float = state.get("l", 0.0)
-		var band: float = state.get("b", 0.0)
-		var noise := rng.randf_range(-1.0, 1.0)
-		low = lerpf(low, noise, 0.18)
-		band = lerpf(band, low, 0.4)
-		state["l"] = low
-		state["b"] = band
-		var syllables := 0.55 + 0.45 * sin(TAU * 3.1 * t) * sin(TAU * 0.7 * t + 1.0)
-		return (low - band) * syllables * 2.0)
+## Ajoute un petit sifflement (début et durée en secondes, glissement en proportion de la hauteur).
+static func _whistle(samples: PackedFloat32Array, start: float, length: float, frequency: float, slide: float, loudness: float) -> void:
+	var first := int(start * MIX_RATE)
+	var count := int(length * MIX_RATE)
+	for i: int in mini(count, samples.size() - first):
+		var part := float(i) / count
+		var phase := TAU * frequency * (float(i) / MIX_RATE) * (1.0 + 0.5 * slide * part)
+		samples[first + i] += sin(phase) * sin(PI * part) * loudness
 
 
 ## Une boucle de swing (4 mesures à 132 à la noire) : contrebasse qui marche, accords de piano

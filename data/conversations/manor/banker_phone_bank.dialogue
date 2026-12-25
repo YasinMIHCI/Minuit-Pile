@@ -1,4 +1,4 @@
 ~ start
 banker: Allô, la Banque de l'Union ? Passez-moi Delorme. [ID:CONV_BANKPHONE_01]
-banker: Retardez le [b]contrôle des comptes[/b] jusqu'à lundi. Lundi, tout sera différent. [#memory=banker_ledger] [ID:CONV_BANKPHONE_02]
+banker: Retardez le [b]contrôle des comptes[/b] jusqu'à lundi. Lundi, tout sera différent. [#memory=banker_delays_audit] [ID:CONV_BANKPHONE_02]
 => END

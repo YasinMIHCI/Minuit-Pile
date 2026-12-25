@@ -1,6 +1,6 @@
 ~ start
 master: À minuit, je parlerai en direct. Radio-Paris a installé une ligne spéciale. [ID:CONV_BREAKFAST_01]
-deputy: Vous lirez le [b]texte convenu[/b], Édouard. Nous y tenons tous. [#memory=signal_phrase] [ID:CONV_BREAKFAST_02]
+deputy: Vous lirez le [b]texte convenu[/b], Édouard. Nous y tenons tous. [#memory=agreed_text] [ID:CONV_BREAKFAST_02]
 wife: Encore la politique, au petit-déjeuner… [ID:CONV_BREAKFAST_03]
 master: Je dirai ce qui doit être dit, Gaston. [ID:CONV_BREAKFAST_04]
 => END
